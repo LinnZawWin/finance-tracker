@@ -225,6 +225,7 @@
         <div class="row-actions" style="margin-top:0"><button id="btnFcLoad">Reload</button></div>
       </section>
       <div id="fcWeeks"></div>
+      <div id="fcBuffer"></div>
       <div id="fcTrips" style="margin-bottom:14px"></div>
       <section class="card">
         <h2>Monthly 60/20/20 (needs / wants / savings)</h2>
@@ -973,7 +974,8 @@ $("rcSearch").oninput = () => rcRender();
 const FC = { weeksBack: 13, budget: OPT + 3, loaded: false, recurring: OPT + 3,
   planned: new Set(["Support Payments", "Rent", "Utilities", "Insurance", "Subscriptions", "Fees and Charges", "Investment",
     "Car Maintenance", "Transport", "Tax", "Salary and Contract Income"]),
-  oneOff: new Set(["Fines", "Parking Fines", "Legal and Professional"]) };
+  oneOff: new Set(["Fines", "Parking Fines", "Legal and Professional"]),
+  buffer: "One-off buffer", bufferCap: 3000 };
 const ACCT = { super: OPT + 5, employer: OPT + 6 };
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const shortDay = d => d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
@@ -1019,6 +1021,7 @@ async function fcLoad() {
   const used = past.filter(v => v > 0);
   const average = used.length ? Math.round(used.reduce((a, b) => a + b, 0) / used.length * 100) / 100 : 0;
   const isBudget = a => a.lzw_paymenttype === FC.budget;
+  const isBuffer = a => isBudget(a) && a.subject === FC.buffer;
   $("fcInfo").textContent = `Each week's allowance is its Planned Transaction with Payment Type Budget (edit it to move money ` +
     `between weeks); a week without one uses the past average, ${money(average)}: ` +
     `the average day-to-day spending of ${used.length} of the ` +
@@ -1034,7 +1037,7 @@ async function fcLoad() {
     const wp = aps.filter(a => { const d = new Date(a.scheduledstart); return d >= w && d < wEnd; });
     const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
     const amt = x => Number(x.lzw_amount || 0);
-    const budgets = wp.filter(isBudget);
+    const budgets = wp.filter(a => isBudget(a) && !isBuffer(a));
     const allowance = budgets.length ? sum(budgets, amt) : average;
     const open = wp.filter(a => a.statecode !== 1 && !isBudget(a));
     const bills = sum(wf.filter(t => t.kind === "bill"), amt) + sum(open.filter(a => !a._lzw_transferto_value && amt(a) > 0), amt);
@@ -1058,7 +1061,7 @@ async function fcLoad() {
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wp.map(a => el("tr", {},
       el("td", { text: shortDay(new Date(a.scheduledstart)) }),
       el("td", {}, el("b", { text: a.subject || "" }), el("div", { class: "muted", text: [a.lzw_payee, a["_lzw_financecategory_value" + FV], a["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
-      el("td", {}, el("span", { class: "tag" + (isBudget(a) ? " daily" : ""), text: isBudget(a) ? "allowance" : a._lzw_transferto_value ? "transfer" : amt(a) < 0 ? "income" : "bill" }), " ",
+      el("td", {}, el("span", { class: "tag" + (isBudget(a) ? " daily" : ""), text: isBuffer(a) ? "one-off buffer" : isBudget(a) ? "allowance" : a._lzw_transferto_value ? "transfer" : amt(a) < 0 ? "income" : "bill" }), " ",
         isBudget(a) ? null : el("span", { class: "tag", text: a.statecode === 1 ? "done" : "open" })),
       el("td", { class: "n", text: `${money(Math.abs(amt(a)))}${a["_transactioncurrencyid_value" + FV] && !/AUD|Australian/.test(a["_transactioncurrencyid_value" + FV]) ? " " + a["_transactioncurrencyid_value" + FV] : ""}` }))))));
     body.append(el("h4", { text: `Finance Transactions (${wf.length})` }));
@@ -1101,9 +1104,48 @@ async function fcLoad() {
       `payments and credits since ${money(credits)}; still due ${money(owed)}, direct debit from Flex Saver on the 23rd (due date the 27th).` +
       (now && now !== closed ? ` Balance ${money(-now.lzw_closingbalance)} as of ${now.lzw_periodend}, due on the statement that closes on the 13th.` : "");
   }
+  await fcBuffer();
   await fcTrips(cur);
   await fcMonthly();
   FC.loaded = true;
+}
+
+// One-off buffer: the "One-off buffer" Planned Transactions (Payment Type Budget, weekly) dated up to today fill a pot
+// capped at FC.bufferCap; one-off expenses (FC.oneOff categories, no Project) from the first one on take from it.
+async function fcBuffer() {
+  const box = $("fcBuffer"); box.replaceChildren();
+  const now = new Date();
+  const aps = await getAll(`appointments?$select=scheduledstart,lzw_amount&$filter=${encodeURIComponent(`subject eq '${FC.buffer}' and lzw_paymenttype eq ${FC.budget} and statecode ne 2`)}&$orderby=scheduledstart`);
+  if (!aps.length) return;
+  const startAt = new Date(aps[0].scheduledstart);
+  const ids = ref.categories.filter(c => FC.oneOff.has(c.plain)).map(c => `_lzw_category_value eq ${c.id}`);
+  const flt = `statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq null and lzw_transactiondate ge ${startAt.toISOString()} and (${ids.join(" or ")})`;
+  const fts = ids.length ? await getAll(`lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_payee,lzw_amount,_lzw_category_value,_lzw_paidfrom_value&$filter=${encodeURIComponent(flt)}&$orderby=lzw_transactiondate`) : [];
+  const ev = [...aps.filter(a => new Date(a.scheduledstart) <= now).map(a => ({ d: new Date(a.scheduledstart), add: Number(a.lzw_amount || 0) })),
+    ...fts.map(t => ({ d: new Date(t.lzw_transactiondate), take: Number(t.lzw_amount || 0) }))].sort((x, y) => x.d - y.d || (x.add ? -1 : 1));
+  let pot = 0, put = 0;
+  for (const e of ev) if (e.add) { const v = Math.max(0, Math.min(e.add, FC.bufferCap - pot)); pot += v; put += v; } else pot -= e.take;
+  const spent = fts.reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
+  const weekly = Number((aps.find(a => new Date(a.scheduledstart) > now) || aps[aps.length - 1]).lzw_amount || 0);
+  const toGo = FC.bufferCap - pot, weeks = toGo > 0 && weekly > 0 ? Math.ceil(toGo / weekly) : 0;
+  const started = startAt <= now;
+  const cell = (v, label, cls) => el("span", {}, v, el("small", { class: cls || "", text: label }));
+  const det = el("details", { class: "wk" },
+    el("summary", {},
+      el("div", {}, el("b", { text: "One-off buffer" }), el("small", { text: `${money(weekly)} a week from ${startAt.toLocaleDateString("en-AU", { day: "numeric", month: "short" })}` })),
+      cell(started ? String(weeks) : "", started ? (weeks ? (weeks === 1 ? "week to full" : "weeks to full") : "full") : `starts ${shortDay(startAt)}`),
+      cell(`${money(pot)} / ${money(FC.bufferCap)}`, pot < 0 ? `${money(-pot)} short` : toGo > 0 ? `${money(toGo)} to go` : `full: the weekly ${money(weekly)} is free`, pot < 0 ? "neg" : ""),
+      cell(money(spent), "one-offs taken")));
+  const body = el("div", { class: "body" });
+  body.append(el("p", { class: "muted", text: `Set aside so far ${money(put)} (stops at the cap). One-offs are expenses in ${[...FC.oneOff].join(", ")} without a Project.` }));
+  body.append(el("h4", { text: `One-offs (${fts.length})` }));
+  if (!fts.length) body.append(el("p", { class: "muted", text: "None." }));
+  else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...fts.map(t => el("tr", {},
+    el("td", { text: shortDay(new Date(t.lzw_transactiondate)) }),
+    el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
+    el("td", { class: "n", text: money(t.lzw_amount) }))))));
+  det.append(body);
+  box.append(det);
 }
 
 // Trip budgets: Finance Projects with a Budget Amount whose dates overlap last week to the week after next.

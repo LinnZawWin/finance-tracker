@@ -43,7 +43,13 @@ Finance Transactions. It has no build step and no dependencies.
     none counts as a want) at full **Amount**: Partner's share is my expense, spent on Partner, who does not pay it back
     (owner, 2026-11-28; My Cost and Partner Share are only for information), and Savings = income left over (Savings-group expenses such as Investment shown as
     "invested"). Targets 60 / 20 / 20: green when needs and wants are at or under, savings at or over. Transfers are left out.
-  - **Trip budgets** (owner, 2026-11-29): below the weeks, one collapsible row per Finance Project with a **Budget Amount**
+  - **One-off buffer** (owner, 2026-11-29): below the weeks, a collapsible row like a week: weekly amount and start, weeks
+    to full, pot / cap (3,000, `FC.bufferCap`) with what is left to go (or short), and the one-offs taken; opening it lists
+    those one-offs. The pot = the "One-off buffer" Planned Transactions (Payment Type Budget) dated up to today, each
+    adding at most what the cap still allows, less the one-off expenses (`FC.oneOff`, no Project) from the first
+    instance on ("One-off buffer" in `planned-transactions.md`). Budget Planned Transactions with that Subject are left
+    out of the week's allowance and tagged "one-off buffer" in the week's list.
+  - **Trip budgets** (owner, 2026-11-29): below the buffer, one collapsible row per Finance Project with a **Budget Amount**
     whose Start and End Date overlap last week to the week after next, laid out like a week (no heading): the project
     name with its dates, days left (from today or the start, to the End Date inclusive), spent / budget with left (or
     over) below, and left per day. Spent = every active Expense FT of the project at Amount, any date. Opening the row

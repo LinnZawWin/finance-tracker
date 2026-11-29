@@ -225,13 +225,7 @@
         <div class="row-actions" style="margin-top:0"><button id="btnFcLoad">Reload</button></div>
       </section>
       <div id="fcWeeks"></div>
-      <section class="card hidden" id="fcTripCard">
-        <h2>Trip budgets</h2>
-        <p class="muted" style="margin:0 0 8px">Trips (Finance Projects with a Budget Amount) whose dates fall within last week to
-          the week after next. Spent = every expense transaction of the project at full Amount, whatever its date; they are
-          never counted against a week's allowance.</p>
-        <div class="tablewrap"><table id="fcTrips"></table></div>
-      </section>
+      <div id="fcTrips" style="margin-bottom:14px"></div>
       <section class="card">
         <h2>Monthly 60/20/20 (needs / wants / savings)</h2>
         <p class="muted" style="margin:0 0 8px">Share of each month's income. Needs and wants are expense transactions by their
@@ -1118,24 +1112,36 @@ async function fcTrips(cur) {
   const from = ymd(addDays(cur, -7)), to = ymd(addDays(cur, 20));
   const flt = `statecode eq 0 and lzw_budgetamount ne null and lzw_startdate le ${to} and lzw_enddate ge ${from}`;
   const pjs = await getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(flt)}&$orderby=lzw_startdate`);
-  const tb = $("fcTrips"); tb.replaceChildren();
-  $("fcTripCard").classList.toggle("hidden", !pjs.length);
-  if (!pjs.length) return;
-  tb.append(el("tr", {}, el("th", { text: "Trip" }), el("th", { text: "Dates" }), el("th", { class: "n", text: "Budget" }),
-    el("th", { class: "n", text: "Spent" }), el("th", { class: "n", text: "Left" }), el("th", { class: "n", text: "Days left" }),
-    el("th", { class: "n", text: "Per day" })));
+  const box = $("fcTrips"); box.replaceChildren();
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const sel = "lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,_lzw_category_value,_lzw_paidfrom_value";
+  const cell = (v, label, cls) => el("span", {}, v, el("small", { class: cls || "", text: label }));
   for (const p of pjs) {
-    const fts = await getAll(`lzw_financetransactions?$select=lzw_amount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq ${p.lzw_financeprojectid}`)}`);
-    const spent = fts.reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
+    const fts = await getAll(`lzw_financetransactions?$select=${sel}&$filter=${encodeURIComponent(`statecode eq 0 and _lzw_project_value eq ${p.lzw_financeprojectid}`)}&$orderby=lzw_transactiondate`);
+    const spent = fts.filter(t => t.lzw_type === OPT).reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
     const budget = Number(p.lzw_budgetamount), left = budget - spent;
     const start = dateOnly(p.lzw_startdate), end = dateOnly(p.lzw_enddate);
     const first = start > today ? start : today;
     const days = end >= first ? Math.round((end - first) / 86400000) + 1 : 0;
-    tb.append(el("tr", {}, el("td", { text: p.lzw_name }), el("td", { text: `${shortDay(start)} to ${shortDay(end)}` }),
-      el("td", { class: "n", text: money(budget) }), el("td", { class: "n", text: money(spent) }),
-      el("td", { class: "n" + (left < 0 ? " neg" : ""), text: money(left) }), el("td", { class: "n", text: String(days) }),
-      el("td", { class: "n", text: days ? money(left / days) : "" })));
+    const det = el("details", { class: "wk" },
+      el("summary", {},
+        el("div", {}, el("b", { text: p.lzw_name }), el("small", { text: `${shortDay(start)} to ${shortDay(end)}` })),
+        cell(String(days), days === 1 ? "day left" : "days left"),
+        cell(`${money(spent)} / ${money(budget)}`, left >= 0 ? `${money(left)} left` : `${money(-left)} over`, left >= 0 ? "pos" : "neg"),
+        cell(days && left > 0 ? money(left / days) : "", days && left > 0 ? "per day" : "")));
+    const body = el("div", { class: "body" });
+    body.append(el("h4", { text: `Finance Transactions (${fts.length})` }));
+    if (!fts.length) body.append(el("p", { class: "muted", text: "None." }));
+    else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...fts.map(t => {
+      const kind = t.lzw_type === OPT + 2 ? "transfer" : t.lzw_type === OPT + 1 ? "income" : "expense";
+      return el("tr", {},
+        el("td", { text: shortDay(new Date(t.lzw_transactiondate)) }),
+        el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
+        el("td", {}, kind === "expense" ? null : el("span", { class: "tag", text: `${kind}, not counted` })),
+        el("td", { class: "n" + (kind === "income" ? " pos" : ""), text: (kind === "income" ? "+" : "") + money(t.lzw_amount) }));
+    }))));
+    det.append(body);
+    box.append(det);
   }
 }
 

@@ -74,7 +74,7 @@
   .tablewrap { overflow-x:auto; }
   .wk { border:1px solid var(--line); border-radius:8px; margin-bottom:6px; background:var(--card); }
   .wk.now { border-color:var(--accent); }
-  .wk summary { display:grid; grid-template-columns:150px repeat(3, minmax(0, 1fr)); gap:8px; align-items:baseline; padding:9px 12px; cursor:pointer; list-style:none; }
+  .wk summary { display:grid; grid-template-columns:150px repeat(2, minmax(0, 1fr)); gap:8px; align-items:baseline; padding:9px 12px; cursor:pointer; list-style:none; }
   .wk summary::-webkit-details-marker { display:none; }
   .wk summary b { font-weight:600; }
   .wk summary span { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
@@ -1042,7 +1042,6 @@ async function fcLoad() {
     const open = wp.filter(a => a.statecode !== 1 && !isBudget(a));
     const bills = sum(wf.filter(t => t.kind === "bill"), amt) + sum(open.filter(a => !a._lzw_transferto_value && amt(a) > 0), amt);
     const xfer = sum(open.filter(a => a._lzw_transferto_value), amt);
-    const other = sum(wf.filter(t => t.kind === "trip" || t.kind === "one-off"), amt);
     const spent = sum(wf.filter(t => t.kind === "daily"), amt);
     const daily = i < 0 ? spent : i === 0 ? Math.max(spent, allowance) : allowance;
     const left = allowance - spent;
@@ -1053,8 +1052,7 @@ async function fcLoad() {
     const det = el("details", { class: "wk" + (i === 0 ? " now" : "") },
       el("summary", {},
         el("div", {}, el("b", { text: labels[i + 1] }), el("small", { text: `${shortDay(w)} to ${shortDay(addDays(w, 6))}` })),
-        cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell,
-        cell(other, "trips, one-offs")));
+        cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell));
     const body = el("div", { class: "body" });
     body.append(el("h4", { text: `Planned Transactions (${wp.length})` }));
     if (!wp.length) body.append(el("p", { class: "muted", text: "None." }));
@@ -1133,9 +1131,9 @@ async function fcBuffer() {
   const det = el("details", { class: "wk" },
     el("summary", {},
       el("div", {}, el("b", { text: "One-off buffer" }), el("small", { text: `${money(weekly)} a week from ${startAt.toLocaleDateString("en-AU", { day: "numeric", month: "short" })}` })),
-      cell(started ? String(weeks) : "", started ? (weeks ? (weeks === 1 ? "week to full" : "weeks to full") : "full") : `starts ${shortDay(startAt)}`),
+      cell(`${money(spent)} taken`, started ? (weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"} to full` : "full") : `starts ${shortDay(startAt)}`),
       cell(`${money(pot)} / ${money(FC.bufferCap)}`, pot < 0 ? `${money(-pot)} short` : toGo > 0 ? `${money(toGo)} to go` : `full: the weekly ${money(weekly)} is free`, pot < 0 ? "neg" : ""),
-      cell(money(spent), "one-offs taken")));
+));
   const body = el("div", { class: "body" });
   body.append(el("p", { class: "muted", text: `Set aside so far ${money(put)} (stops at the cap). One-offs are expenses in ${[...FC.oneOff].join(", ")} without a Project.` }));
   body.append(el("h4", { text: `One-offs (${fts.length})` }));
@@ -1168,9 +1166,9 @@ async function fcTrips(cur) {
     const det = el("details", { class: "wk" },
       el("summary", {},
         el("div", {}, el("b", { text: p.lzw_name }), el("small", { text: `${shortDay(start)} to ${shortDay(end)}` })),
-        cell(String(days), days === 1 ? "day left" : "days left"),
+        cell(days && left > 0 ? `${money(left / days)} a day` : "", `${days} ${days === 1 ? "day" : "days"} left`),
         cell(`${money(spent)} / ${money(budget)}`, left >= 0 ? `${money(left)} left` : `${money(-left)} over`, left >= 0 ? "pos" : "neg"),
-        cell(days && left > 0 ? money(left / days) : "", days && left > 0 ? "per day" : "")));
+));
     const body = el("div", { class: "body" });
     body.append(el("h4", { text: `Finance Transactions (${fts.length})` }));
     if (!fts.length) body.append(el("p", { class: "muted", text: "None." }));

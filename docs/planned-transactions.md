@@ -123,6 +123,12 @@ weeks (overspent this week), edit the next week's Allowance amount.
 - One-offs for 23 Nov to 28 Dec 2026: the weeks to 20 Dec share what Flex Saver holds after the AMEX bill, the money
   kept for the rest of the current week and the Planned Transactions to 20 Dec; 21 and 28 Dec are the allowance plus the
   weekly savings (savings start in January). The working is in each row's Description, not here (public repo).
-- Series "Allowance": weekly, Monday, from 4 Jan 2027, 585.35 (savings plan: net pay 12,557.33 less average planned bills
-  7,635.55 less 2,385.25 a month of savings, as a weekly amount). Editing the series rewrites its open instances, so
-  change single weeks only after any series edit.
+- Series "Allowance": weekly, Monday, from 4 Jan 2027, 435.35 (savings plan: net pay 12,557.33 less average planned bills
+  7,635.55 less 2,385.25 a month of savings, as a weekly amount, 585.35, less the 150 One-off buffer). Editing the series
+  rewrites its open instances, so change single weeks only after any series edit.
+- **One-off buffer** (owner, 2026-11-29): series "One-off buffer", weekly, Monday, from 4 Jan 2027, 150, Payment Type
+  Budget, no Paid From or Category, so the flow skips it too. It is not part of a week's allowance (the Forecast tab tells
+  them apart by Subject). The money stays in Flex Saver; the pot is not stored anywhere: the Forecast tab adds up the
+  instances dated up to today, stopping at the cap of 3,000 (`FC.bufferCap` in `web/index.html`), less the one-off
+  expenses (Fines, Parking Fines, Legal and Professional, no Project) from 4 Jan 2027. When the pot is full the week's 150
+  is free (back to the allowance or savings, the owner's choice that week). One-offs are not planned: they are ad hoc.

@@ -130,6 +130,14 @@ A column on the category rather than a list in the page so the app and reports c
 Subscriptions and Taxi were put under Wants and Home and Hardware, Pets and Education under Needs (Claude's choice,
 owner to correct in the app).
 
+2026-11-29: **One-off buffer** (owner): one-offs (Fines, Parking Fines, Legal and Professional) are ad hoc, so they cannot
+be planned, and counting them as day-to-day would blow single weeks and inflate the past-average fallback. From 7 Jun to
+29 Nov 2026 they were 11 FTs, 3,923.40, about 157 a week, lumpy (2,329.40 in Jul 2026, none in Aug or Oct). So a weekly
+150 is set aside as its own Budget series from 4 Jan 2027, taken from the allowance (585.35 to 435.35; owner chose this over
+lowering savings), into a pot capped at 3,000 (above the worst month so far). The pot is worked out by the page, not
+stored, so it cannot drift from the FTs; the cap is a page constant. Check the 150 and the cap after a few more months.
+Taking on the Thailand EDC Trip (to 3 Jan 2027) is unaffected; one-offs before 4 Jan come from the November plan.
+
 2026-11-29: **Trip budget on Finance Project** (owner): one budget per project is enough (few multi-week trips), so a
 money column **Budget Amount** on Finance Project, entered by hand, rather than a Trip Budget table (created by mistake
 and deleted empty the same day) or a Project lookup on Planned Transaction (owner declined). A trip paid from the weekly

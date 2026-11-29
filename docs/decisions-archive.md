@@ -763,3 +763,13 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - Supermarket Slayer 8979, created from the Bank Rules and matched: Groceries 30 Dec 2025 ALDI 6.72; Woolworths 9 Jan
   14.95, 20 Jan 75.70, 25 Jan 15.00, 13 Feb 6.70, 17 Feb 19.90. The Coles lines (3 Feb 40.53, 7 Feb 12.00, 15 Feb 8.50)
   have no rule and stay Unmatched.
+
+### Inbox run of 2026-11-29
+- Mid-cycle exports to 28 Nov (downloaded 29 Nov) updated the four Interim placeholders: AMEX 2026-11-14 to 2026-11-28
+  (4 new lines), Everyday (1), Flex Saver (1), Growth Saver (0). Copies saved in `Processed/Mid-cycle` under the new
+  names; the owner deletes the inbox originals ("activity.xlsx" is always the AMEX interim export).
+- Owner: "Refund for Interlock Device Last Service" (142.50, Income, no matches) deleted. The Flex line "TRANSFER FROM
+  AJEN MONITORING SSI REFUND20261126" +142.50 (27 Nov) is linked to the 16 Nov "Interlock Device Data Send" FT, whose
+  Amount is now 135.50 (Notes "278.00 - 142.50 refund ..."); Reconciled, difference 0.
+- `reconcile.py --apply`: 5 matches (Pitbull Concert Ticket / Ticketek, Groceries / Woolworths Nerang, Snacks Cake /
+  Cheesecake Shop, Beer x2 / Criterion Tavern, Toll Road Top-up / Linkt).

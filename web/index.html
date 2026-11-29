@@ -671,7 +671,11 @@ $("bHelpBtn").onclick = () => {
 const plainCats = () => ref.categories.map(c => ({ id: c.id, name: c.plain })).sort((x, y) => x.name.localeCompare(y.name));
 $("btnPreview").onclick = () => {
   bulk = parseBulk();
-  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"].map(h => el("th", { text: h }))));
+  // Project, Notes and Check are shown only when a row has something in them.
+  const checkText = b => b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ");
+  const show = { Project: bulk.some(b => b.proj), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
+  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
+    .filter(h => show[h] !== false).map(h => el("th", { text: h }))));
   const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
     $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : ""); };
@@ -679,10 +683,12 @@ $("btnPreview").onclick = () => {
     const sel = el("select", { class: "bCat" }); fill(sel, plainCats(), true); sel.value = b.cat;
     sel.classList.toggle("nocat", !b.cat && !b.skip);
     sel.onchange = () => { b.cat = sel.value; sel.classList.toggle("nocat", !b.cat); info(); };
-    t.append(el("tr", {}, el("td", { text: b.date }), el("td", { text: b.desc }), el("td", { text: b.merchant }),
+    t.append(el("tr", {}, el("td", { text: localDate(b.date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) }),
+    el("td", { text: b.desc }), el("td", { text: b.merchant }),
     el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
-    el("td", {}, sel), el("td", { text: b.acct?.label || "" }), el("td", { text: b.proj?.name || "" }), el("td", { text: b.notes || "" }),
-    el("td", { class: b.problems.length ? "flag" : "", text: b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ") })));
+    el("td", {}, sel), el("td", { text: b.acct?.label || "" }),
+    show.Project ? el("td", { text: b.proj?.name || "" }) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,
+    show.Check ? el("td", { class: b.problems.length ? "flag" : "", text: checkText(b) }) : null));
   }
   const n = bulk.filter(b => !b.skip).length;
   info();

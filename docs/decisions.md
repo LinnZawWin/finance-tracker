@@ -743,3 +743,15 @@ Owner's request, to use less of the plan allowance:
   - Paid From, Finance Category and Transfer To were linked the same way (owner). Before the change every open
     instance had them empty (none had its own value), so each of the 16 series was re-saved with its lookups: every
     open instance now matches its series. The flow keeps its fallback to the series.
+
+## 2026-11-29: category from keywords on the web page
+
+Owner asked the web page to set the Category from known starting words. The words were taken from the 1,441
+non-transfer FTs: a first word (or first two) used at least twice with one category at least 80% of the time; the owner
+removed "Snacks for" and the cuisines (Thai, Japanese, Korean, Chinese, Indian: future notes read `Lunch Korean`).
+They live in a new multiline column **Keywords** on Finance Category (owner's choice, so they are edited in the app,
+not in the page). Longest phrase wins. Claude added `Parking Fine` (Parking Fines) and `Uber Eats` (Food and Soft
+Drinks) so the longer phrase beats `Parking` and `Uber`, as the entry rules say. The Create form never overwrites a
+category the user picked; bulk entry now sets Category too (it was empty by design before), shown as a dropdown in
+the preview grid so missing ones can be filled before saving.
+

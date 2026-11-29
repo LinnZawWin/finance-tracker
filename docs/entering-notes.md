@@ -60,6 +60,8 @@ row needs checking.
 
 Every Finance Transaction Claude creates gets a Category from its description (the payee only when the
 description says nothing). Transfers have none. The first rule that fits wins; when none fits, ask.
+The web page uses the shorter list in Finance Category **Keywords** ("Category from keywords" in `web-page.md`);
+when a keyword and a rule below disagree, the rule below wins for Claude's entries and the owner is told.
 
 | Description says | Category |
 |---|---|

@@ -17,6 +17,8 @@
   main { max-width:980px; margin:0 auto; padding:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   .card h2 { font-size:15px; margin:0 0 10px; }
+  .hinfo { display:flex; align-items:center; gap:6px; }
+  .infobtn { border:none; background:none; padding:0 4px; font-size:16px; line-height:1; color:var(--accent); cursor:pointer; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
   label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   input, select, textarea, button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 9px; min-width:0; }
@@ -64,7 +66,7 @@
   .tx .amt.income { color:var(--ok); }
   .tx .btns { display:flex; gap:4px; }
   .flag { color:var(--bad); font-size:12px; }
-  select.bCat { min-width:150px; } select.nocat { outline:2px solid var(--bad); }
+  select.bCat { width:auto; max-width:160px; padding:2px 4px; font-size:13px; } select.nocat { outline:2px solid var(--bad); }
   #msg { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; padding:9px 14px; border-radius:8px; background:var(--text); color:var(--bg); display:none; max-width:92vw; z-index:5; }
   #msg.err { background:var(--bad); color:#fff; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
@@ -142,8 +144,8 @@
       </div>
 
       <div class="card">
-        <h2>Bulk entry</h2>
-        <p class="muted">One transaction per line, in either form:<br>
+        <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
+        <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
           <code>Description Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code><br>
           <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
           The last field is the project when it matches one, otherwise it goes to Notes.<br>
@@ -358,7 +360,8 @@ async function loadReference() {
     api("GET", "transactioncurrencies?$select=isocurrencycode&$filter=isocurrencycode eq 'AUD'"),
     api("GET", "WhoAmI"),
   ]);
-  ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean) }));
+  ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name,
+    label: (x.lzw_shortname || "").split(";")[0].trim() || x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean) }));
   const byId = Object.fromEntries(c.value.map(x => [x.lzw_financecategoryid, x.lzw_name]));
   ref.categories = c.value.map(x => ({ id: x.lzw_financecategoryid,
     name: x._lzw_parentcategory_value ? `${byId[x._lzw_parentcategory_value] || ""} / ${x.lzw_name}` : x.lzw_name,
@@ -660,6 +663,12 @@ function parseBulk() {
   }
   return out;
 }
+$("bHelpBtn").onclick = () => {
+  const open = $("bHelp").classList.toggle("hidden") === false;
+  $("bHelpBtn").setAttribute("aria-expanded", String(open));
+};
+// Bulk preview dropdown: category names without the parent, alphabetical.
+const plainCats = () => ref.categories.map(c => ({ id: c.id, name: c.plain })).sort((x, y) => x.name.localeCompare(y.name));
 $("btnPreview").onclick = () => {
   bulk = parseBulk();
   const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"].map(h => el("th", { text: h }))));
@@ -667,12 +676,12 @@ $("btnPreview").onclick = () => {
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
     $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : ""); };
   for (const b of bulk) {
-    const sel = el("select", { class: "bCat" }); fill(sel, ref.categories, true); sel.value = b.cat;
+    const sel = el("select", { class: "bCat" }); fill(sel, plainCats(), true); sel.value = b.cat;
     sel.classList.toggle("nocat", !b.cat && !b.skip);
     sel.onchange = () => { b.cat = sel.value; sel.classList.toggle("nocat", !b.cat); info(); };
     t.append(el("tr", {}, el("td", { text: b.date }), el("td", { text: b.desc }), el("td", { text: b.merchant }),
-    el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: SHARES[b.share] }),
-    el("td", {}, sel), el("td", { text: b.acct?.name || "" }), el("td", { text: b.proj?.name || "" }), el("td", { text: b.notes || "" }),
+    el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
+    el("td", {}, sel), el("td", { text: b.acct?.label || "" }), el("td", { text: b.proj?.name || "" }), el("td", { text: b.notes || "" }),
     el("td", { class: b.problems.length ? "flag" : "", text: b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ") })));
   }
   const n = bulk.filter(b => !b.skip).length;

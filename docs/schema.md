@@ -154,6 +154,7 @@ Entity set: `lzw_financeprojects`. Primary column: `lzw_name` (Name, text 200).
 | Project Type | `lzw_projecttype` | Choice: Trip (859130000), Event (859130001), Home (859130002), Other (859130003) |  |
 | Start Date | `lzw_startdate` | Date Only |  |
 | End Date | `lzw_enddate` | Date Only |  |
+| Budget Amount | `lzw_budgetamount` | Currency, precision 2, 0 or more |  |
 
 ### Finance Asset (`lzw_financeasset`)
 

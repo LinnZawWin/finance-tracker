@@ -35,9 +35,7 @@ DEFAULT_COLS = {
     "lzw_bankrule": ([("lzw_name", 200), ("lzw_matchtext", 180), ("lzw_matchtype", 110), ("lzw_bankaccount", 150),
                       ("lzw_defaultcategory", 150), ("lzw_priority", 90)], ("lzw_priority", False)),
     "lzw_financecategory": ([("lzw_name", 220), ("lzw_parentcategory", 180), ("lzw_categorytype", 120), ("lzw_budgetgroup", 120)], ("lzw_name", False)),
-    "lzw_financeproject": ([("lzw_name", 220), ("lzw_projecttype", 120), ("lzw_startdate", 110), ("lzw_enddate", 110)], ("lzw_name", False)),
-    "lzw_tripbudget": ([("lzw_name", 220), ("lzw_project", 200), ("lzw_budgetamount", 130), ("lzw_rolloverfrom", 120)],
-                       ("lzw_name", False)),
+    "lzw_financeproject": ([("lzw_name", 220), ("lzw_projecttype", 120), ("lzw_startdate", 110), ("lzw_enddate", 110), ("lzw_budgetamount", 120)], ("lzw_name", False)),
     "lzw_financeasset": ([("lzw_name", 220), ("lzw_assettype", 120), ("lzw_brand", 120), ("lzw_model", 120),
                           ("lzw_status", 100), ("lzw_totalcost", 120), ("lzw_netcost", 120)], ("lzw_name", False)),
     "lzw_financeassetlink": ([("lzw_name", 110), ("lzw_financeasset", 200), ("lzw_financetransaction", 240),
@@ -151,14 +149,9 @@ FORMS = {
         ("Category", ["lzw_name", "lzw_parentcategory", "lzw_categorytype", "lzw_budgetgroup", "lzw_keywords", "statecode", "ownerid"]),
     ])],
     "lzw_financeproject": [("General", [
-        ("Project", ["lzw_name", "lzw_projecttype", "lzw_startdate", "lzw_enddate", "statecode", "ownerid"]),
-    ]), ("Transactions", [("subgrid", "Finance Transactions", FT, "lzw_financetransaction_Project"),
-                          ("subgrid", "Trip Budgets", "lzw_tripbudget", "lzw_tripbudget_Project")])],
-    "lzw_tripbudget": [("General", [
-        ("Trip Budget", ["lzw_name", "lzw_project", "lzw_budgetamount", "lzw_rolloverfrom"]),
-        ("Settings", ["transactioncurrencyid", "statecode", "ownerid"]),
-        ("Notes", ["lzw_notes"]),
-    ])],
+        ("Project", ["lzw_name", "lzw_projecttype", "lzw_startdate", "lzw_enddate", "lzw_budgetamount",
+                     "transactioncurrencyid", "statecode", "ownerid"]),
+    ]), ("Transactions", [("subgrid", "Finance Transactions", FT, "lzw_financetransaction_Project")])],
     FA: [("General", [
         ("Asset", ["lzw_name", "lzw_assettype", "lzw_brand", "lzw_model", "lzw_serialnumber", "lzw_status",
                    "lzw_disposaldate", "lzw_warrantyexpiry"]),
@@ -173,7 +166,7 @@ FORMS = {
 }
 
 SITEMAP = [
-    ("Capture", [FT, "appointment", "recurringappointmentmaster", "lzw_tripbudget"]),  # Planned / Recurring Transactions
+    ("Capture", [FT, "appointment", "recurringappointmentmaster"]),  # Planned / Recurring Transactions
     ("Reconcile", [BSL, RM]),
     ("Statements", ["lzw_bankstatement", "lzw_bankaccount"]),
     ("Assets", [FA, "lzw_financeassetlink"]),

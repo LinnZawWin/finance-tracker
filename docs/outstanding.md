@@ -18,6 +18,7 @@ Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus o
 | 14 | The ATO lines before the bank history (GST paid to the Sep to Nov 2025 quarter, Income tax paid FY2025) stay Unmatched until those Flex Saver statements are imported; then `contract_link.py` pairs them as Transfers | Owner, then Claude |
 | 15 | Planned Transactions Payee (2026-11-28): the series Payee is linked to the instances and filled on every open instance. Check that the first Recurring rows (Rent 29 Nov, Health Insurance and W Support 30 Nov) get Payee Madison Heights, AHM and Joint Main | Claude |
 | 16 | `reconcile.py` could pair a card payment when the line descriptions name the card ("AMERICAN EXPRESS") even with a same-amount rival on another payee (the 23/24 Nov 1,000 AMEX payment was paired by hand) | Claude |
+| 17 | Roll over (owner, 2026-11-29): what is left (or overspent) of a week's Allowance moves to the next week or into a trip's Budget Amount; one rule for both, to decide. Until then update the Thailand EDC Trip Budget Amount by hand after 13 Dec | Owner, then Claude |
 
 Done 2026-11-28: the Keep flow's environment variable `lzw_KeepInboxSheetId` and connection reference
 `lzw_FinanceTrackerGoogleSheets` were deleted; `statement_compare.py` became compare-only (imports write through

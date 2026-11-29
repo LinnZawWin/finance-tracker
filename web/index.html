@@ -146,7 +146,8 @@
       <div class="card">
         <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
         <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
-          <code>Description Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code><br>
+          <code>Description [at Merchant] Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code>
+          or <code>Beer x2 at The Met 24.50 A Kogan</code> (Merchant: The Met)<br>
           <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
           The last field is the project when it matches one, otherwise it goes to Notes.<br>
           A negative amount is saved as Income.<br>
@@ -600,15 +601,21 @@ function parseAmount(text) {                   // signed; negative = income
 }
 const findAccount = t => ref.accounts.find(a => a.short.some(s => s.includes(t.toLowerCase())) || a.name.toLowerCase() === t.toLowerCase());
 const findProject = t => ref.projects.find(p => p.name.toLowerCase() === t.toLowerCase());
-// Free text: "Description Amount [A|AA] [Account or Project]", for example "Grocery Asian 113.56 A Flex".
+// "Beer x2 at The Met": the first " at " with words on both sides splits the description from the merchant.
+function splitMerchant(text) {
+  const m = /^(.+?)\s+at\s+(.+)$/i.exec(text);
+  return m ? { desc: m[1], merchant: m[2] } : { desc: text, merchant: "" };
+}
+// Free text: "Description [at Merchant] Amount [A|AA] [Account or Project]", for example
+// "Grocery Asian 113.56 A Flex" or "Beer x2 at The Met 24.50 A Kogan".
 // The amount is the last number on the line; the words after it are the share flag and the account or project.
 function parseFreeText(line) {
   const words = line.split(/\s+/);
   let i = words.length - 1;
   while (i >= 0 && parseAmount(words[i]) === null) i--;
-  if (i <= 0) return { desc: line, amountText: "", flag: "", account: "", project: "" };
+  if (i <= 0) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "" };
   const rest = words.slice(i + 1);
-  const r = { desc: words.slice(0, i).join(" "), amountText: words[i], flag: "", account: "", project: "" };
+  const r = { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], flag: "", account: "", project: "" };
   if (rest.length && /^a{1,2}$/i.test(rest[0])) {
     r.flag = rest.shift();
   }
@@ -673,7 +680,7 @@ $("btnPreview").onclick = () => {
   bulk = parseBulk();
   // Project, Notes and Check are shown only when a row has something in them.
   const checkText = b => b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ");
-  const show = { Project: bulk.some(b => b.proj), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
+  const show = { Merchant: bulk.some(b => b.merchant), Project: bulk.some(b => b.proj), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
   const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
     .filter(h => show[h] !== false).map(h => el("th", { text: h }))));
   const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
@@ -684,7 +691,7 @@ $("btnPreview").onclick = () => {
     sel.classList.toggle("nocat", !b.cat && !b.skip);
     sel.onchange = () => { b.cat = sel.value; sel.classList.toggle("nocat", !b.cat); info(); };
     t.append(el("tr", {}, el("td", { text: localDate(b.date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) }),
-    el("td", { text: b.desc }), el("td", { text: b.merchant }),
+    el("td", { text: b.desc }), show.Merchant ? el("td", { text: b.merchant }) : null,
     el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
     el("td", {}, sel), el("td", { text: b.acct?.label || "" }),
     show.Project ? el("td", { text: b.proj?.name || "" }) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,

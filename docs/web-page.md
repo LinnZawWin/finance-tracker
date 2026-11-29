@@ -59,8 +59,9 @@ Finance Transactions. It has no build step and no dependencies.
 - Bulk entry's format help is behind the info icon next to its heading (shown on tap). The preview grid shows the date as d MMM (2 Nov), Share as
   Mine, A or AA, the account by its first Short Name (Everyday, Flex, AMEX ...), and Category as a dropdown of names
   without the parent; Check lists a row's problems (no amount, unknown flag, account or project not found, skipped).
-  Project, Notes and Check are shown only when at least one row has a value in them.
-- Bulk entry takes `Description Amount [A|AA] [Account or Project]` lines (the amount is the last number)
+  Merchant, Project, Notes and Check are shown only when at least one row has a value in them.
+- Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account or Project]` lines (the amount is the last number;
+  the first ` at ` with words on both sides splits off the Merchant: `Beer x2 at The Met 24.50 A Kogan`)
   or `Date | Description | Merchant | Amount | Share flag | Account | Project or Notes` (tab or `|`). A line
   with only a date (`19 Nov`, `19/11`, `2026-11-19`) sets the date below it; without a year it is this year,
   or last year for a month after the current one.

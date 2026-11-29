@@ -20,6 +20,7 @@ GLYPHS = {
     "lzw_bankrule": '<path d="M4 8h24l-9 10v9l-6-3v-6z"/>',
     "lzw_financecategory": '<path d="M4 4h12l12 12-12 12L4 16z"/><circle cx="10" cy="10" r="1.5"/>',
     "lzw_financeproject": '<path d="M3 9h10l3 3h13v15H3z"/>',
+    "lzw_tripbudget": '<path d="M5 10h22v16H5z"/><path d="M12 10V6h8v4M5 17h22"/>',
     "lzw_financeasset": '<path d="M16 3 28 9.5v13L16 29 4 22.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/>',
     "lzw_financeassetlink": '<path d="M13 19a5 5 0 0 0 7 0l5-5a5 5 0 0 0-7-7l-2 2"/><path d="M19 13a5 5 0 0 0-7 0l-5 5a5 5 0 0 0 7 7l2-2"/>',
 }

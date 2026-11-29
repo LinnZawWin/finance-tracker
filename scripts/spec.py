@@ -184,6 +184,17 @@ TABLES = [
         choice("Project Type", ["Trip", "Event", "Home", "Other"]),
         date("Start Date"), date("End Date"),
     ]),
+    # A trip's spending budget (owner, 2026-11-29). The trip dates are the Project's Start and End Date. The web page's
+    # Forecast tab counts the project's expenses against it, not against the weekly allowance.
+    dict(schema="lzw_TripBudget", display="Trip Budget", plural="Trip Budgets", primary="Name", columns=[
+        lookup("Project", "lzw_financeproject", True),
+        money("Budget Amount", False,
+              description="The whole trip, including what the project's transactions had already cost when it was set"),
+        date("Roll Over From",
+             description="Allowance weeks from this Monday until the week the trip starts add what is left of them "
+                         "to the budget (an overspent week takes it off). Empty = no roll over"),
+        memo("Notes"),
+    ]),
     dict(schema="lzw_FinanceAsset", display="Finance Asset", plural="Finance Assets", primary="Name", columns=[
         choice("Asset Type", ["Clothing", "Gadget", "Furniture", "Appliance", "Equipment", "Other"]),
         s("Brand", 100), s("Model", 100), s("Serial Number", 100),

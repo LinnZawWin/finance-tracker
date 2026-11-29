@@ -183,6 +183,10 @@ TABLES = [
     dict(schema="lzw_FinanceProject", display="Finance Project", plural="Finance Projects", primary="Name", columns=[
         choice("Project Type", ["Trip", "Event", "Home", "Other"]),
         date("Start Date"), date("End Date"),
+        # Trip budget (owner, 2026-11-29): the whole trip, including what its transactions had already cost when it was
+        # set. Entered by hand. The web page's Forecast tab counts the project's expenses against it.
+        money("Budget Amount", False, description="The whole trip's budget, including what its transactions had "
+                                                  "already cost when it was set. Entered by hand"),
     ]),
     dict(schema="lzw_FinanceAsset", display="Finance Asset", plural="Finance Assets", primary="Name", columns=[
         choice("Asset Type", ["Clothing", "Gadget", "Furniture", "Appliance", "Equipment", "Other"]),

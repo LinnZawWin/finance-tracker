@@ -117,6 +117,8 @@ fills Category from them, see `docs/web-page.md`). Finance Category **Budget Gro
 Rent, Utilities, Groceries, Insurance, Support Payments, Health, Public Transport, Fuel, Car Maintenance, Transport,
 Tolls, Parking, Tax, Fees and Charges, Legal and Professional, Education, Moving and Relocation, Pets, Home and Hardware;
 Savings = Investment; every other expense category is Wants; income categories and Cash Withdrawal have none.
+Finance Project **Budget Amount** `lzw_budgetamount` (money, entered by hand): a trip's whole budget, including what its
+FTs had already cost when it was set; the Forecast tab's "Trip budgets" card counts the project's expenses against it.
 Finance Transaction **Claim Type**: Employer (859130000), Income Tax; **Claim Status**: Pending (859130000), Claimed;
 **Claim Amount** (money, empty = the whole Amount). Views "Owed to me" and "Claims".
 

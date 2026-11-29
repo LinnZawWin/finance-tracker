@@ -65,6 +65,19 @@ Finance Transactions. It has no build step and no dependencies.
   what), which is used to reconcile refunds and friends' transfers back.
 - Cash payments use the Bank Account "Cash" (short name `Cash`, Account Type Other, no bank, no statements;
   its lines are generated, see "Cash lines").
+- **Category from keywords** (owner, 2026-11-29): Finance Category **Keywords** `lzw_keywords` (multiline text) holds
+  the starting words of a description, one phrase per line, edited in the app. A description matches a phrase when its
+  first words are the phrase's words (case ignored, whole words; a leading count such as `2 Beer` or `2x Beer` is
+  skipped). The longest phrase wins, so `Parking Fine` beats `Parking` and `Uber Eats` beats `Uber`. A phrase on two
+  categories goes to the one loaded first (alphabetical); keep each phrase on one category.
+  - Create form: typing a description fills the Category while it is empty or was filled from the keywords. A category
+    the user picked is never overwritten. After Add, an auto-filled category is cleared for the next row; a picked one
+    stays.
+  - Bulk entry: Preview fills each row's Category from the keywords and shows it as a dropdown in the grid (rows
+    without one are outlined in red and counted); Save all saves the chosen category.
+  - Ambiguous starting words are left out on purpose (Drinks, Drink, Snacks, Club alone, Ice, Car, Water, Night,
+    Shopping, Cake, Card, Transfer, Refund), and cuisines (Thai, Korean ...) because the owner writes `Lunch Korean`,
+    `Dinner Thai`.
 - The page writes the amount to Finance Transaction `lzw_amount`.
 - Page entries have Source = Manual, bulk entries Source = Keep.
 - Test changes with a browser against Dataverse before merging, and remove the test rows afterwards.
@@ -75,7 +88,7 @@ Finance Transactions. It has no build step and no dependencies.
 Keep Rows" was deleted (backup outside the repo).
 The environment variable `lzw_KeepInboxSheetId` and the connection reference
 `lzw_FinanceTrackerGoogleSheets`, used only by that flow, were deleted on 2026-11-28 (owner: the web page replaces
-the idea). Pasted Keep entries get no Category, by design. The page will not get Transfer or foreign cash entry
+the idea). Pasted entries get the Category the keywords give (see above). The page will not get Transfer or foreign cash entry
 (owner, 2026-11-28): transfers come from statement imports, foreign spends are entered with the Wise import.
 
 The layout below is kept because the web page's bulk entry accepts rows pasted from the sheet as they are.

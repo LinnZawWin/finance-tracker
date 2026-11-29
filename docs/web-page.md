@@ -43,6 +43,10 @@ Finance Transactions. It has no build step and no dependencies.
     none counts as a want) at full **Amount**: Partner's share is my expense, spent on Partner, who does not pay it back
     (owner, 2026-11-28; My Cost and Partner Share are only for information), and Savings = income left over (Savings-group expenses such as Investment shown as
     "invested"). Targets 60 / 20 / 20: green when needs and wants are at or under, savings at or over. Transfers are left out.
+  - **Trip budgets** (owner, 2026-11-29): a card listing each Finance Project with a **Budget Amount** whose Start and End
+    Date overlap last week to the week after next: budget, spent (every active Expense FT of the project at Amount, any
+    date), left, days left (from today or the start, to the End Date inclusive) and left per day. Hidden when there is none.
+    Project FTs stay out of the weekly allowance (they are in the week's "trips, one-offs").
   - **Balances**: the closing balance of each account's latest statement that has one (employer accounts and zero
     balances left out; super shown, not in the total). **AMEX**: the last closed statement (name without "to") less
     every credit line since, and the latest balance. The AMEX exports have no due date: the bill is paid by direct debit

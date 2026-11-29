@@ -225,6 +225,13 @@
         <div class="row-actions" style="margin-top:0"><button id="btnFcLoad">Reload</button></div>
       </section>
       <div id="fcWeeks"></div>
+      <section class="card hidden" id="fcTripCard">
+        <h2>Trip budgets</h2>
+        <p class="muted" style="margin:0 0 8px">Trips (Finance Projects with a Budget Amount) whose dates fall within last week to
+          the week after next. Spent = every expense transaction of the project at full Amount, whatever its date; they are
+          never counted against a week's allowance.</p>
+        <div class="tablewrap"><table id="fcTrips"></table></div>
+      </section>
       <section class="card">
         <h2>Monthly 60/20/20 (needs / wants / savings)</h2>
         <p class="muted" style="margin:0 0 8px">Share of each month's income. Needs and wants are expense transactions by their
@@ -1100,8 +1107,36 @@ async function fcLoad() {
       `payments and credits since ${money(credits)}; still due ${money(owed)}, direct debit from Flex Saver on the 23rd (due date the 27th).` +
       (now && now !== closed ? ` Balance ${money(-now.lzw_closingbalance)} as of ${now.lzw_periodend}, due on the statement that closes on the 13th.` : "");
   }
+  await fcTrips(cur);
   await fcMonthly();
   FC.loaded = true;
+}
+
+// Trip budgets: Finance Projects with a Budget Amount whose dates overlap last week to the week after next.
+const dateOnly = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+async function fcTrips(cur) {
+  const from = ymd(addDays(cur, -7)), to = ymd(addDays(cur, 20));
+  const flt = `statecode eq 0 and lzw_budgetamount ne null and lzw_startdate le ${to} and lzw_enddate ge ${from}`;
+  const pjs = await getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(flt)}&$orderby=lzw_startdate`);
+  const tb = $("fcTrips"); tb.replaceChildren();
+  $("fcTripCard").classList.toggle("hidden", !pjs.length);
+  if (!pjs.length) return;
+  tb.append(el("tr", {}, el("th", { text: "Trip" }), el("th", { text: "Dates" }), el("th", { class: "n", text: "Budget" }),
+    el("th", { class: "n", text: "Spent" }), el("th", { class: "n", text: "Left" }), el("th", { class: "n", text: "Days left" }),
+    el("th", { class: "n", text: "Per day" })));
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (const p of pjs) {
+    const fts = await getAll(`lzw_financetransactions?$select=lzw_amount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq ${p.lzw_financeprojectid}`)}`);
+    const spent = fts.reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
+    const budget = Number(p.lzw_budgetamount), left = budget - spent;
+    const start = dateOnly(p.lzw_startdate), end = dateOnly(p.lzw_enddate);
+    const first = start > today ? start : today;
+    const days = end >= first ? Math.round((end - first) / 86400000) + 1 : 0;
+    tb.append(el("tr", {}, el("td", { text: p.lzw_name }), el("td", { text: `${shortDay(start)} to ${shortDay(end)}` }),
+      el("td", { class: "n", text: money(budget) }), el("td", { class: "n", text: money(spent) }),
+      el("td", { class: "n" + (left < 0 ? " neg" : ""), text: money(left) }), el("td", { class: "n", text: String(days) }),
+      el("td", { class: "n", text: days ? money(left / days) : "" })));
+  }
 }
 
 // Monthly 60/20/20 from 1 April 2026: needs and wants by the category's Budget Group, savings = income left over.

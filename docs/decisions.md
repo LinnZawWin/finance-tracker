@@ -130,6 +130,15 @@ A column on the category rather than a list in the page so the app and reports c
 Subscriptions and Taxi were put under Wants and Home and Hardware, Pets and Education under Needs (Claude's choice,
 owner to correct in the app).
 
+2026-11-29: **Trip budget on Finance Project** (owner): one budget per project is enough (few multi-week trips), so a
+money column **Budget Amount** on Finance Project, entered by hand, rather than a Trip Budget table (created by mistake
+and deleted empty the same day) or a Project lookup on Planned Transaction (owner declined). A trip paid from the weekly
+allowance sets its weeks' Allowance to 0 and puts that money in the budget, with what the project's FTs had already cost,
+so booking flights or rooms before the trip shows on the trip card, not in that week's allowance. **Pending**: roll over
+of unspent (or overspent) allowance into the next week or a trip budget; the owner wants one rule for both and decides it
+later. Until then the Thailand EDC Trip budget is updated by hand after 13 Dec. The EDC tickets (23 Jan 2026, Wise, THB
+15,952.35 = 747.64) were entered as an FT on the project, Share A, and linked to their Wise line.
+
 2026-11-28: **Partner's share is my expense** (owner): Partner does not pay back Partner's share, so every report counts
 expenses at full Amount (the Forecast tab and its Monthly 60/20/20 already did; their text now says so). My Cost and
 Partner Share stay as columns, for information only. Over 20 Apr to 28 Nov 2026 that puts Partner's share (20,996.22) in

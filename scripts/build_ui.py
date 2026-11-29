@@ -146,7 +146,7 @@ FORMS = {
                       "ownerid"]),
     ])],
     "lzw_financecategory": [("General", [
-        ("Category", ["lzw_name", "lzw_parentcategory", "lzw_categorytype", "lzw_budgetgroup", "statecode", "ownerid"]),
+        ("Category", ["lzw_name", "lzw_parentcategory", "lzw_categorytype", "lzw_budgetgroup", "lzw_keywords", "statecode", "ownerid"]),
     ])],
     "lzw_financeproject": [("General", [
         ("Project", ["lzw_name", "lzw_projecttype", "lzw_startdate", "lzw_enddate", "statecode", "ownerid"]),

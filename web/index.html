@@ -17,6 +17,8 @@
   main { max-width:980px; margin:0 auto; padding:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   .card h2 { font-size:15px; margin:0 0 10px; }
+  .hinfo { display:flex; align-items:center; gap:6px; }
+  .infobtn { border:none; background:none; padding:0 4px; font-size:16px; line-height:1; color:var(--accent); cursor:pointer; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
   label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   input, select, textarea, button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 9px; min-width:0; }
@@ -64,6 +66,7 @@
   .tx .amt.income { color:var(--ok); }
   .tx .btns { display:flex; gap:4px; }
   .flag { color:var(--bad); font-size:12px; }
+  select.bCat { width:auto; max-width:160px; padding:2px 4px; font-size:13px; } select.nocat { outline:2px solid var(--bad); }
   #msg { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; padding:9px 14px; border-radius:8px; background:var(--text); color:var(--bg); display:none; max-width:92vw; z-index:5; }
   #msg.err { background:var(--bad); color:#fff; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
@@ -141,9 +144,10 @@
       </div>
 
       <div class="card">
-        <h2>Bulk entry</h2>
-        <p class="muted">One transaction per line, in either form:<br>
-          <code>Description Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code><br>
+        <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
+        <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
+          <code>Description [at Merchant] Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code>
+          or <code>Beer x2 at The Met 24.50 A Kogan</code> (Merchant: The Met)<br>
           <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
           The last field is the project when it matches one, otherwise it goes to Notes.<br>
           A negative amount is saved as Income.<br>
@@ -352,16 +356,20 @@ const ref = { accounts: [], categories: [], projects: [], aud: null };
 async function loadReference() {
   const [a, c, p, cur, me] = await Promise.all([
     api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname&$filter=statecode eq 0&$orderby=lzw_name"),
-    api("GET", "lzw_financecategories?$select=lzw_name,lzw_categorytype,lzw_budgetgroup,_lzw_parentcategory_value&$filter=statecode eq 0&$orderby=lzw_name"),
+    api("GET", "lzw_financecategories?$select=lzw_name,lzw_categorytype,lzw_budgetgroup,lzw_keywords,_lzw_parentcategory_value&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financeprojects?$select=lzw_name&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "transactioncurrencies?$select=isocurrencycode&$filter=isocurrencycode eq 'AUD'"),
     api("GET", "WhoAmI"),
   ]);
-  ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean) }));
+  ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name,
+    label: (x.lzw_shortname || "").split(";")[0].trim() || x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean) }));
   const byId = Object.fromEntries(c.value.map(x => [x.lzw_financecategoryid, x.lzw_name]));
   ref.categories = c.value.map(x => ({ id: x.lzw_financecategoryid,
     name: x._lzw_parentcategory_value ? `${byId[x._lzw_parentcategory_value] || ""} / ${x.lzw_name}` : x.lzw_name,
     plain: x.lzw_name, group: x.lzw_budgetgroup })).sort((x, y) => x.name.localeCompare(y.name));
+  // Keywords: the starting words of a description, one phrase per line on the category; the longest phrase wins.
+  ref.keywords = c.value.flatMap(x => (x.lzw_keywords || "").split(/\r?\n/).map(kwWords).filter(w => w.length)
+    .map(w => ({ words: w, id: x.lzw_financecategoryid }))).sort((a, b) => b.words.length - a.words.length || b.words.join(" ").length - a.words.join(" ").length);
   ref.projects = p.value.map(x => ({ id: x.lzw_financeprojectid, name: x.lzw_name }));
   ref.aud = cur.value[0]?.transactioncurrencyid || null;
   try { const u = await api("GET", `systemusers(${me.UserId})?$select=fullname`); $("who").textContent = u.fullname || ""; } catch { /* optional */ }
@@ -369,6 +377,25 @@ async function loadReference() {
   fill($("fShare"), SHARES.map((t, i) => ({ id: OPT + i, name: t })), false);
   fill($("fAccount"), ref.accounts, true); fill($("rcAccount"), ref.accounts, true); $("rcAccount").options[0].textContent = "All accounts"; fill($("fCategory"), ref.categories, true); fill($("fProject"), ref.projects, true);
 }
+// Category from the starting words of a description (Finance Category Keywords). A leading count ("2 Beer",
+// "2x Beer") is skipped. Empty string when no phrase fits.
+function kwWords(text) { return (text || "").toLowerCase().split(/[^a-z0-9']+/).filter(Boolean); }
+function guessCategory(desc) {
+  const w = kwWords(desc);
+  if (w.length > 1 && /^(\d+x?|x\d+)$/.test(w[0])) w.shift();
+  if (w[0] === "x" && w.length > 1) w.shift();
+  const hit = ref.keywords.find(k => k.words.every((kw, i) => w[i] === kw));
+  return hit ? hit.id : "";
+}
+// Create form: the category follows the description while it is empty or was filled from the keywords;
+// once the user picks one it is never overwritten.
+let autoCat = false;
+$("fDesc").addEventListener("input", () => {
+  if ($("fCategory").value && !autoCat) return;
+  const g = guessCategory($("fDesc").value);
+  $("fCategory").value = g; autoCat = !!g;
+});
+$("fCategory").addEventListener("change", () => { autoCat = false; });
 function fill(sel, items, blank) {
   sel.replaceChildren();
   if (blank) sel.append(el("option", { value: "", text: "" }));
@@ -519,7 +546,7 @@ function startEdit(r) {
   $("fDate").value = dayKey(r); $("fTime").value = hm(rowDate(r)); $("fDesc").value = r.lzw_name || ""; $("fPayee").value = r.lzw_payee || "";
   $("fAmount").value = r.lzw_amount ?? ""; $("fType").value = r.lzw_type ?? OPT; $("fShare").value = r.lzw_sharetype ?? OPT;
   $("fAccount").value = r._lzw_paidfrom_value || ""; $("fCategory").value = r._lzw_category_value || ""; $("fProject").value = r._lzw_project_value || "";
-  $("fNotes").value = r.lzw_notes || "";
+  $("fNotes").value = r.lzw_notes || ""; autoCat = false;
   window.scrollTo({ top: 0, behavior: "smooth" }); $("fDesc").focus();
 }
 function resetForm(date) {
@@ -528,6 +555,7 @@ function resetForm(date) {
   $("fDate").value = date || ymd(new Date());
   for (const id of ["fTime", "fDesc", "fPayee", "fAmount", "fNotes"]) $(id).value = "";
   $("fType").value = OPT; $("fShare").value = OPT;
+  if (autoCat) { $("fCategory").value = ""; autoCat = false; }   // a picked category stays for the next row
   $("fDesc").focus();
 }
 $("btnCancel").onclick = () => { resetForm($("fDate").value); showTab("view"); };
@@ -573,15 +601,21 @@ function parseAmount(text) {                   // signed; negative = income
 }
 const findAccount = t => ref.accounts.find(a => a.short.some(s => s.includes(t.toLowerCase())) || a.name.toLowerCase() === t.toLowerCase());
 const findProject = t => ref.projects.find(p => p.name.toLowerCase() === t.toLowerCase());
-// Free text: "Description Amount [A|AA] [Account or Project]", for example "Grocery Asian 113.56 A Flex".
+// "Beer x2 at The Met": the first " at " with words on both sides splits the description from the merchant.
+function splitMerchant(text) {
+  const m = /^(.+?)\s+at\s+(.+)$/i.exec(text);
+  return m ? { desc: m[1], merchant: m[2] } : { desc: text, merchant: "" };
+}
+// Free text: "Description [at Merchant] Amount [A|AA] [Account or Project]", for example
+// "Grocery Asian 113.56 A Flex" or "Beer x2 at The Met 24.50 A Kogan".
 // The amount is the last number on the line; the words after it are the share flag and the account or project.
 function parseFreeText(line) {
   const words = line.split(/\s+/);
   let i = words.length - 1;
   while (i >= 0 && parseAmount(words[i]) === null) i--;
-  if (i <= 0) return { desc: line, amountText: "", flag: "", account: "", project: "" };
+  if (i <= 0) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "" };
   const rest = words.slice(i + 1);
-  const r = { desc: words.slice(0, i).join(" "), amountText: words[i], flag: "", account: "", project: "" };
+  const r = { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], flag: "", account: "", project: "" };
   if (rest.length && /^a{1,2}$/i.test(rest[0])) {
     r.flag = rest.shift();
   }
@@ -631,19 +665,40 @@ function parseBulk() {
     const proj = f.project ? findProject(f.project) : null;
     if (f.project && !proj) problems.push(`project "${f.project}" not found`);
     out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, notes: f.notes,
+      cat: guessCategory(f.desc),
       problems, skip: !f.desc });
   }
   return out;
 }
+$("bHelpBtn").onclick = () => {
+  const open = $("bHelp").classList.toggle("hidden") === false;
+  $("bHelpBtn").setAttribute("aria-expanded", String(open));
+};
+// Bulk preview dropdown: category names without the parent, alphabetical.
+const plainCats = () => ref.categories.map(c => ({ id: c.id, name: c.plain })).sort((x, y) => x.name.localeCompare(y.name));
 $("btnPreview").onclick = () => {
   bulk = parseBulk();
-  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Account", "Project", "Notes", "Check"].map(h => el("th", { text: h }))));
-  for (const b of bulk) t.append(el("tr", {}, el("td", { text: b.date }), el("td", { text: b.desc }), el("td", { text: b.merchant }),
-    el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: SHARES[b.share] }),
-    el("td", { text: b.acct?.name || "" }), el("td", { text: b.proj?.name || "" }), el("td", { text: b.notes || "" }),
-    el("td", { class: b.problems.length ? "flag" : "", text: b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ") })));
+  // Project, Notes and Check are shown only when a row has something in them.
+  const checkText = b => b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ");
+  const show = { Merchant: bulk.some(b => b.merchant), Project: bulk.some(b => b.proj), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
+  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
+    .filter(h => show[h] !== false).map(h => el("th", { text: h }))));
+  const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
+  const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
+    $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : ""); };
+  for (const b of bulk) {
+    const sel = el("select", { class: "bCat" }); fill(sel, plainCats(), true); sel.value = b.cat;
+    sel.classList.toggle("nocat", !b.cat && !b.skip);
+    sel.onchange = () => { b.cat = sel.value; sel.classList.toggle("nocat", !b.cat); info(); };
+    t.append(el("tr", {}, el("td", { text: localDate(b.date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) }),
+    el("td", { text: b.desc }), show.Merchant ? el("td", { text: b.merchant }) : null,
+    el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
+    el("td", {}, sel), el("td", { text: b.acct?.label || "" }),
+    show.Project ? el("td", { text: b.proj?.name || "" }) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,
+    show.Check ? el("td", { class: b.problems.length ? "flag" : "", text: checkText(b) }) : null));
+  }
   const n = bulk.filter(b => !b.skip).length;
-  $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped`;
+  info();
   $("btnBulkSave").disabled = !n;
 };
 $("btnBulkSave").onclick = async () => {
@@ -665,6 +720,7 @@ $("btnBulkSave").onclick = async () => {
         lzw_sharetype: OPT + b.share, lzw_needsdetails: b.amount === null, lzw_source: SOURCE.keep, lzw_transactiondate: when.toISOString() };
       if (b.acct) bind(body, "lzw_PaidFrom", "lzw_bankaccounts", b.acct.id);
       if (b.proj) bind(body, "lzw_Project", "lzw_financeprojects", b.proj.id);
+      if (b.cat) bind(body, "lzw_Category", "lzw_financecategories", b.cat);
       if (ref.aud) body["transactioncurrencyid@odata.bind"] = `/transactioncurrencies(${ref.aud})`;
       await api("POST", "lzw_financetransactions?$select=lzw_financetransactionid", body);
       b.skip = true; done++;

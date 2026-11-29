@@ -177,6 +177,8 @@ TABLES = [
         choice("Category Type", ["Expense", "Income", "Both"]),
         # 60/20/20 plan (owner, 2026-11-28): which part of take-home pay an expense category belongs to.
         choice("Budget Group", ["Needs", "Wants", "Savings"]),
+        # Starting words, one per line, that the web page uses to pick the category (owner, 2026-11-29).
+        memo("Keywords"),
     ]),
     dict(schema="lzw_FinanceProject", display="Finance Project", plural="Finance Projects", primary="Name", columns=[
         choice("Project Type", ["Trip", "Event", "Home", "Other"]),

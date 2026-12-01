@@ -35,6 +35,12 @@ Finance Transactions. It has no build step and no dependencies.
     `planned-transactions.md`); they are not counted as bills. A week without one falls back to the average weekly
     day-to-day spending of the last 13 complete weeks, leaving out weeks with none (trip weeks). Past and current weeks show what was spent of it (left or over); the current week counts the larger of
     the two; future weeks count the allowance.
+  - **Roll over** (owner, 2026-12-01; computed, nothing stored, so a late FT changes it at once): from `FC.rollFrom`
+    (Mon 23 Nov 2026) what a week leaves, or overspends, is added to the next week's allowance (shown as "rolled over"
+    next to left or over). A **trip week** (its Allowance is 0 while a Finance Project with a Budget Amount runs) passes the
+    roll over it receives, and its own day-to-day spending, to that trip's budget instead; the week after the trip gets
+    what is left (or over) of the trip budget. Only weeks up to the current one pass anything on, so the roll over into a
+    trip shows from its first trip week (Mon 14 Dec for the Thailand EDC Trip). `fcRoll` in `web/index.html`.
   - **Bills** = the week's bill FTs plus its open Planned Transactions (a done one already
     has its FT). Open Planned Transactions with Transfer To (the ATO payments) are added to bills as transfers. FT
     Transfers between own accounts are listed but not counted.
@@ -50,7 +56,7 @@ Finance Transactions. It has no build step and no dependencies.
     instance on ("One-off buffer" in `planned-transactions.md`). Budget Planned Transactions with that Subject are left
     out of the week's allowance and tagged "one-off buffer" in the week's list.
   - **Trip budgets** (owner, 2026-11-29): below the buffer, one collapsible row per Finance Project with a **Budget Amount**
-    whose Start and End Date overlap last week to the week after next, laid out like a week (no heading): the project
+    whose Start and End Date overlap last week to the week after next, laid out like a week (no heading; budget = Budget Amount plus the roll over, see "Roll over"): the project
     name with its dates; left per day with days left below (from today or the start, to the End Date inclusive); spent /
     budget with left (or over) below. Spent = every active Expense FT of the project at Amount, any date. Opening the row
     lists all the project's active FTs; income and transfers are tagged "not counted". Nothing shows when there is none.

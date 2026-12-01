@@ -19,6 +19,12 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 booked; the project puts it on the trip card whatever the date, and `split_match.py` links the later charge, so the date
 does not affect matching. A friend's share makes it a split bill (Amount = my share, Mine) so it shows in "Owed to me".
 
+2026-12-01: **Roll over** (owner; closes the pending item of 2026-11-29): what a week leaves (or overspends) rolls to the
+next week, before a trip into the trip budget, and what the trip leaves (or overspends) to the week after it, "because if I
+overspend in the trip, I need to save after the trip to cover". Computed on the page, not by a Monday flow writing the next
+Allowance: notes and imports arrive days late, a written figure would drift, and editing the Allowance series rewrites its
+open weeks. Starts 23 Nov 2026 (`FC.rollFrom`).
+
 Done on 2026-11-15: the five formula columns were created and put on forms and views; base currency
 verified as AUD; `lzw_KeepInboxSheetId` verified against the sheet URL; both connection references
 verified as bound; confidence threshold agreed at 0.95. `verify.py`: 370 checks, 0 problems.
@@ -147,9 +153,7 @@ Taking on the Thailand EDC Trip (to 3 Jan 2027) is unaffected; one-offs before 4
 money column **Budget Amount** on Finance Project, entered by hand, rather than a Trip Budget table (created by mistake
 and deleted empty the same day) or a Project lookup on Planned Transaction (owner declined). A trip paid from the weekly
 allowance sets its weeks' Allowance to 0 and puts that money in the budget, with what the project's FTs had already cost,
-so booking flights or rooms before the trip shows on the trip card, not in that week's allowance. **Pending**: roll over
-of unspent (or overspent) allowance into the next week or a trip budget; the owner wants one rule for both and decides it
-later. Until then the Thailand EDC Trip budget is updated by hand after 13 Dec. The EDC tickets (23 Jan 2026, Wise, THB
+so booking flights or rooms before the trip shows on the trip card, not in that week's allowance. Roll over of what a week leaves into the next week or a trip budget: decided 2026-12-01 (above). The EDC tickets (23 Jan 2026, Wise, THB
 15,952.35 = 747.64) were entered as an FT on the project, Share A, and linked to their Wise line.
 
 2026-11-28: **Partner's share is my expense** (owner): Partner does not pay back Partner's share, so every report counts

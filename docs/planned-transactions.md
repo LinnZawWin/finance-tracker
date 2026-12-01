@@ -113,13 +113,13 @@ day-to-day spending allowance, the balances and what is due on AMEX.
 
 **Allowance** (owner, 2026-11-28): Planned Transactions with Subject "Allowance" and **Payment Type Budget**, one per
 week dated the Monday, no Paid From or Category. The scheduled flow skips Payment Type Budget (its filter), so they never
-become Finance Transactions and stay open; the Forecast tab reads them as that week's allowance. To move money between
-weeks (overspent this week), edit the next week's Allowance amount.
+become Finance Transactions and stay open; the Forecast tab reads them as that week's allowance. What a week leaves or
+overspends rolls over to the next week on the page by itself ("Roll over" in `web-page.md`); do not edit the next week's Allowance for it.
 - **Trip weeks** (owner, 2026-11-29): a trip paid from the allowance gets its weeks' Allowance set to 0 and the money put in
   the trip's Finance Project **Budget Amount** (plus what the project's FTs had already cost). The Forecast tab counts the
   project's expenses against that budget, never against a week's allowance. Thailand EDC Trip (12 Dec 2026 to 3 Jan 2027):
   the Allowances of 14, 21 and 28 Dec (1,203.49, 1,135.79, 1,135.79) are 0; Budget Amount 8,109.84 = 3,475.07 + flights
-  3,318.65 + EDC tickets 747.64 + Airbnb 568.48 (paid 16 Feb, added 2026-12-01 so it does not take from the allowance money). The owner updates it by hand after the weeks of 30 Nov and 7 Dec (no roll over yet).
+  3,318.65 + EDC tickets 747.64 + Airbnb 568.48 (paid 16 Feb, added 2026-12-01 so it does not take from the allowance money). What 30 Nov and 7 Dec leave rolls into the trip budget on the page ("Roll over" in `web-page.md`), and what the trip leaves (or overspends) rolls to the week of 4 Jan: do not change Budget Amount for it.
 - One-offs for 23 Nov to 28 Dec 2026: the weeks to 20 Dec share what Flex Saver holds after the AMEX bill, the money
   kept for the rest of the current week and the Planned Transactions to 20 Dec; 21 and 28 Dec are the allowance plus the
   weekly savings (savings start in January). The working is in each row's Description, not here (public repo).

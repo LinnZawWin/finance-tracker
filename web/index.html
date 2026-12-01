@@ -975,7 +975,9 @@ const FC = { weeksBack: 13, budget: OPT + 3, loaded: false, recurring: OPT + 3,
   planned: new Set(["Support Payments", "Rent", "Utilities", "Insurance", "Subscriptions", "Fees and Charges", "Investment",
     "Car Maintenance", "Transport", "Tax", "Salary and Contract Income"]),
   oneOff: new Set(["Fines", "Parking Fines", "Legal and Professional"]),
-  buffer: "One-off buffer", bufferCap: 3000 };
+  buffer: "One-off buffer", bufferCap: 3000,
+  // Roll over (owner, 2026-12-01): what is left (or overspent) of a week moves to the next week, from this Monday on.
+  rollFrom: "2026-11-23", tripRoll: {}, tripSpent: {} };
 const ACCT = { super: OPT + 5, employer: OPT + 6 };
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const shortDay = d => d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
@@ -1022,12 +1024,18 @@ async function fcLoad() {
   const average = used.length ? Math.round(used.reduce((a, b) => a + b, 0) / used.length * 100) / 100 : 0;
   const isBudget = a => a.lzw_paymenttype === FC.budget;
   const isBuffer = a => isBudget(a) && a.subject === FC.buffer;
+  // Roll over: each week from FC.rollFrom gets what the week before left (or overspent). A trip week (Allowance 0 while
+  // a Finance Project with a Budget Amount runs) passes it, and its own day-to-day spending, to the trip; the week after
+  // the trip gets what is left (or over) of the trip budget. Only weeks up to this one pass anything on.
+  const roll = await fcRoll(cur, fts, average, isBudget, isBuffer);
   $("fcInfo").textContent = `Each week's allowance is its Planned Transaction with Payment Type Budget (edit it to move money ` +
     `between weeks); a week without one uses the past average, ${money(average)}: ` +
     `the average day-to-day spending of ${used.length} of the ` +
     `${FC.weeksBack} weeks ${shortDay(start)} to ${shortDay(addDays(cur, -1))} (weeks with none, such as trip weeks, left out; ` +
     `lowest ${money(Math.min(...used))}, highest ${money(Math.max(...used))}). Day-to-day leaves out trips, planned bills ` +
-    `and one-offs (${[...FC.oneOff].join(", ")}). Click a week for its transactions.`;
+    `and one-offs (${[...FC.oneOff].join(", ")}). From ${shortDay(dateOnly(FC.rollFrom))} what a week leaves (or overspends) rolls over ` +
+    `to the next week; before a trip it goes into the trip budget, and what the trip leaves (or overspends) goes to the week after it. ` +
+    `Click a week for its transactions.`;
 
   const box = $("fcWeeks"); box.replaceChildren();
   const labels = ["Previous week", "This week", "Next week", "Week after"];
@@ -1044,10 +1052,14 @@ async function fcLoad() {
     const xfer = sum(open.filter(a => a._lzw_transferto_value), amt);
     const spent = sum(wf.filter(t => t.kind === "daily"), amt);
     const daily = i < 0 ? spent : i === 0 ? Math.max(spent, allowance) : allowance;
-    const left = allowance - spent;
-    const dailyCell = i <= 0
-      ? el("span", {}, `${money(spent)} / ${money(allowance)}`, el("small", { class: left >= 0 ? "pos" : "neg", text: left >= 0 ? `${money(left)} left` : `${money(-left)} over` }))
-      : el("span", {}, money(allowance), el("small", { text: budgets.length ? "allowance" : "allowance (average)" }));
+    const r = roll[ymd(w)] || { carry: 0, trip: null };
+    const avail = r.trip ? 0 : allowance + r.carry, left = avail - spent;
+    const rolled = r.carry ? ` (${r.carry >= 0 ? "+" : "-"}${money(Math.abs(r.carry))} rolled over)` : "";
+    const dailyCell = r.trip
+      ? el("span", {}, i <= 0 ? `${money(spent)} / ${money(0)}` : money(0), el("small", { text: `trip week: ${r.trip}` }))
+      : i <= 0
+      ? el("span", {}, `${money(spent)} / ${money(avail)}`, el("small", { class: left >= 0 ? "pos" : "neg", text: (left >= 0 ? `${money(left)} left` : `${money(-left)} over`) + rolled }))
+      : el("span", {}, money(allowance), el("small", { text: (budgets.length ? "allowance" : "allowance (average)") + (i === 1 ? " + this week's roll over" : "") }));
     const cell = (v, label) => el("span", {}, money(v), el("small", { text: label }));
     const det = el("details", { class: "wk" + (i === 0 ? " now" : "") },
       el("summary", {},
@@ -1108,6 +1120,45 @@ async function fcLoad() {
   FC.loaded = true;
 }
 
+async function fcRoll(cur, fts, average, isBudget, isBuffer) {
+  const from = dateOnly(FC.rollFrom), end = addDays(cur, 21), out = {};
+  FC.tripRoll = {}; FC.tripSpent = {};
+  if (from > cur) return out;
+  const [aps, pjs, old] = await Promise.all([
+    getAll(`appointments?$select=subject,scheduledstart,lzw_amount,lzw_paymenttype&$filter=${encodeURIComponent(`lzw_paymenttype eq ${FC.budget} and statecode ne 2 and scheduledstart ge ${from.toISOString()} and scheduledstart lt ${end.toISOString()}`)}`),
+    getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_budgetamount ne null and lzw_enddate ge ${FC.rollFrom} and lzw_startdate le ${ymd(end)}`)}`),
+    // day-to-day FTs older than the ones fcLoad read
+    getAll(`lzw_financetransactions?$select=lzw_transactiondate,lzw_type,lzw_amount,lzw_source,_lzw_category_value,_lzw_project_value&$filter=${encodeURIComponent(`statecode eq 0 and lzw_transactiondate ge ${from.toISOString()} and lzw_transactiondate lt ${addDays(cur, -7 * FC.weeksBack).toISOString()}`)}`),
+  ]);
+  for (const p of pjs) {
+    const ex = await getAll(`lzw_financetransactions?$select=lzw_amount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq ${p.lzw_financeprojectid}`)}`);
+    FC.tripSpent[p.lzw_financeprojectid] = ex.reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
+    FC.tripRoll[p.lzw_financeprojectid] = 0;
+  }
+  const daily = {};
+  for (const t of [...old.map(t => ({ ...t, when: new Date(t.lzw_transactiondate), kind: fcKind(t) })), ...fts])
+    if (t.kind === "daily" && t.when >= from) daily[ymd(mondayOf(t.when))] = (daily[ymd(mondayOf(t.when))] || 0) + Number(t.lzw_amount || 0);
+  let carry = 0, pending = null;   // pending: the trip whose left goes to the next normal week
+  for (let w = from; w < end; w = addDays(w, 7)) {
+    const k = ymd(w), wEnd = addDays(w, 7);
+    const bs = aps.filter(a => isBudget(a) && !isBuffer(a) && new Date(a.scheduledstart) >= w && new Date(a.scheduledstart) < wEnd);
+    const allowance = bs.length ? bs.reduce((a, x) => a + Number(x.lzw_amount || 0), 0) : average;
+    const trip = bs.length && allowance === 0 && pjs.find(p => dateOnly(p.lzw_startdate) < wEnd && dateOnly(p.lzw_enddate) >= w);
+    const past = w <= cur;
+    if (trip) {
+      const id = trip.lzw_financeprojectid;
+      out[k] = { carry, trip: trip.lzw_name };
+      if (past) FC.tripRoll[id] += carry - (daily[k] || 0);
+      carry = 0; pending = id;
+      continue;
+    }
+    if (pending) { carry = Number(pjs.find(p => p.lzw_financeprojectid === pending).lzw_budgetamount) + FC.tripRoll[pending] - FC.tripSpent[pending]; pending = null; }
+    out[k] = { carry: Math.round(carry * 100) / 100, trip: null };
+    carry = past ? allowance + carry - (daily[k] || 0) : 0;
+  }
+  return out;
+}
+
 // One-off buffer: the "One-off buffer" Planned Transactions (Payment Type Budget, weekly) dated up to today fill a pot
 // capped at FC.bufferCap; one-off expenses (FC.oneOff categories, no Project) from the first one on take from it.
 async function fcBuffer() {
@@ -1159,7 +1210,8 @@ async function fcTrips(cur) {
   for (const p of pjs) {
     const fts = await getAll(`lzw_financetransactions?$select=${sel}&$filter=${encodeURIComponent(`statecode eq 0 and _lzw_project_value eq ${p.lzw_financeprojectid}`)}&$orderby=lzw_transactiondate`);
     const spent = fts.filter(t => t.lzw_type === OPT).reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
-    const budget = Number(p.lzw_budgetamount), left = budget - spent;
+    const rolled = Math.round((FC.tripRoll[p.lzw_financeprojectid] || 0) * 100) / 100;
+    const budget = Number(p.lzw_budgetamount) + rolled, left = budget - spent;
     const start = dateOnly(p.lzw_startdate), end = dateOnly(p.lzw_enddate);
     const first = start > today ? start : today;
     const days = end >= first ? Math.round((end - first) / 86400000) + 1 : 0;
@@ -1170,6 +1222,7 @@ async function fcTrips(cur) {
         cell(`${money(spent)} / ${money(budget)}`, left >= 0 ? `${money(left)} left` : `${money(-left)} over`, left >= 0 ? "pos" : "neg"),
 ));
     const body = el("div", { class: "body" });
+    body.append(el("p", { class: "muted", text: `Budget Amount ${money(p.lzw_budgetamount)}${rolled ? `, ${rolled >= 0 ? "plus" : "less"} ${money(Math.abs(rolled))} rolled over from the weeks before and during the trip` : ""}. What is left (or over) after the trip rolls over to the week after it.` }));
     body.append(el("h4", { text: `Finance Transactions (${fts.length})` }));
     if (!fts.length) body.append(el("p", { class: "muted", text: "None." }));
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...fts.map(t => {

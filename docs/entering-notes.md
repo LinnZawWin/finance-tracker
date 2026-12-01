@@ -143,6 +143,14 @@ Shoes Navy Blue Tommy Hilfiger, Underwear three pack x2 (12 Jul, AMEX), Mask Wol
 (12 Jun, Cash, Furniture), Air Fryer (1 Jun, Everyday, Appliance, bought on Marketplace), Small desk (27 May, Everyday, Furniture, bought on Marketplace),
 Vacuum cleaner (28 Apr, Appliance, Marketplace 189.00: two transactions, 175.00 Cash and 14.00 Everyday, both linked), Washing machine (6 May, Cash 150.00, Appliance, bought on Marketplace; not the 1 Oct one), Ear plugs (18 Apr, AMEX, Other: one pair of the shared "Ear plugs x2" 51.00, so its Purchase link is 25.50).
 
+**A booking paid in parts** (owner, 2026-12-01; an Airbnb deposit and the rest charged about 2 weeks before the stay):
+one Finance Transaction dated at the first charge, linked to every charge line with `split_match.py` once each is
+imported. When a friend pays part back, it is a split bill ("Split bills and refunds" in the reconciliation file):
+Amount = my share, Share Type Mine, so it shows in "Owed to me" until the repayment line is linked. 16 Feb 2026
+"Airbnb Choeng Thale Phuket 17 to 22 Dec" (Thailand EDC Trip, AMEX): 1,136.98 = 568.51 (16 Feb) + 568.47 (2 Dec),
+a friend pays 568.50, Amount 568.48. The 16 Feb line is before the first imported AMEX line (12 Mar 2026): the owner
+imports the Feb statement later.
+
 Projects: Start Date and End Date are the travel dates from the owner's Google Calendar "Travel" calendar.
 They are a guide only. Flights, hotels and tickets are often bought earlier, and the Keep note says which
 project they belong to.

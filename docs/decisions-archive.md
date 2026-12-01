@@ -779,3 +779,4 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Accommodation), from the Airbnb receipt (HMSD24DXH8): total 1,136.98 less a friend's 568.50. Not linked yet: the
   16 Feb 568.51 line is not imported (owner imports the Feb AMEX statement later) and the 568.47 is charged 2 Dec.
   Link both and the friend's repayment with `split_match.py`; until repaid it shows -568.50 in "Owed to me".
+- Thailand EDC Trip Budget Amount 7,541.36 to 8,109.84 (+568.48, the Airbnb FT, paid in Feb so already covered; owner).

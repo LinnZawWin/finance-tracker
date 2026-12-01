@@ -49,13 +49,16 @@ Finance Transactions. It has no build step and no dependencies.
     none counts as a want) at full **Amount**: Partner's share is my expense, spent on Partner, who does not pay it back
     (owner, 2026-11-28; My Cost and Partner Share are only for information), and Savings = income left over (Savings-group expenses such as Investment shown as
     "invested"). Targets 60 / 20 / 20: green when needs and wants are at or under, savings at or over. Transfers are left out.
-  - **One-off buffer** (owner, 2026-11-29): below the weeks, a collapsible row like a week: weekly amount and start; the
+  - **One-off buffer** (owner, 2026-11-29): below the weeks and trips (the last row, owner 2026-12-01), a collapsible row like a week: weekly amount and start; the
     one-offs taken with weeks to full below; pot / cap (3,000, `FC.bufferCap`) with what is left to go (or short); opening it lists
     those one-offs. The pot = the "One-off buffer" Planned Transactions (Payment Type Budget) dated up to today, each
     adding at most what the cap still allows, less the one-off expenses (`FC.oneOff`, no Project) from the first
     instance on ("One-off buffer" in `planned-transactions.md`). Budget Planned Transactions with that Subject are left
     out of the week's allowance and tagged "one-off buffer" in the week's list.
-  - **Trip budgets** (owner, 2026-11-29): below the buffer, one collapsible row per Finance Project with a **Budget Amount**
+  - **Trip budgets** (owner, 2026-11-29): among the weeks (owner, 2026-12-01): before a trip and during it, just before the
+    first week that starts after both this Monday and the trip's first day; once it has ended, before the first week after
+    its End Date (1 Dec: previous, this, next, trip, week after; during the trip: previous, this, trip, next, week after;
+    4 Jan: previous, trip, this, next, week after). One collapsible row per Finance Project with a **Budget Amount**
     whose Start and End Date overlap last week to the week after next, laid out like a week (no heading; budget = Budget Amount plus the roll over, see "Roll over"): the project
     name with its dates; left per day with days left below (from today or the start, to the End Date inclusive); spent /
     budget with left (or over) below. Spent = every active Expense FT of the project at Amount, any date. Opening the row

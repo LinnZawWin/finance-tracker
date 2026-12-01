@@ -225,8 +225,7 @@
         <div class="row-actions" style="margin-top:0"><button id="btnFcLoad">Reload</button></div>
       </section>
       <div id="fcWeeks"></div>
-      <div id="fcBuffer"></div>
-      <div id="fcTrips" style="margin-bottom:14px"></div>
+      <div id="fcBuffer" style="margin-bottom:14px"></div>
       <section class="card">
         <h2>Monthly 60/20/20 (needs / wants / savings)</h2>
         <p class="muted" style="margin:0 0 8px">Share of each month's income. Needs and wants are expense transactions by their
@@ -1061,7 +1060,7 @@ async function fcLoad() {
       ? el("span", {}, `${money(spent)} / ${money(avail)}`, el("small", { class: left >= 0 ? "pos" : "neg", text: (left >= 0 ? `${money(left)} left` : `${money(-left)} over`) + rolled }))
       : el("span", {}, money(allowance), el("small", { text: (budgets.length ? "allowance" : "allowance (average)") + (i === 1 ? " + this week's roll over" : "") }));
     const cell = (v, label) => el("span", {}, money(v), el("small", { text: label }));
-    const det = el("details", { class: "wk" + (i === 0 ? " now" : "") },
+    const det = el("details", { class: "wk" + (i === 0 ? " now" : ""), "data-mon": ymd(w) },
       el("summary", {},
         el("div", {}, el("b", { text: labels[i + 1] }), el("small", { text: `${shortDay(w)} to ${shortDay(addDays(w, 6))}` })),
         cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell));
@@ -1203,7 +1202,9 @@ async function fcTrips(cur) {
   const from = ymd(addDays(cur, -7)), to = ymd(addDays(cur, 20));
   const flt = `statecode eq 0 and lzw_budgetamount ne null and lzw_startdate le ${to} and lzw_enddate ge ${from}`;
   const pjs = await getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(flt)}&$orderby=lzw_startdate`);
-  const box = $("fcTrips"); box.replaceChildren();
+  // Trip rows sit among the weeks (owner, 2026-12-01): after the trip ends, before the first week after it; until then,
+  // before the first week that starts after both this Monday and the trip's first day. None: after the last week.
+  const box = $("fcWeeks");
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const sel = "lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,_lzw_category_value,_lzw_paidfrom_value";
   const cell = (v, label, cls) => el("span", {}, v, el("small", { class: cls || "", text: label }));
@@ -1234,7 +1235,9 @@ async function fcTrips(cur) {
         el("td", { class: "n" + (kind === "income" ? " pos" : ""), text: (kind === "income" ? "+" : "") + money(t.lzw_amount) }));
     }))));
     det.append(body);
-    box.append(det);
+    const key = end < today ? end : (start > cur ? start : cur);
+    const next = [...box.querySelectorAll("details[data-mon]")].find(d => dateOnly(d.dataset.mon) > key);
+    box.insertBefore(det, next || null);
   }
 }
 

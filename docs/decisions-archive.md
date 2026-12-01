@@ -773,3 +773,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Amount is now 135.50 (Notes "278.00 - 142.50 refund ..."); Reconciled, difference 0.
 - `reconcile.py --apply`: 5 matches (Pitbull Concert Ticket / Ticketek, Groceries / Woolworths Nerang, Snacks Cake /
   Cheesecake Shop, Beer x2 / Criterion Tavern, Toll Road Top-up / Linkt).
+
+### Entry of 2026-12-01
+- "Airbnb Choeng Thale Phuket 17 to 22 Dec" (16 Feb 2026, Airbnb, 568.48, Mine, AMEX, Thailand EDC Trip,
+  Accommodation), from the Airbnb receipt (HMSD24DXH8): total 1,136.98 less a friend's 568.50. Not linked yet: the
+  16 Feb 568.51 line is not imported (owner imports the Feb AMEX statement later) and the 568.47 is charged 2 Dec.
+  Link both and the friend's repayment with `split_match.py`; until repaid it shows -568.50 in "Owed to me".

@@ -36,8 +36,8 @@ Finance Transactions. It has no build step and no dependencies.
     day-to-day spending of the last 13 complete weeks, leaving out weeks with none (trip weeks). Past and current weeks show what was spent of it (left or over); the current week counts the larger of
     the two; future weeks count the allowance.
   - **Roll over** (owner, 2026-12-01; computed, nothing stored, so a late FT changes it at once): from `FC.rollFrom`
-    (Mon 23 Nov 2026) what a week leaves, or overspends, is added to the next week's allowance (shown as "rolled over"
-    next to left or over). A **trip week** (its Allowance is 0 while a Finance Project with a Budget Amount runs) passes the
+    (Mon 23 Nov 2026) what a week leaves, or overspends, is added to the next week's allowance (the row shows the totals,
+    for example 1,276.37 left; opening the week says how much was rolled over). A **trip week** (its Allowance is 0 while a Finance Project with a Budget Amount runs) passes the
     roll over it receives, and its own day-to-day spending, to that trip's budget instead; the week after the trip gets
     what is left (or over) of the trip budget. Only weeks up to the current one pass anything on, so the roll over into a
     trip shows from its first trip week (Mon 14 Dec for the Thailand EDC Trip). `fcRoll` in `web/index.html`.

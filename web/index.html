@@ -1053,11 +1053,12 @@ async function fcLoad() {
     const daily = i < 0 ? spent : i === 0 ? Math.max(spent, allowance) : allowance;
     const r = roll[ymd(w)] || { carry: 0, trip: null };
     const avail = r.trip ? 0 : allowance + r.carry, left = avail - spent;
-    const rolled = r.carry ? ` (${r.carry >= 0 ? "+" : "-"}${money(Math.abs(r.carry))} rolled over)` : "";
+    // The roll over is in the totals; the week's body says how much of it came from the week before.
+    const rolled = r.carry && !r.trip ? `Allowance ${money(allowance)} ${r.carry >= 0 ? "plus" : "less"} ${money(Math.abs(r.carry))} rolled over from the week before.` : "";
     const dailyCell = r.trip
       ? el("span", {}, i <= 0 ? `${money(spent)} / ${money(0)}` : money(0), el("small", { text: `trip week: ${r.trip}` }))
       : i <= 0
-      ? el("span", {}, `${money(spent)} / ${money(avail)}`, el("small", { class: left >= 0 ? "pos" : "neg", text: (left >= 0 ? `${money(left)} left` : `${money(-left)} over`) + rolled }))
+      ? el("span", {}, `${money(spent)} / ${money(avail)}`, el("small", { class: left >= 0 ? "pos" : "neg", text: (left >= 0 ? `${money(left)} left` : `${money(-left)} over`) }))
       : el("span", {}, money(allowance), el("small", { text: (budgets.length ? "allowance" : "allowance (average)") + (i === 1 ? " + this week's roll over" : "") }));
     const cell = (v, label) => el("span", {}, money(v), el("small", { text: label }));
     const det = el("details", { class: "wk" + (i === 0 ? " now" : ""), "data-mon": ymd(w) },
@@ -1065,6 +1066,7 @@ async function fcLoad() {
         el("div", {}, el("b", { text: labels[i + 1] }), el("small", { text: `${shortDay(w)} to ${shortDay(addDays(w, 6))}` })),
         cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell));
     const body = el("div", { class: "body" });
+    if (rolled && i <= 0) body.append(el("p", { class: "muted", text: rolled }));
     body.append(el("h4", { text: `Planned Transactions (${wp.length})` }));
     if (!wp.length) body.append(el("p", { class: "muted", text: "None." }));
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wp.map(a => el("tr", {},

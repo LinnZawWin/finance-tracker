@@ -604,6 +604,23 @@ function parseAmount(text) {                   // signed; negative = income
 }
 const findAccount = t => ref.accounts.find(a => a.short.some(s => s.includes(t.toLowerCase())) || a.name.toLowerCase() === t.toLowerCase());
 const findProject = t => ref.projects.find(p => p.name.toLowerCase() === t.toLowerCase());
+// A near miss ("MVP Summit 2006 Trip" for "MVP Summit 2026 Trip"): the one project within a few typed characters
+// (1 per 8, at least 1), and only when no other project is as close.
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function closeProject(t) {
+  const x = t.toLowerCase(), max = Math.max(1, Math.floor(x.length / 8));
+  const scored = ref.projects.map(p => ({ p, d: editDistance(x, p.name.toLowerCase()) })).filter(s => s.d <= max).sort((a, b) => a.d - b.d);
+  return scored.length && (scored.length === 1 || scored[1].d > scored[0].d) ? scored[0].p : null;
+}
+const findProjectNear = t => findProject(t) || closeProject(t);
 // "Beer x2 at The Met": the first " at " with words on both sides splits the description from the merchant.
 function splitMerchant(text) {
   const m = /^(.+?)\s+at\s+(.+)$/i.exec(text);
@@ -616,14 +633,14 @@ function splitMerchant(text) {
 // [A|AA] [Account] [Project]: the account is the single word after the amount (and the flag), matched to a Short Name;
 // the rest is the project. Without such a number the last number is the amount, as before.
 const findShort = w => ref.accounts.find(a => a.short.includes(w.toLowerCase()));
-function readTail(rest) {
+function readTail(rest, near) {
   const r = { flag: "", account: "", project: "" };
   rest = rest.slice();
   if (rest.length && /^a{1,2}$/i.test(rest[0])) r.flag = rest.shift();
   if (!rest.length) return r;
   if (findShort(rest[0])) { r.account = rest[0]; r.project = rest.slice(1).join(" "); return r; }
   const tail = rest.join(" ");
-  if (findProject(tail)) { r.project = tail; return r; }
+  if (near ? findProjectNear(tail) : findProject(tail)) { r.project = tail; return r; }
   if (findAccount(tail)) { r.account = tail; return r; }
   return null;
 }
@@ -635,7 +652,11 @@ function parseFreeText(line) {
   const nums = words.map((w, i) => (i > 0 && parseAmount(w) !== null ? i : -1)).filter(i => i > 0).reverse();
   if (!nums.length) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "", notes };
   let i = nums[0], tail = null;
-  for (const j of nums) { const t = readTail(words.slice(j + 1)); if (t) { i = j; tail = t; break; } }
+  // Exact names first on every number, then a near-miss project name ("2006" typed for "2026").
+  for (const near of [false, true]) {
+    for (const j of nums) { const t = readTail(words.slice(j + 1), near); if (t) { i = j; tail = t; break; } }
+    if (tail) break;
+  }
   if (!tail) {                                   // nothing fits: the last number, the rest is the account
     const rest = words.slice(i + 1);
     tail = { flag: rest.length && /^a{1,2}$/i.test(rest[0]) ? rest.shift() : "", account: rest.join(" "), project: "" };
@@ -675,9 +696,10 @@ function parseBulk() {
     if (share === null) problems.push(`unknown share flag "${f.flag}"`);
     const acct = f.account ? findAccount(f.account) : null;
     if (f.account && !acct) problems.push(`account "${f.account}" not found`);
-    const proj = f.project ? findProject(f.project) : null;
-    if (f.project && !proj) problems.push(`project "${f.project}" not found`);
-    out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, notes: f.notes,
+    const exact = f.project ? findProject(f.project) : null, proj = exact || (f.project ? closeProject(f.project) : null);
+    if (f.project && !proj) problems.push(`project "${f.project}" not found: pick one`);
+    if (proj && !exact) problems.push(`project "${f.project}" read as "${proj.name}"`);
+    out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, projText: f.project, notes: f.notes,
       cat: guessCategory(f.desc),
       problems, skip: !f.desc });
   }
@@ -693,21 +715,26 @@ $("btnPreview").onclick = () => {
   bulk = parseBulk();
   // Project, Notes and Check are shown only when a row has something in them.
   const checkText = b => b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ");
-  const show = { Merchant: bulk.some(b => b.merchant), Project: bulk.some(b => b.proj), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
+  const show = { Merchant: bulk.some(b => b.merchant), Project: bulk.some(b => b.proj || b.projText), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
   const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
     .filter(h => show[h] !== false).map(h => el("th", { text: h }))));
   const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
-    $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : ""); };
+    const np = bulk.filter(b => !b.skip && b.projText && !b.proj).length;
+    $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : "") + (np ? `, ${np} without their project` : ""); };
   for (const b of bulk) {
     const sel = el("select", { class: "bCat" }); fill(sel, plainCats(), true); sel.value = b.cat;
     sel.classList.toggle("nocat", !b.cat && !b.skip);
     sel.onchange = () => { b.cat = sel.value; sel.classList.toggle("nocat", !b.cat); info(); };
+    // Project: a dropdown, so a project that was not found (or was read from a near miss) can be picked before saving.
+    const psel = el("select", { class: "bCat" }); fill(psel, ref.projects, true); psel.value = b.proj?.id || "";
+    psel.classList.toggle("nocat", !!b.projText && !b.proj && !b.skip);
+    psel.onchange = () => { b.proj = ref.projects.find(p => p.id === psel.value) || null; psel.classList.toggle("nocat", !!b.projText && !b.proj); info(); };
     t.append(el("tr", {}, el("td", { text: localDate(b.date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) }),
     el("td", { text: b.desc }), show.Merchant ? el("td", { text: b.merchant }) : null,
     el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
     el("td", {}, sel), el("td", { text: b.acct?.label || "" }),
-    show.Project ? el("td", { text: b.proj?.name || "" }) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,
+    show.Project ? el("td", {}, psel) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,
     show.Check ? el("td", { class: b.problems.length ? "flag" : "", text: checkText(b) }) : null));
   }
   const n = bulk.filter(b => !b.skip).length;

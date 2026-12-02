@@ -790,3 +790,6 @@ matched exactly to a Short Name, so a project can follow the account on the same
 end goes to Notes (for example a reminder to change the FT's date on reconciliation). Because a project name can hold
 a number (`MVP Summit 2026 Trip`), the amount is no longer simply the last number: it is the last number whose
 following words read as flag, account, project; with none, the old rule (last number) applies and Check flags it.
+- Same day: a typed project year (2006 for the MVP Summit 2026 Trip) gave "project not found" and the row would have
+  been saved without its project. The preview now reads a near-miss name as the closest project (edit distance) and
+  shows Project as a dropdown, so the owner can check or pick it before saving.

@@ -81,7 +81,12 @@ Finance Transactions. It has no build step and no dependencies.
 - Bulk entry's format help is behind the info icon next to its heading (shown on tap). The preview grid shows the date as d MMM (2 Nov), Share as
   Mine, A or AA, the account by its first Short Name (Everyday, Flex, AMEX ...), and Category as a dropdown of names
   without the parent; Check lists a row's problems (no amount, unknown flag, account or project not found, skipped).
-  Merchant, Project, Notes and Check are shown only when at least one row has a value in them.
+  Merchant, Project, Notes and Check are shown only when at least one row has a value in them. Project is a dropdown too
+  (owner, 2026-12-02): a project name that is not exact is read as the one project within a few characters of it
+  (1 per 8 characters, at least 1, and no other project as close), so `MVP Summit 2006 Trip` becomes `MVP Summit 2026 Trip`
+  and Check says so; a name with no close match leaves the dropdown empty, outlined in red, counted in the info line,
+  to be picked before saving (a row saved with it empty has no project). Exact account and project names are tried on
+  every number before a near miss, so a near miss never moves the amount.
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
   text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
   share flag), matched exactly to one of its Short Names; the words after it are the project

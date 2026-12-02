@@ -123,6 +123,30 @@
 
     <div id="tab-create">
       <div class="card">
+        <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
+        <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
+          <code>Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]</code>, for example <code>Grocery Asian 113.56 A Flex</code>,
+          <code>Beer x2 at The Met 24.50 A Kogan</code> (Merchant: The Met) or
+          <code>Fuel at Arco 63.62 Flex MVP Summit 2006 Trip (date 8 Apr)</code>. The account is the one word after the amount
+          (and the share flag), matched to its short name; the words after it are the project; text in brackets at the end goes to Notes.<br>
+          <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
+          The last field is the project when it matches one, otherwise it goes to Notes.<br>
+          A negative amount is saved as Income.<br>
+          A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
+          Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
+          <code>AA</code> = all for Partner. Rows of a day are saved 10 minutes apart, top line first.
+          Rows pasted from the Keep Inbox sheet work as they are.</p>
+        <div class="grid" style="margin-bottom:10px"><label>Date for lines without one<input type="date" id="bDate"></label></div>
+        <textarea id="bText" spellcheck="false"></textarea>
+        <div class="row-actions">
+          <button id="btnPreview">Preview</button>
+          <button id="btnBulkSave" class="primary" disabled>Save all</button>
+          <span id="bInfo" class="muted"></span>
+        </div>
+        <div class="tablewrap"><table id="bTable"></table></div>
+      </div>
+
+      <div class="card" id="formCard">
         <h2 id="formTitle">New transaction</h2>
         <div class="grid">
           <label>Date<input type="date" id="fDate"></label>
@@ -141,28 +165,6 @@
           <button id="btnSave" class="primary">Add</button>
           <button id="btnCancel" class="hidden">Cancel edit</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
-        <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
-          <code>Description [at Merchant] Amount [A|AA] [Account]</code>, for example <code>Grocery Asian 113.56 A Flex</code>
-          or <code>Beer x2 at The Met 24.50 A Kogan</code> (Merchant: The Met)<br>
-          <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
-          The last field is the project when it matches one, otherwise it goes to Notes.<br>
-          A negative amount is saved as Income.<br>
-          A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
-          Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
-          <code>AA</code> = all for Partner. Rows of a day are saved 10 minutes apart, top line first.
-          Rows pasted from the Keep Inbox sheet work as they are.</p>
-        <div class="grid" style="margin-bottom:10px"><label>Date for lines without one<input type="date" id="bDate"></label></div>
-        <textarea id="bText" spellcheck="false"></textarea>
-        <div class="row-actions">
-          <button id="btnPreview">Preview</button>
-          <button id="btnBulkSave" class="primary" disabled>Save all</button>
-          <span id="bInfo" class="muted"></span>
-        </div>
-        <div class="tablewrap"><table id="bTable"></table></div>
       </div>
     </div>
 
@@ -548,7 +550,7 @@ function startEdit(r) {
   $("fAmount").value = r.lzw_amount ?? ""; $("fType").value = r.lzw_type ?? OPT; $("fShare").value = r.lzw_sharetype ?? OPT;
   $("fAccount").value = r._lzw_paidfrom_value || ""; $("fCategory").value = r._lzw_category_value || ""; $("fProject").value = r._lzw_project_value || "";
   $("fNotes").value = r.lzw_notes || ""; autoCat = false;
-  window.scrollTo({ top: 0, behavior: "smooth" }); $("fDesc").focus();
+  $("formCard").scrollIntoView({ behavior: "smooth" }); $("fDesc").focus({ preventScroll: true });
 }
 function resetForm(date) {
   editing = null;
@@ -607,28 +609,38 @@ function splitMerchant(text) {
   const m = /^(.+?)\s+at\s+(.+)$/i.exec(text);
   return m ? { desc: m[1], merchant: m[2] } : { desc: text, merchant: "" };
 }
-// Free text: "Description [at Merchant] Amount [A|AA] [Account or Project]", for example
-// "Grocery Asian 113.56 A Flex" or "Beer x2 at The Met 24.50 A Kogan".
-// The amount is the last number on the line; the words after it are the share flag and the account or project.
-function parseFreeText(line) {
-  const words = line.split(/\s+/);
-  let i = words.length - 1;
-  while (i >= 0 && parseAmount(words[i]) === null) i--;
-  if (i <= 0) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "" };
-  const rest = words.slice(i + 1);
-  const r = { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], flag: "", account: "", project: "" };
-  if (rest.length && /^a{1,2}$/i.test(rest[0])) {
-    r.flag = rest.shift();
-  }
+// Free text: "Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]", for example
+// "Grocery Asian 113.56 A Flex", "Beer x2 at The Met 24.50 A Kogan" or
+// "Fuel at Arco 63.62 Flex MVP Summit 2006 Trip (change the date on reconciliation)".
+// Text in brackets at the end of the line goes to Notes. The amount is the last number whose words after it read as
+// [A|AA] [Account] [Project]: the account is the single word after the amount (and the flag), matched to a Short Name;
+// the rest is the project. Without such a number the last number is the amount, as before.
+const findShort = w => ref.accounts.find(a => a.short.includes(w.toLowerCase()));
+function readTail(rest) {
+  const r = { flag: "", account: "", project: "" };
+  rest = rest.slice();
+  if (rest.length && /^a{1,2}$/i.test(rest[0])) r.flag = rest.shift();
+  if (!rest.length) return r;
+  if (findShort(rest[0])) { r.account = rest[0]; r.project = rest.slice(1).join(" "); return r; }
   const tail = rest.join(" ");
-  if (tail) {
-    if (findAccount(tail) || !findProject(tail)) {
-      r.account = tail;
-    } else {
-      r.project = tail;
-    }
+  if (findProject(tail)) { r.project = tail; return r; }
+  if (findAccount(tail)) { r.account = tail; return r; }
+  return null;
+}
+function parseFreeText(line) {
+  let notes = "";
+  const nm = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(line);
+  if (nm && nm[1]) { line = nm[1]; notes = nm[2].trim(); }
+  const words = line.split(/\s+/);
+  const nums = words.map((w, i) => (i > 0 && parseAmount(w) !== null ? i : -1)).filter(i => i > 0).reverse();
+  if (!nums.length) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "", notes };
+  let i = nums[0], tail = null;
+  for (const j of nums) { const t = readTail(words.slice(j + 1)); if (t) { i = j; tail = t; break; } }
+  if (!tail) {                                   // nothing fits: the last number, the rest is the account
+    const rest = words.slice(i + 1);
+    tail = { flag: rest.length && /^a{1,2}$/i.test(rest[0]) ? rest.shift() : "", account: rest.join(" "), project: "" };
   }
-  return r;
+  return { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], ...tail, notes };
 }
 function parseBulk() {
   let current = $("bDate").value || ymd(new Date());

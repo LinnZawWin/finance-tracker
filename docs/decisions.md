@@ -781,3 +781,12 @@ Drinks) so the longer phrase beats `Parking` and `Uber`, as the entry rules say.
 category the user picked; bulk entry now sets Category too (it was empty by design before), shown as a dropdown in
 the preview grid so missing ones can be filled before saving.
 
+
+## 2026-12-02: bulk entry above the form, account word and bracket notes
+
+Owner moved Bulk entry above the New transaction card (it is used more often). Bulk lines now take
+`... Amount [A|AA] [Account] [Project] [(Notes)]`: the account is the single word after the amount (and the flag)
+matched exactly to a Short Name, so a project can follow the account on the same line, and text in brackets at the
+end goes to Notes (for example a reminder to change the FT's date on reconciliation). Because a project name can hold
+a number (`MVP Summit 2026 Trip`), the amount is no longer simply the last number: it is the last number whose
+following words read as flag, account, project; with none, the old rule (last number) applies and Check flags it.

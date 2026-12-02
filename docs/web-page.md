@@ -7,9 +7,9 @@ The entry page and the retired Keep sheet layout it still accepts. Part of the p
 A single static page, published with GitHub Pages by `.github/workflows/pages.yml`, for entering and editing
 Finance Transactions. It has no build step and no dependencies.
 
-- Two tabs: **Create** (the single-transaction form, then Bulk entry) and **View** (date range and the
+- Two tabs: **Create** (Bulk entry, then the single-transaction form; owner, 2026-12-02) and **View** (date range and the
   transaction list, with reordering). Editing a row from View opens it in the Create form; saving or
-  cancelling the edit returns to View.
+  cancelling the edit returns to View (the page scrolls to the form).
 - Third tab **Reconcile**: Finance Transactions with Reconciliation Status other than Reconciled, and Bank
   Statement Lines with Status Unmatched or Partly Matched (both active only), filtered by account and search.
   Suggested pairs: same remaining amount (or the same original amount, or for an estimated transaction the
@@ -82,9 +82,15 @@ Finance Transactions. It has no build step and no dependencies.
   Mine, A or AA, the account by its first Short Name (Everyday, Flex, AMEX ...), and Category as a dropdown of names
   without the parent; Check lists a row's problems (no amount, unknown flag, account or project not found, skipped).
   Merchant, Project, Notes and Check are shown only when at least one row has a value in them.
-- Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account or Project]` lines (the amount is the last number;
-  the first ` at ` with words on both sides splits off the Merchant: `Beer x2 at The Met 24.50 A Kogan`)
-  or `Date | Description | Merchant | Amount | Share flag | Account | Project or Notes` (tab or `|`). A line
+- Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
+  text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
+  share flag), matched exactly to one of its Short Names; the words after it are the project
+  (`Fuel at Arco 63.62 Flex MVP Summit 2026 Trip (change the date on reconciliation)`). The amount is the last number
+  whose following words read that way (so a number inside a project name is not taken); with no account word, the
+  whole tail may be a project or an account as before; when nothing fits, the last number is the amount and the rest the
+  account (flagged not found). The first ` at ` with words on both sides splits off the Merchant:
+  `Beer x2 at The Met 24.50 A Kogan`. `parseFreeText` in `web/index.html`. Or
+  `Date | Description | Merchant | Amount | Share flag | Account | Project or Notes` (tab or `|`). A line
   with only a date (`19 Nov`, `19/11`, `2026-11-19`) sets the date below it; without a year it is this year,
   or last year for a month after the current one.
 - A negative amount is saved as Type = Income with a positive Amount. The last field is the project when it

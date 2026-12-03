@@ -123,7 +123,8 @@ Pending; a note saying it is for the tax return sets Income Tax, Pending. Amount
 A claim paid at another rate than the
 platform's leaves a few cents of Actual Amount on the foreign rows (6 Nov claim: 0.41 on the two NZD meals).
 
-Bank Rules are for statement lines that have no Keep note behind them (rent, salary, interest, tolls, card
+Interest credits are the exception to the go-ahead below: their FTs are always created on import (statement import
+rule 11). Bank Rules are for statement lines that have no Keep note behind them (rent, salary, interest, tolls, card
 fees, supermarkets). When such a line stays unmatched, the first rule whose Match Text fits its description
 supplies the payee, category and share type for a new Finance Transaction. A line that matches a Keep note
 never needs a rule: the note's own category wins.

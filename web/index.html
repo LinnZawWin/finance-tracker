@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>Finance Tracker</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2330; --muted:#667085; --line:#e3e6ec; --accent:#2b6cb0; --bad:#b42318; --ok:#067647; }
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2330; --muted:#667085; --line:#e3e6ec; --accent:#2b6cb0; --bad:#b42318; --ok:#067647; --tip:#25521d; --tipText:#fff; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#12161d; --card:#1b212b; --text:#e8ecf2; --muted:#98a2b3; --line:#2c3441; --accent:#6ea8e6; --bad:#f97066; --ok:#47cd89; }
+    :root { --bg:#12161d; --card:#1b212b; --text:#e8ecf2; --muted:#98a2b3; --line:#2c3441; --accent:#6ea8e6; --bad:#f97066; --ok:#47cd89; --tip:#2f6b25; --tipText:#fff; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -19,6 +19,20 @@
   .card h2 { font-size:15px; margin:0 0 10px; }
   .hinfo { display:flex; align-items:center; gap:6px; }
   .infobtn { border:none; background:none; padding:0 4px; font-size:16px; line-height:1; color:var(--accent); cursor:pointer; }
+  .fld { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  .lblrow { display:flex; align-items:center; gap:4px; }
+  .tip { position:relative; display:inline-flex; }
+  .tip .infobtn { color:var(--tip); font-size:17px; }
+  @media (prefers-color-scheme: dark) { .tip .infobtn { color:#7cc46f; } }
+  .tipbox { position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(calc(-50% + var(--shift, 0px)));
+    width:min(320px, calc(100vw - 32px)); padding:10px 12px; border-radius:8px; background:var(--tip); color:var(--tipText);
+    font-size:13px; line-height:1.4; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.2); z-index:4; visibility:hidden; opacity:0;
+    transition:opacity .12s; pointer-events:none; }
+  .tipbox::after { content:""; position:absolute; top:100%; left:calc(50% - var(--shift, 0px)); margin-left:-8px;
+    border:8px solid transparent; border-top-color:var(--tip); }
+  .tipbox code { color:inherit; background:rgba(255,255,255,.15); padding:0 3px; border-radius:3px; }
+  .tip.open .tipbox { visibility:visible; opacity:1; }
+  @media (hover:hover) { .tip:hover .tipbox, .tip:focus-within .tipbox { visibility:visible; opacity:1; } }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
   label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   input, select, textarea, button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 9px; min-width:0; }
@@ -132,6 +146,8 @@
           <code>Date | Description | Merchant | Amount | Share flag | Account | Project or Notes</code> (tab or <code>|</code> between fields).
           The last field is the project when it matches one, otherwise it goes to Notes.<br>
           A negative amount is saved as Income.<br>
+          An instruction for Claude Code goes in the brackets, starting with <code>CC:</code>, for example
+          <code>Fuel at Arco 63.62 Flex (CC: when linked, set the date to 8 Apr 2026)</code> (see the &#9432; next to Notes below).<br>
           A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
           Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
           <code>AA</code> = all for Partner. Rows of a day are saved 10 minutes apart, top line first.
@@ -159,7 +175,16 @@
           <label>Category<select id="fCategory"></select></label>
           <label>Project<select id="fProject"></select></label>
           <label>Share<select id="fShare"></select></label>
-          <label>Notes<input id="fNotes" autocomplete="off"></label>
+          <div class="fld">
+            <div class="lblrow"><label for="fNotes">Notes</label>
+              <span class="tip"><button type="button" class="infobtn" aria-label="Instructions for Claude Code in Notes" aria-describedby="tipNotes">&#9432;</button>
+                <span role="tooltip" id="tipNotes" class="tipbox">An instruction for Claude Code starts with <code>CC:</code>, one per note, for example
+                  <code>CC: when linked, set the date to 7 Apr 2026</code>.<br>
+                  Say where the bank line is: <code>CC: bank line Wise 7 Apr USD 35.00</code>.<br>
+                  Give the amount as charged when it differs (another currency, a fee included), and choose the right Paid from,
+                  or write <code>CC: account unknown</code>.<br>
+                  Entering it late? Use the purchase date: matching looks only 4 days either side.</span></span></div>
+            <input id="fNotes" autocomplete="off"></div>
         </div>
         <div class="row-actions">
           <button id="btnSave" class="primary">Add</button>
@@ -709,6 +734,27 @@ $("bHelpBtn").onclick = () => {
   const open = $("bHelp").classList.toggle("hidden") === false;
   $("bHelpBtn").setAttribute("aria-expanded", String(open));
 };
+// Tooltips (.tip): shown on hover with a mouse; a tap or click toggles them, a tap elsewhere or Escape closes them.
+// --shift keeps the box inside the window when the icon is near an edge.
+function placeTip(t) {
+  const box = t.querySelector(".tipbox"); box.style.setProperty("--shift", "0px");
+  const r = box.getBoundingClientRect(), pad = 16;
+  const shift = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+  box.style.setProperty("--shift", shift + "px");
+}
+document.querySelectorAll(".tip").forEach(t => {
+  const b = t.querySelector("button");
+  t.addEventListener("mouseenter", () => placeTip(t));
+  b.addEventListener("focus", () => placeTip(t));
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = !t.classList.contains("open");
+    document.querySelectorAll(".tip.open").forEach(o => o.classList.remove("open"));
+    if (open) { t.classList.add("open"); placeTip(t); }
+  });
+});
+document.addEventListener("click", e => { if (!e.target.closest(".tip")) document.querySelectorAll(".tip.open").forEach(o => o.classList.remove("open")); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".tip.open").forEach(o => o.classList.remove("open")); });
 // Bulk preview dropdown: category names without the parent, alphabetical.
 const plainCats = () => ref.categories.map(c => ({ id: c.id, name: c.plain })).sort((x, y) => x.name.localeCompare(y.name));
 $("btnPreview").onclick = () => {

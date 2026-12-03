@@ -14,7 +14,7 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line once the owner imports the Feb statement, the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 17 | Non-AUD Planned Transactions | Claude | The flow copies the series currency, so the Crunchyroll series (NZD) creates NZD FTs; an ANZ NZ Go FT must be AUD. Fixed by hand each month until the flow converts (outstanding item 17) |
-| 18 | MVP trip FTs with no bank line | Owner, then Claude | Delta Airlines 52.39 and Arco 63.62 (dated 2 Dec, Notes: move to 7 and 8 Apr on reconciliation); no line fits |
+| 18 | MVP trip FTs | Claude | Delta Airlines 52.39 and Arco 63.62 on Flex Saver: link to the Dec statement lines near 2 Dec, then move to 7 and 8 Apr as their Notes say (outstanding item 18) |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
 2026-12-01: **A booking paid in parts is one FT dated at the first charge** (owner): the first charge is when it was
@@ -811,4 +811,8 @@ following words read as flag, account, project; with none, the old rule (last nu
   what was done, so it is not carried out twice. An instruction tied to reconciliation waits until a line fits.
 - **Crunchyroll from the flow**: the Nov FT came out in NZD 6.66; it was converted to AUD 5.43 like the Oct one and
   linked by hand, then set Reconciled (rollup difference 0).
-
+- Later the same day (owner): a cloud session **copies** imported statements into Processed under the new name (the
+  connector cannot move, rename or delete the owner's uploads) and the owner deletes the inbox files. Instructions in
+  Notes start with `CC:`; the web page explains this in a tooltip next to Notes (a hover or tap tooltip rather than the
+  click-to-open help paragraph of Bulk entry, so it stays out of the way of the form). The two MVP trip FTs are paid
+  from Flex Saver as entered and wait for the Dec statement.

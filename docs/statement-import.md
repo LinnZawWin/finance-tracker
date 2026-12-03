@@ -27,9 +27,11 @@ mounted there as `G:\My Drive\Statements`: read the files from `G:\My Drive\Stat
 imported and its check passes, rename and move it with PowerShell, for example
 `Move-Item -LiteralPath 'G:\My Drive\Statements\Inbox\PaySlip.pdf' -Destination 'G:\My Drive\Statements\Processed\DeltaInsights_2026-11.pdf'`
 (mid-cycle exports to `Processed\Mid-cycle`). Check the target name does not exist first. A cloud session can only
-reach the files through the Drive connector, which cannot move or rename files it did not create
-(`canMoveItemWithinDrive` is false on files the owner uploads): there it imports, reports the new names, and the owner
-moves them.
+reach the files through the Drive connector, which cannot move, rename or delete files it did not create
+(`canMoveItemWithinDrive` and `canTrash` are false on files the owner uploads). There, once a statement is imported and
+its check passes, **copy** the file into `Statements/Processed` (or `Processed/Mid-cycle`) under its new name with the
+connector's `copy_file` (search the folder first so the name does not exist yet; check the copy's size matches), then
+remind the owner to delete the inbox originals by hand (owner, 2026-12-03).
 
 1. **Get the real file, not its text.** Use the Drive connector's `download_file_content`: it saves the file to
    disk. Parse PDFs by column position (`pdfplumber`), spreadsheets with `openpyxl` or `csv`. Do not import from

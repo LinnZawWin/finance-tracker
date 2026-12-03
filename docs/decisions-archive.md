@@ -791,6 +791,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   By hand (`split_match.py`): Crunchyroll (NZD line) and W Support 1,000 (30 Nov, "ANZ ACCESS ADVANTAGE", as the 9 weeks
   before). Left for the owner: Lottery 6.30 vs TATTS ONLINE.
 - FTs with instruction Notes: Air baggage fee 52.39 and Fuel 63.62 (MVP Summit 2026 Trip); no bank line, left as they are.
-- The four files stay in the inbox for the owner to rename and move (the connector cannot); new names as in the
-  table under "Statement import rules", the NZ one dated by its period end (30 Nov).
+- The four files were copied to Processed under their new names (the NZ one dated by its period end, 30 Nov); the owner
+  deletes the inbox originals. Lottery 6.30 linked to TATTS ONLINE (owner, same day). No other open FT from 31 Oct to
+  30 Nov on Everyday, Flex Saver, Growth Saver, NZ Go or with no Paid From; open lines left there: the two 30 Nov
+  interest credits (Bank Rule, waiting for the owner).
 

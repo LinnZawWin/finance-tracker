@@ -70,6 +70,11 @@ Finance Transactions. It has no build step and no dependencies.
     every credit line since, and the latest balance. The AMEX exports have no due date: the bill is paid by direct debit
     from Flex Saver on the 23rd of each month, the due date is the 27th (owner, 2026-11-28).
 
+- **Notes tooltip** (owner, 2026-12-03): an ⓘ next to Notes on the form shows, on hover or on a tap (tap elsewhere or
+  Escape closes it), how to write an instruction for Claude Code: start it with `CC:`, one per note, say where the bank
+  line is, give the amount as charged and the right Paid from, and use the purchase date for a late entry
+  (Reconciliation rule 8). Any `.tip` element works the same way (`placeTip` keeps the box on screen). The Bulk entry
+  help says instructions go in the brackets.
 - The page is public, so it contains no environment details. On first use it asks for the Dataverse URL,
   tenant ID and app ID and keeps them in the browser. Never put those values in the file.
 - Sign-in is the owner's own Microsoft account (authorization code flow with PKCE) through the app

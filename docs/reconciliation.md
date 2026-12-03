@@ -37,8 +37,9 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
 6. After writing matches, run `python scripts/recalc.py` to recalculate the rollup columns, then update Bank Statement Line Status and Finance Transaction Reconciliation Status.
 7. Then suggest a Payee for every linked Finance Transaction that has none (see "Payee" under Categories).
 8. **Instructions in Notes** (owner, 2026-12-03): before reconciling, list the open Finance Transactions whose Notes
-   read as an instruction to Claude Code (words such as "upon reconciliation", "when reconciled", "change", "move",
-   "set", "link"; a plain description of the purchase is not one). Find their bank lines by hand (the date in the
+   hold an instruction to Claude Code: a part starting with `CC:` (the web page's Notes tooltip asks for that), or older
+   wording such as "upon reconciliation", "when reconciled", "change the date" (a plain description of the purchase is
+   not one). Trust the FT's Paid From unless the note says otherwise. Find their bank lines by hand (the date in the
    instruction, any account, AUD or the original currency; `reconcile.py` looks only 4 days around the FT date, so it
    misses an FT entered months later), link them, then carry out the instruction and replace it in Notes with what
    was done ("Date changed from 2 Dec 2026 to 7 Apr 2026 on reconciliation, 2026-12-03"). An instruction that depends

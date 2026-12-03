@@ -73,8 +73,10 @@ Finance Transactions. It has no build step and no dependencies.
 - **Notes tooltip** (owner, 2026-12-03): an ⓘ next to Notes on the form shows, on hover or on a tap (tap elsewhere or
   Escape closes it), how to write an instruction for Claude Code: start it with `CC:`, one per note, say where the bank
   line is, give the amount as charged and the right Paid from, and use the purchase date for a late entry
-  (Reconciliation rule 8). Any `.tip` element works the same way (`placeTip` keeps the box on screen). The Bulk entry
-  help says instructions go in the brackets.
+  (Reconciliation rule 8). The ⓘ next to Bulk entry works the same way (owner, 2026-12-03, replacing the help paragraph
+  that expanded on click) and holds the line formats, including that instructions go in the brackets. Both icons use the
+  accent colour; the box is green. Any `.tip` element behaves like this: `placeTip` keeps the box on screen and opens it
+  below the icon when there is no room above (under the sticky header).
 - The page is public, so it contains no environment details. On first use it asks for the Dataverse URL,
   tenant ID and app ID and keeps them in the browser. Never put those values in the file.
 - Sign-in is the owner's own Microsoft account (authorization code flow with PKCE) through the app

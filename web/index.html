@@ -22,14 +22,15 @@
   .fld { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   .lblrow { display:flex; align-items:center; gap:4px; }
   .tip { position:relative; display:inline-flex; }
-  .tip .infobtn { color:var(--tip); font-size:17px; }
-  @media (prefers-color-scheme: dark) { .tip .infobtn { color:#7cc46f; } }
   .tipbox { position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(calc(-50% + var(--shift, 0px)));
     width:min(320px, calc(100vw - 32px)); padding:10px 12px; border-radius:8px; background:var(--tip); color:var(--tipText);
-    font-size:13px; line-height:1.4; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.2); z-index:4; visibility:hidden; opacity:0;
+    font-size:13px; font-weight:400; line-height:1.4; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.2); z-index:4; visibility:hidden; opacity:0;
     transition:opacity .12s; pointer-events:none; }
   .tipbox::after { content:""; position:absolute; top:100%; left:calc(50% - var(--shift, 0px)); margin-left:-8px;
     border:8px solid transparent; border-top-color:var(--tip); }
+  .tipbox.wide { width:min(560px, calc(100vw - 32px)); }
+  .tip.below .tipbox { bottom:auto; top:calc(100% + 10px); }
+  .tip.below .tipbox::after { top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--tip); }
   .tipbox code { color:inherit; background:rgba(255,255,255,.15); padding:0 3px; border-radius:3px; }
   .tip.open .tipbox { visibility:visible; opacity:1; }
   @media (hover:hover) { .tip:hover .tipbox, .tip:focus-within .tipbox { visibility:visible; opacity:1; } }
@@ -137,8 +138,8 @@
 
     <div id="tab-create">
       <div class="card">
-        <h2 class="hinfo">Bulk entry <button type="button" id="bHelpBtn" class="infobtn" aria-expanded="false" aria-controls="bHelp" title="How to write the lines">&#9432;</button></h2>
-        <p id="bHelp" class="muted hidden">One transaction per line, in either form:<br>
+        <h2 class="hinfo">Bulk entry <span class="tip"><button type="button" class="infobtn" aria-label="How to write the lines" aria-describedby="bHelp">&#9432;</button>
+          <span role="tooltip" id="bHelp" class="tipbox wide">One transaction per line, in either form:<br>
           <code>Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]</code>, for example <code>Grocery Asian 113.56 A Flex</code>,
           <code>Beer x2 at The Met 24.50 A Kogan</code> (Merchant: The Met) or
           <code>Fuel at Arco 63.62 Flex MVP Summit 2006 Trip (date 8 Apr)</code>. The account is the one word after the amount
@@ -147,11 +148,11 @@
           The last field is the project when it matches one, otherwise it goes to Notes.<br>
           A negative amount is saved as Income.<br>
           An instruction for Claude Code goes in the brackets, starting with <code>CC:</code>, for example
-          <code>Fuel at Arco 63.62 Flex (CC: when linked, set the date to 8 Apr 2026)</code> (see the &#9432; next to Notes below).<br>
+          <code>Fuel at Arco 63.62 Flex (CC: when linked, set the date to 8 Apr 2026)</code>.<br>
           A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
           Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
           <code>AA</code> = all for Partner. Rows of a day are saved 10 minutes apart, top line first.
-          Rows pasted from the Keep Inbox sheet work as they are.</p>
+          Rows pasted from the Keep Inbox sheet work as they are.</span></span></h2>
         <div class="grid" style="margin-bottom:10px"><label>Date for lines without one<input type="date" id="bDate"></label></div>
         <textarea id="bText" spellcheck="false"></textarea>
         <div class="row-actions">
@@ -730,14 +731,14 @@ function parseBulk() {
   }
   return out;
 }
-$("bHelpBtn").onclick = () => {
-  const open = $("bHelp").classList.toggle("hidden") === false;
-  $("bHelpBtn").setAttribute("aria-expanded", String(open));
-};
 // Tooltips (.tip): shown on hover with a mouse; a tap or click toggles them, a tap elsewhere or Escape closes them.
-// --shift keeps the box inside the window when the icon is near an edge.
+// --shift keeps the box inside the window when the icon is near an edge; "below" opens it under the icon when there is
+// no room above (under the sticky header).
 function placeTip(t) {
   const box = t.querySelector(".tipbox"); box.style.setProperty("--shift", "0px");
+  t.classList.remove("below");
+  const top = document.querySelector("header").getBoundingClientRect().bottom;
+  if (box.getBoundingClientRect().top < top + 8) t.classList.add("below");
   const r = box.getBoundingClientRect(), pad = 16;
   const shift = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
   box.style.setProperty("--shift", shift + "px");

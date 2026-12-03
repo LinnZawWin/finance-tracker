@@ -48,6 +48,13 @@ moves them.
    instead of "Statement Balance"; the period starts on the cycle start and ends on the last date in the
    file name). `statement_import.py --include-possible` also creates the possible duplicates, after they are
    checked to be separate charges.
+   **Effective vs posted date** (2026-12-03): the ANZ Transaction List dates a line by its posted date, the
+   statement by its effective date. `statement_compare.py` treats an existing row dated the line's posted date (same
+   amount and description, Bank Reference and Posted Date agreeing where both have them) as that line, and a same-day
+   row whose running balance differs (a day's lines in another order) too: `statement_import.py` updates it (Transaction
+   Date = effective date, Posted Date, Running Balance, Line Number, Source PDF) instead of creating it again.
+   The ANZ NZ file name carries the issue date, which can be a day before the period end: name it after the period
+   ("Statementperiod" on the PDF), for example `ANZ NZ Go 2026-11-30 - Statement.pdf` for 1 to 30 Nov.
    When one statement is supplied in several formats, import one and move all of them.
    **Kogan app screenshots** (2026-11-26): Kogan has no export between statements, so a screenshot of the app's
    Transaction history is typed into a lines file (date, description as shown, amount, line number) and an entry in

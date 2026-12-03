@@ -16,6 +16,9 @@ Rules
 - Running Balance separates identical lines when both sides have it.
 - A PDF statement is final: an existing non-PDF row with the same date and amount is updated
   (description, balance, source) instead of creating a new line; only leftovers are created.
+- A mid-cycle export (ANZ Transaction List) stores a line under its posted date; the statement gives the
+  effective date. An existing row dated the line's posted date, with the same amount and description (or the
+  same Bank Reference), is that line: it is updated and redated to the effective date (Posted Date kept).
 - A leftover that shares date + amount (different description) or date + description (different
   amount) with an unused existing row is flagged as a possible duplicate and is not written
   unless statement_import.py gets --include-possible.
@@ -66,12 +69,12 @@ def currency_id(iso):
 def load_existing(account_id, start, end):
     rows = dv.get_all(
         "lzw_bankstatementlines?$select=lzw_bankstatementlineid,lzw_name,lzw_transactiondate,lzw_amount,"
-        "lzw_runningbalance,lzw_source,lzw_ispending,lzw_bankreference"
+        "lzw_runningbalance,lzw_source,lzw_ispending,lzw_bankreference,lzw_posteddate"
         f"&$filter=_lzw_bankaccount_value eq {account_id} and statecode eq 0 and "
         f"lzw_transactiondate ge {start} and lzw_transactiondate le {end}")
     return [{"id": r["lzw_bankstatementlineid"], "date": r["lzw_transactiondate"][:10], "amount": r["lzw_amount"],
              "description": r["lzw_name"], "balance": r.get("lzw_runningbalance"), "source": r.get("lzw_source"),
-             "ref": r.get("lzw_bankreference"), "used": False} for r in rows]
+             "ref": r.get("lzw_bankreference"), "posted": (r.get("lzw_posteddate") or "")[:10] or None, "used": False} for r in rows]
 
 
 def compare(incoming, existing, is_pdf):
@@ -90,16 +93,38 @@ def compare(incoming, existing, is_pdf):
         r1, r2 = line.get("bank_reference"), row.get("ref")
         return (a is None or b is None or a == b) and (not r1 or not r2 or r1 == r2)
 
+    def same_ref(line, row):  # Bank Reference and Posted Date agree where both sides have them
+        r1, r2 = line.get("bank_reference"), row.get("ref")
+        p1, p2 = line.get("posted_date"), row.get("posted")
+        return (not r1 or not r2 or r1 == r2) and (not p1 or not p2 or p1 == p2)
+
     rest = []
     for line in incoming:  # 0. same bank reference and amount: the same line, even if its date was corrected by hand
         ref = line.get("bank_reference")
         row = ref and take(lambda r: r.get("ref") == ref and cents(r["amount"]) == cents(line["amount"]))
-        (out["existing"] if row else rest).append(line)
+        if row and is_pdf and row["date"] == line.get("posted_date") != line["date"]:
+            out["update"].append((line, row))  # stored under its posted date by a mid-cycle export: redate it
+        else:
+            (out["existing"] if row else rest).append(line)
     incoming, rest = rest, []
+    if is_pdf:  # 0b. a mid-cycle export (ANZ Transaction List) dates a line by its posted date; the statement by
+        for line in incoming:  # its effective date. The same posted date, amount and description is that line.
+            posted = line.get("posted_date")
+            row = posted and posted != line["date"] and take(
+                lambda r: r["date"] == posted and cents(r["amount"]) == cents(line["amount"])
+                and norm(r["description"]) == norm(line["description"]) and same_ref(line, r))
+            (out["update"].append((line, row)) if row else rest.append(line))
+        incoming, rest = rest, []
     for line in incoming:  # 1. exact matches, counted one for one
         row = take(lambda r: r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
                    and norm(r["description"]) == norm(line["description"]) and same_balance(line, r))
         (out["existing"] if row else rest).append(line)
+    if is_pdf:  # 1b. same day, amount and description, running balance differs (the export orders a day's lines
+        incoming, rest = rest, []  # differently): the same line, counted one for one
+        for line in incoming:
+            row = take(lambda r: r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
+                       and norm(r["description"]) == norm(line["description"]) and same_ref(line, r))
+            (out["update"].append((line, row)) if row else rest.append(line))
     if is_pdf:  # 2. a PDF finalises earlier screenshot / CSV rows
         left = []
         for line in rest:

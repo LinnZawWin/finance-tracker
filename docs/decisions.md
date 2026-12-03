@@ -816,3 +816,7 @@ following words read as flag, account, project; with none, the old rule (last nu
   Notes start with `CC:`; the web page explains this in a tooltip next to Notes (a hover or tap tooltip rather than the
   click-to-open help paragraph of Bulk entry, so it stays out of the way of the form). The two MVP trip FTs are paid
   from Flex Saver as entered and wait for the Dec statement.
+- Interest credits (owner): their FTs are always created on import without asking (statement import rule 11), unlike
+  other Bank Rule lines, which wait for the owner's go-ahead. They are linked by hand because the line text never
+  contains the Payee.
+

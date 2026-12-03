@@ -91,6 +91,12 @@ remind the owner to delete the inbox originals by hand (owner, 2026-12-03).
     `python scripts/reconcile.py` is a dry run. It prints counts and the pairs for the owner; every pair is in the
     details file it names (`--verbose` prints them all). Then suggest Payees for
     the linked transactions that have none (Reconciliation rule 7).
+11. **Always create FTs for interest credits** (owner, 2026-12-03; no go-ahead needed): every imported "CREDIT INTEREST
+    PAID" and "BONUS CREDIT INTEREST PAID" line (ANZ Flex Saver and Growth Saver; ING interest the same way, Payee ING)
+    gets an Income FT in the same session: Description "Credit Interest" or "Bonus Credit Interest", Payee ANZ,
+    Amount = the line, Mine, Paid From the line's account, Category Interest, dated the line's date, created with
+    `create_transactions.py` (amount negative = Income). `reconcile.py` does not confirm them (the line has no word of
+    the Payee), so link each to its line with the end-of-session `split_match.py --batch`.
 
 Columns: **Transaction Date** is the purchase date ("Effective Date" on ANZ, "Transaction Date" on Kogan,
 "Date" on AMEX). **Posted Date** is the date the bank processed it. **Card Holder** is the card member on AMEX

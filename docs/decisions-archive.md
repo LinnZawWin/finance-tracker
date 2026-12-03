@@ -795,4 +795,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   deletes the inbox originals. Lottery 6.30 linked to TATTS ONLINE (owner, same day). No other open FT from 31 Oct to
   30 Nov on Everyday, Flex Saver, Growth Saver, NZ Go or with no Paid From; open lines left there: the two 30 Nov
   interest credits (Bank Rule, waiting for the owner).
+- Interest credits of 30 Nov (Flex Saver 19.26, Growth Saver 7.12) created as "Credit Interest" (Income, Interest,
+  Payee ANZ) and linked; from now on interest FTs are always created on import (owner).
 

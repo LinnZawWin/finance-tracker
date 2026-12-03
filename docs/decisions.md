@@ -13,6 +13,8 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line once the owner imports the Feb statement, the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
+| 17 | Non-AUD Planned Transactions | Claude | The flow copies the series currency, so the Crunchyroll series (NZD) creates NZD FTs; an ANZ NZ Go FT must be AUD. Fixed by hand each month until the flow converts (outstanding item 17) |
+| 18 | MVP trip FTs | Claude | Delta Airlines 52.39 and Arco 63.62 on Flex Saver: link to the Dec statement lines near 2 Dec, then move to 7 and 8 Apr as their Notes say (outstanding item 18) |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
 2026-12-01: **A booking paid in parts is one FT dated at the first charge** (owner): the first charge is when it was
@@ -793,3 +795,24 @@ following words read as flag, account, project; with none, the old rule (last nu
 - Same day: a typed project year (2006 for the MVP Summit 2026 Trip) gave "project not found" and the row would have
   been saved without its project. The preview now reads a near-miss name as the closest project (edit distance) and
   shows Project as a dropdown, so the owner can check or pick it before saving.
+
+## 2026-12-03: posted-date lines and instructions in Notes
+
+- **Final statement over a Transaction List placeholder**: the ANZ Transaction List gives the posted date only, the
+  statement gives the effective date (up to 4 days earlier). The Everyday import found 16 "new" lines, of which 14 were
+  already there under their posted date; the compare matched on the effective date and on running balance (which
+  differs when the export orders a day's lines differently). `statement_compare.py` now matches a row dated the line's
+  posted date, and a same-day row with another balance, one for one (Bank Reference and Posted Date must agree where both
+  sides have them, so a redated row is not taken again on a re-run). Such rows are updated and redated to the effective
+  date, so Transaction Date stays the purchase date on every account. Balance was dropped from these two steps because
+  one-for-one counting already keeps identical lines apart.
+- **Instructions in FT Notes** (owner): the owner can leave an instruction for Claude Code in a Finance Transaction's
+  Notes, carried out when it is reconciled (Reconciliation rule 8). Claude replaces the instruction with a record of
+  what was done, so it is not carried out twice. An instruction tied to reconciliation waits until a line fits.
+- **Crunchyroll from the flow**: the Nov FT came out in NZD 6.66; it was converted to AUD 5.43 like the Oct one and
+  linked by hand, then set Reconciled (rollup difference 0).
+- Later the same day (owner): a cloud session **copies** imported statements into Processed under the new name (the
+  connector cannot move, rename or delete the owner's uploads) and the owner deletes the inbox files. Instructions in
+  Notes start with `CC:`; the web page explains this in a tooltip next to Notes (a hover or tap tooltip rather than the
+  click-to-open help paragraph of Bulk entry, so it stays out of the way of the form). The two MVP trip FTs are paid
+  from Flex Saver as entered and wait for the Dec statement.

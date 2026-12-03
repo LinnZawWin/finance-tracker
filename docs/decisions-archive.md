@@ -780,3 +780,19 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   16 Feb 568.51 line is not imported (owner imports the Feb AMEX statement later) and the 568.47 is charged 2 Dec.
   Link both and the friend's repayment with `split_match.py`; until repaid it shows -568.50 in "Owed to me".
 - Thailand EDC Trip Budget Amount 7,541.36 to 8,109.84 (+568.48, the Airbnb FT, paid in Feb so already covered; owner).
+
+### Inbox run of 2026-12-03 (cloud session)
+
+- Imported the Nov statements: Everyday (2 new lines, 19 updated and redated from the Transaction List placeholder),
+  Flex Saver (8 new, 12 updated), Growth Saver (5 new, 1 updated), ANZ NZ Go (1 new, Crunchyroll 6.66 NZD). The three
+  ANZ placeholders became the final statements. All balance checks passed; a re-run finds nothing new.
+- The Growth Saver was emptied into Flex Saver on 28 Nov (four transfers): 4 transfer pairs.
+- Confirmed by `reconcile.py`: Public Transport 0.50 (26 Nov), Rent 560 (29 Nov), Health Insurance 81.50 (30 Nov).
+  By hand (`split_match.py`): Crunchyroll (NZD line) and W Support 1,000 (30 Nov, "ANZ ACCESS ADVANTAGE", as the 9 weeks
+  before). Left for the owner: Lottery 6.30 vs TATTS ONLINE.
+- FTs with instruction Notes: Air baggage fee 52.39 and Fuel 63.62 (MVP Summit 2026 Trip); no bank line, left as they are.
+- The four files were copied to Processed under their new names (the NZ one dated by its period end, 30 Nov); the owner
+  deletes the inbox originals. Lottery 6.30 linked to TATTS ONLINE (owner, same day). No other open FT from 31 Oct to
+  30 Nov on Everyday, Flex Saver, Growth Saver, NZ Go or with no Paid From; open lines left there: the two 30 Nov
+  interest credits (Bank Rule, waiting for the owner).
+

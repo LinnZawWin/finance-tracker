@@ -102,7 +102,13 @@ for s in stmts:
         _, h = dv.call("POST", "lzw_bankstatements", body)
         sid = h.get("OData-EntityId", h.get("odata-entityid")).rsplit("(", 1)[1].rstrip(")")
     for line, row in res["update"]:
-        dv.patch(f"lzw_bankstatementlines({row['id']})", {"lzw_name": line["description"][:500], "lzw_source": sc.O + 2})
+        upd = {"lzw_name": line["description"][:500], "lzw_source": sc.O + 2, "lzw_transactiondate": line["date"],
+               "lzw_duplicatekey": sc.duplicate_key(line)}
+        for k, col in (("posted_date", "lzw_posteddate"), ("balance", "lzw_runningbalance"),
+                       ("line_number", "lzw_linenumber")):
+            if line.get(k) is not None:
+                upd[col] = line[k]
+        dv.patch(f"lzw_bankstatementlines({row['id']})", upd)
     src = "Generated" if s["kind"] == "Sheet" else s["kind"] if s["kind"] in SRC else "CSV"
     for line in res["new"]:
         b = sc.line_body(line, aid, sid, src, cur)

@@ -12,6 +12,7 @@ Finance Transactions. It has no build step and no dependencies.
   cancelling the edit returns to View (the page scrolls to the form).
 - Third tab **Reconcile**: Finance Transactions with Reconciliation Status other than Reconciled, and Bank
   Statement Lines with Status Unmatched or Partly Matched (both active only), filtered by account and search.
+  The transaction list is newest first (owner, 2026-12-04); the bank lines stay oldest first.
   Suggested pairs: same remaining amount (or the same original amount, or for an estimated transaction the
   same account and a shared payee word), the same account when the transaction has Paid From, within 4 days;
   best first, each row used once; a pair with another equally good candidate is flagged. Each pair has a

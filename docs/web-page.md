@@ -26,7 +26,8 @@ Finance Transactions. It has no build step and no dependencies.
 - Fourth tab **Forecast** (owner, 2026-11-28; read only): one line per week, Monday to Sunday (browser local time), for
   the previous, current and next two weeks (columns: week, bills, day-to-day), with bills and day-to-day spending (no income or net:
   the owner finds them not useful weekly, 2026-11-28). Click a
-  line to see that week's Planned Transactions (open or done) and Finance Transactions, each tagged with how it counts.
+  line to see that week's open Planned Transactions (done ones are left out, owner 2026-12-04: their FT is listed) and
+  Finance Transactions, each tagged with how it counts.
   - **Day-to-day** = Expense FTs at Amount (before any Partner share) with no Project (trips are saved for separately),
     not Source Recurring, and not in a planned-bill category (Support Payments, Rent, Utilities, Insurance,
     Subscriptions, Fees and Charges, Investment, Car Maintenance, Transport, Tax, Salary and Contract Income) or a

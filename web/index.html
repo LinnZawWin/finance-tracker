@@ -1153,13 +1153,13 @@ async function fcLoad() {
         cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell));
     const body = el("div", { class: "body" });
     if (rolled && i <= 0) body.append(el("p", { class: "muted", text: rolled }));
-    body.append(el("h4", { text: `Planned Transactions (${wp.length})` }));
-    if (!wp.length) body.append(el("p", { class: "muted", text: "None." }));
-    else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wp.map(a => el("tr", {},
+    const wpOpen = wp.filter(a => isBudget(a) || a.statecode !== 1); // done ones already have their FT below
+    body.append(el("h4", { text: `Planned Transactions (${wpOpen.length})` }));
+    if (!wpOpen.length) body.append(el("p", { class: "muted", text: "None." }));
+    else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wpOpen.map(a => el("tr", {},
       el("td", { text: shortDay(new Date(a.scheduledstart)) }),
       el("td", {}, el("b", { text: a.subject || "" }), el("div", { class: "muted", text: [a.lzw_payee, a["_lzw_financecategory_value" + FV], a["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
-      el("td", {}, el("span", { class: "tag" + (isBudget(a) ? " daily" : ""), text: isBuffer(a) ? "one-off buffer" : isBudget(a) ? "allowance" : a._lzw_transferto_value ? "transfer" : amt(a) < 0 ? "income" : "bill" }), " ",
-        isBudget(a) ? null : el("span", { class: "tag", text: a.statecode === 1 ? "done" : "open" })),
+      el("td", {}, el("span", { class: "tag" + (isBudget(a) ? " daily" : ""), text: isBuffer(a) ? "one-off buffer" : isBudget(a) ? "allowance" : a._lzw_transferto_value ? "transfer" : amt(a) < 0 ? "income" : "bill" })),
       el("td", { class: "n", text: `${money(Math.abs(amt(a)))}${a["_transactioncurrencyid_value" + FV] && !/AUD|Australian/.test(a["_transactioncurrencyid_value" + FV]) ? " " + a["_transactioncurrencyid_value" + FV] : ""}` }))))));
     body.append(el("h4", { text: `Finance Transactions (${wf.length})` }));
     if (!wf.length) body.append(el("p", { class: "muted", text: "None." }));

@@ -41,6 +41,7 @@
   button { cursor:pointer; background:var(--card); }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.small { padding:2px 8px; font-size:13px; }
+  button.danger { border-color:var(--bad); color:var(--bad); }
   button:disabled { opacity:.5; cursor:default; }
   .row-actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
   .tabs { display:flex; gap:0; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
@@ -190,6 +191,7 @@
         <div class="row-actions">
           <button id="btnSave" class="primary">Add</button>
           <button id="btnCancel" class="hidden">Cancel edit</button>
+          <button id="btnDelete" class="hidden danger">Delete</button>
         </div>
       </div>
     </div>
@@ -571,7 +573,7 @@ $("btnSave").onclick = async () => {
 };
 function startEdit(r) {
   editing = r.lzw_financetransactionid; showTab("create");
-  $("formTitle").textContent = "Edit transaction"; $("btnSave").textContent = "Save"; $("btnCancel").classList.remove("hidden");
+  $("formTitle").textContent = "Edit transaction"; $("btnSave").textContent = "Save"; $("btnCancel").classList.remove("hidden"); $("btnDelete").classList.remove("hidden");
   $("fDate").value = dayKey(r); $("fTime").value = hm(rowDate(r)); $("fDesc").value = r.lzw_name || ""; $("fPayee").value = r.lzw_payee || "";
   $("fAmount").value = r.lzw_amount ?? ""; $("fType").value = r.lzw_type ?? OPT; $("fShare").value = r.lzw_sharetype ?? OPT;
   $("fAccount").value = r._lzw_paidfrom_value || ""; $("fCategory").value = r._lzw_category_value || ""; $("fProject").value = r._lzw_project_value || "";
@@ -580,7 +582,7 @@ function startEdit(r) {
 }
 function resetForm(date) {
   editing = null;
-  $("formTitle").textContent = "New transaction"; $("btnSave").textContent = "Add"; $("btnCancel").classList.add("hidden");
+  $("formTitle").textContent = "New transaction"; $("btnSave").textContent = "Add"; $("btnCancel").classList.add("hidden"); $("btnDelete").classList.add("hidden");
   $("fDate").value = date || ymd(new Date());
   for (const id of ["fTime", "fDesc", "fPayee", "fAmount", "fNotes"]) $(id).value = "";
   $("fType").value = OPT; $("fShare").value = OPT;
@@ -588,6 +590,22 @@ function resetForm(date) {
   $("fDesc").focus();
 }
 $("btnCancel").onclick = () => { resetForm($("fDate").value); showTab("view"); };
+// Delete the transaction being edited (owner, 2026-12-04). One with reconciliation matches is refused:
+// the match lookup is Restrict delete, and the bank lines would be left counting a match to nothing.
+$("btnDelete").onclick = async () => {
+  if (!editing) return;
+  const r = rows.find(x => x.lzw_financetransactionid === editing);
+  if (!confirm(`Delete "${r?.lzw_name || $("fDesc").value || "this transaction"}"? This cannot be undone.`)) return;
+  $("btnDelete").disabled = true;
+  try {
+    const m = await api("GET", `lzw_reconciliationmatchs?$select=lzw_reconciliationmatchid&$filter=${encodeURIComponent(`_lzw_financetransaction_value eq ${editing}`)}&$top=1`);
+    if (m.value.length) throw new Error("This transaction is matched to a bank line. Remove its reconciliation matches first.");
+    await api("DELETE", `lzw_financetransactions(${editing})`);
+    toast("Deleted");
+    resetForm($("fDate").value); await loadList(); showTab("view");
+  } catch (e) { toast(e.message, true); }
+  $("btnDelete").disabled = false;
+};
 $("btnLoad").onclick = () => loadList().catch(e => toast(e.message, true));
 
 // ---------------------------------------------------------------- bulk entry
@@ -954,9 +972,9 @@ function rcRender() {
     } }, cb, ...nodes);
     return d;
   };
-  // Newest first (owner, 2026-12-04); the suggestions keep the ascending order they were tuned on.
+  // Both lists newest first (owner, 2026-12-04); the suggestions keep the ascending order they were tuned on.
   $("rcFts").replaceChildren(...[...fts].sort((a, b) => b.lzw_transactiondate.localeCompare(a.lzw_transactiondate)).map(t => item(t, t.lzw_financetransactionid, rc.selFt, rcFtNode(t))));
-  $("rcLines").replaceChildren(...lines.map(l => item(l, l.lzw_bankstatementlineid, rc.selLn, rcLnNode(l))));
+  $("rcLines").replaceChildren(...[...lines].sort((a, b) => b.lzw_transactiondate.localeCompare(a.lzw_transactiondate)).map(l => item(l, l.lzw_bankstatementlineid, rc.selLn, rcLnNode(l))));
   if (!fts.length) $("rcFts").append(el("p", { class: "muted", text: "Nothing to reconcile." }));
   if (!lines.length) $("rcLines").append(el("p", { class: "muted", text: "No unmatched lines." }));
   $("rcFtCount").textContent = fts.length === rc.fts.length ? `${fts.length}` : `${fts.length} of ${rc.fts.length}`;

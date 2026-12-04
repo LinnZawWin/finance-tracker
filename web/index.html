@@ -954,7 +954,8 @@ function rcRender() {
     } }, cb, ...nodes);
     return d;
   };
-  $("rcFts").replaceChildren(...fts.map(t => item(t, t.lzw_financetransactionid, rc.selFt, rcFtNode(t))));
+  // Newest first (owner, 2026-12-04); the suggestions keep the ascending order they were tuned on.
+  $("rcFts").replaceChildren(...[...fts].sort((a, b) => b.lzw_transactiondate.localeCompare(a.lzw_transactiondate)).map(t => item(t, t.lzw_financetransactionid, rc.selFt, rcFtNode(t))));
   $("rcLines").replaceChildren(...lines.map(l => item(l, l.lzw_bankstatementlineid, rc.selLn, rcLnNode(l))));
   if (!fts.length) $("rcFts").append(el("p", { class: "muted", text: "Nothing to reconcile." }));
   if (!lines.length) $("rcLines").append(el("p", { class: "muted", text: "No unmatched lines." }));

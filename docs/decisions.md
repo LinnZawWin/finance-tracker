@@ -820,3 +820,10 @@ following words read as flag, account, project; with none, the old rule (last nu
   other Bank Rule lines, which wait for the owner's go-ahead. They are linked by hand because the line text never
   contains the Payee.
 
+## 2026-12-05: wait for the web deployment
+
+The Pages deploy failed twice in a row on GitHub's side (4 and 5 Dec: "No artifacts named github-pages", then "Deployment
+failed, try again later") while the merge itself was fine, so the owner saw an old page. Rule in `CLAUDE.md`: wait for
+the run, retry up to 3 fresh `workflow_dispatch` runs. "Re-run failed jobs" does not work here: the second attempt found
+both attempts' artifacts and failed with "Multiple artifacts named github-pages". The same rule is in the time tracker
+repo's `CLAUDE.md`.

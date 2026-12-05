@@ -42,7 +42,7 @@ To run a flow by hand, call the Power Automate API with an Azure CLI token for
 | Rent | 560.00 | Weekly, Sunday | Flex | Auto | Rent and Housing |
 | Health Insurance | 81.50 | Weekly, Monday | Flex | Auto | Insurance |
 | Broadband | 71.95 | Monthly, 20th | AMEX | Auto | Utilities |
-| Utility (Electricity/Gas) | 140.55 | Monthly, 24th (from 24 Dec 2026) | Flex | Estimated | Utilities |
+| Utility (Electricity/Gas) | 140.55 | Monthly, 24th (from 24 Jan 2027) | Flex | Estimated | Utilities |
 | YouTube Premium | 6.60 | Monthly, 25th | Flex | Auto | Subscriptions |
 | Claude Pro | 34.00 | Monthly, 4th | AMEX | Auto | Subscriptions |
 | Crunchyroll | 3.33 | Monthly, 21st | Flex | Manual | Subscriptions |
@@ -61,8 +61,11 @@ To run a flow by hand, call the Power Automate API with an Azure CLI token for
   - Regular (monthly, for example electricity): a series on the typical debit day with Payment Type =
     Estimated and the average of recent bills. When a bill arrives, put its exact amount and due date in a
     one-off appointment and move the series start past it, or edit the Finance Transaction if it already
-    exists. "Utility (Electricity/Gas)" is set up this way: monthly on the 24th from 24 Dec 2026, $140.55
-    (average of May to Oct 2026), plus a one-off $122.22 on 24 Nov 2026 (Payment Type Auto).
+    exists. "Utility (Electricity/Gas)" is set up this way: monthly on the 24th from 24 Jan 2027, $140.55
+    (average of May to Oct 2026), plus one-offs from the "Your Altogether bill" emails (Payment Type Auto, Paid From
+    Flex, Utilities, Payee Altogether; the email gives the total and the direct debit date): $122.22 on 24 Nov 2026
+    (Oct bill) and $138.49 on 23 Dec 2026 (Nov bill, from the 3 Dec email). To move the series start, PATCH its
+    `patternstartdate` (14:00Z the day before, Brisbane); the open instances are regenerated with their lookups.
   - Irregular (for example water, about quarterly): no series. Create a one-off appointment from each invoice
     (exact amount, due date, Payment Type Manual).
   - Changing a series' recurrence pattern deletes and regenerates its open instances (tested). Editing

@@ -131,8 +131,7 @@
 
   <section id="app" class="hidden">
     <div class="tabs">
-      <button data-tab="create" class="on">Create</button>
-      <button data-tab="view">View</button>
+      <button data-tab="create" class="on">Transactions</button>
       <button data-tab="reconcile">Reconcile</button>
       <button data-tab="forecast">Forecast</button>
     </div>
@@ -194,10 +193,8 @@
           <button id="btnDelete" class="hidden danger">Delete</button>
         </div>
       </div>
-    </div>
 
-    <div id="tab-view" class="hidden">
-      <div class="card">
+      <div class="card" id="listCard">
         <div class="grid">
           <label>From<input type="date" id="qFrom"></label>
           <label>To<input type="date" id="qTo"></label>
@@ -567,7 +564,7 @@ $("btnSave").onclick = async () => {
     if (date < $("qFrom").value) $("qFrom").value = date;
     if (date > $("qTo").value) $("qTo").value = date;
     resetForm(date); await loadList();
-    if (wasEdit) showTab("view");
+    if (wasEdit) showList();
   } catch (e) { toast(e.message, true); }
   $("btnSave").disabled = false;
 };
@@ -589,7 +586,7 @@ function resetForm(date) {
   if (autoCat) { $("fCategory").value = ""; autoCat = false; }   // a picked category stays for the next row
   $("fDesc").focus();
 }
-$("btnCancel").onclick = () => { resetForm($("fDate").value); showTab("view"); };
+$("btnCancel").onclick = () => { resetForm($("fDate").value); showList(); };
 // Delete the transaction being edited (owner, 2026-12-04). One with reconciliation matches is refused:
 // the match lookup is Restrict delete, and the bank lines would be left counting a match to nothing.
 $("btnDelete").onclick = async () => {
@@ -602,7 +599,7 @@ $("btnDelete").onclick = async () => {
     if (m.value.length) throw new Error("This transaction is matched to a bank line. Remove its reconciliation matches first.");
     await api("DELETE", `lzw_financetransactions(${editing})`);
     toast("Deleted");
-    resetForm($("fDate").value); await loadList(); showTab("view");
+    resetForm($("fDate").value); await loadList(); showList();
   } catch (e) { toast(e.message, true); }
   $("btnDelete").disabled = false;
 };
@@ -1386,6 +1383,8 @@ async function fcMonthly() {
 $("btnFcLoad").onclick = () => fcLoad().catch(e => toast(e.message, true));
 
 // ---------------------------------------------------------------- tabs and start-up
+// The transaction list sits under the form on the Transactions tab (owner, 2026-12-05): after an edit, go back to it.
+const showList = () => { showTab("create"); $("listCard").scrollIntoView({ behavior: "smooth" }); };
 function showTab(tab) {
   for (const x of document.querySelectorAll(".tabs button")) {
     x.classList.toggle("on", x.dataset.tab === tab);

@@ -7,12 +7,12 @@ The entry page and the retired Keep sheet layout it still accepts. Part of the p
 A single static page, published with GitHub Pages by `.github/workflows/pages.yml`, for entering and editing
 Finance Transactions. It has no build step and no dependencies.
 
-- Two tabs: **Create** (Bulk entry, then the single-transaction form; owner, 2026-12-02) and **View** (date range and the
-  transaction list, with reordering). Editing a row from View opens it in the Create form; saving or
-  cancelling the edit returns to View (the page scrolls to the form).
-  The edit form has **Delete** (owner, 2026-12-04): after a confirm it deletes the transaction and returns to View;
+- First tab **Transactions** (owner, 2026-12-05; it was two tabs, Create and View): Bulk entry, then the
+  single-transaction form, then the date range and the transaction list, with reordering. Editing a row from the list
+  opens it in the form (the page scrolls to it); saving, cancelling or deleting scrolls back to the list.
+  The edit form has **Delete** (owner, 2026-12-04): after a confirm it deletes the transaction and returns to the list;
   it refuses one with any Reconciliation Match (remove the matches first).
-- Third tab **Reconcile**: Finance Transactions with Reconciliation Status other than Reconciled, and Bank
+- Second tab **Reconcile**: Finance Transactions with Reconciliation Status other than Reconciled, and Bank
   Statement Lines with Status Unmatched or Partly Matched (both active only), filtered by account and search.
   Both lists are newest first (owner, 2026-12-04); the suggested pairs are best first.
   Suggested pairs: same remaining amount (or the same original amount, or for an estimated transaction the
@@ -26,7 +26,7 @@ Finance Transactions. It has no build step and no dependencies.
   Reconciled (difference 0, or "fully reconciled" ticked) or Partly Reconciled; an estimated transaction
   that is reconciled gets Needs Details = No.
 
-- Fourth tab **Forecast** (owner, 2026-11-28; read only): one line per week, Monday to Sunday (browser local time), for
+- Third tab **Forecast** (owner, 2026-11-28; read only): one line per week, Monday to Sunday (browser local time), for
   the previous, current and next two weeks (columns: week, bills, day-to-day), with bills and day-to-day spending (no income or net:
   the owner finds them not useful weekly, 2026-11-28). Click a
   line to see that week's open Planned Transactions (done ones are left out, owner 2026-12-04: their FT is listed) and

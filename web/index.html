@@ -97,12 +97,17 @@
   .wk summary small { display:block; color:var(--muted); font-size:11px; }
   .wk .body { padding:0 12px 10px; }
   .wk h4 { font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  /* Same column widths in every list of a week, trip or the buffer (owner, 2026-12-05): date, name, tag, amount. */
+  .wk table { table-layout:fixed; width:100%; }
+  .wk table td:nth-child(1) { width:100px; } .wk table td:nth-child(3) { width:120px; } .wk table td:nth-child(4) { width:110px; }
+  .wk table td:nth-child(2) { overflow-wrap:anywhere; }
   .wk table td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .tag { font-size:11px; padding:1px 6px; border-radius:9px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
   .tag.daily { color:var(--accent); border-color:var(--accent); }
   .neg { color:var(--bad); }
   .pos { color:var(--ok); }
   @media (max-width:760px) { .wk summary { grid-template-columns:1fr 1fr; } .wk summary span { text-align:left; } }
+  @media (max-width:520px) { .wk table td:nth-child(1) { width:72px; } .wk table td:nth-child(3) { width:92px; } .wk table td:nth-child(4) { width:84px; } }
   .bar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--line); min-width:120px; }
   .bar i { display:block; height:100%; }
   .bar .n { background:#2b6cb0; } .bar .w { background:#d97706; } .bar .s { background:#067647; }

@@ -28,6 +28,9 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
    lines with the same account, amount, day and description, are interchangeable and paired one each
    (for example two "Beer jug" transactions and two identical karaoke bar lines on the same day).
    Candidates are within 4 days, so the same weekly payment a week away is never a rival.
+   **EatClub** (owner, 2026-12-06): an AMEX "PAYPAL *EATCLUB" line is a deal bought through the EatClub app, and its FT's
+   Payee is the venue (2 Dec 2026: two "Beer x2" at Jungle Tiki Bar, 16.79 each). `reconcile.py` leaves these for the
+   owner (payee differs); link them by hand with `split_match.py` when amount and date agree.
 5. For **Wise**, match on Original Amount in the original currency, not AUD.
    **Payslips and super**: run `payslip_link.py --apply` after importing payslips (before `reconcile.py`). The bank
    salary line of a payslip is a Transfer from the employer account, not a match to the Salary FT (see "AustralianSuper

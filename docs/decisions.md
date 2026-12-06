@@ -16,6 +16,11 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 17 | Non-AUD Planned Transactions | Claude | The flow copies the series currency, so the Crunchyroll series (NZD) creates NZD FTs; an ANZ NZ Go FT must be AUD. Fixed by hand each month until the flow converts (outstanding item 17) |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
+2026-12-06: **Grocery as the description** (owner): "Grocery" was already the note word mapped to the Groceries category
+and the more common description (about 54 rows against 27), and the category already carries the plural. 34 active FTs
+renamed ("Groceries ..." and "Asian groceries" / "Asian Grocery" to "Grocery ..."); "Fruits and vegetables at Indian
+grocery" and the AMEX gift card refund kept their names.
+
 2026-12-06: **Kogan CSV export and inbox file names** (owner): the Kogan app's `Transactions.csv` is a Kogan interim
 statement and `activity*.xlsx` is the AMEX interim; both are recorded in `statement-import.md`. The Kogan CSV is parsed by
 `statement_parse.py` (period after the last final statement, read from Dataverse, because the CSV has no balances or

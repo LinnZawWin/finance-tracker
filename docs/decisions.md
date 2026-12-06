@@ -14,8 +14,17 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line once the owner imports the Feb statement, the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 17 | Non-AUD Planned Transactions | Claude | The flow copies the series currency, so the Crunchyroll series (NZD) creates NZD FTs; an ANZ NZ Go FT must be AUD. Fixed by hand each month until the flow converts (outstanding item 17) |
-| 18 | MVP trip FTs | Claude | Delta Airlines 52.39 and Arco 63.62 on Flex Saver: link to the Dec statement lines near 2 Dec, then move to 7 and 8 Apr as their Notes say (outstanding item 18) |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
+
+2026-12-06: **Kogan CSV export and inbox file names** (owner): the Kogan app's `Transactions.csv` is a Kogan interim
+statement and `activity*.xlsx` is the AMEX interim; both are recorded in `statement-import.md`. The Kogan CSV is parsed by
+`statement_parse.py` (period after the last final statement, read from Dataverse, because the CSV has no balances or
+period). Pending rows (no "Processed On") are left out rather than imported with Is Pending: there is no logic to replace
+a pending line by its posted one, and the posted description differs ("TRANSLINK TICKETING QLD" vs "... QLD AU"), so the
+next export would flag a possible duplicate. The CSV replaces Screenshot rows like a PDF does (it is the better source),
+and a row updated by an import now gets the importing statement's Source instead of always PDF.
+Closed pending item 18: the Delta Airlines 52.39 and Arco 63.62 FTs are linked to the 2 Dec Flex "PAYMENT TO ANZ Access
+Advantage" lines and redated to 7 and 8 Apr 2026.
 
 2026-12-01: **A booking paid in parts is one FT dated at the first charge** (owner): the first charge is when it was
 booked; the project puts it on the trip card whatever the date, and `split_match.py` links the later charge, so the date

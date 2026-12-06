@@ -20,6 +20,13 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
 | Wise | `Wise <year> (until <Mon>).csv` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
+| Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
+
+**Recognising the inbox files** (owner, 2026-12-06): the banks' download names say little, so:
+- `Transactions*.csv` (for example `Transactions.csv`) is the **Kogan** mid-cycle (interim) export from the Kogan app.
+- `activity*.xlsx` (for example `activity (2).xlsx`) is the **AMEX** current-cycle (interim) export.
+- `<date> - Flex Saver x5149 Transaction List.pdf` (and the same for the other ANZ Plus accounts) is the ANZ Plus
+  "Transaction List" mid-cycle export; name it after its period (`Commencing` to the day before `generated on`).
 
 Dates are `yyyy-mm-dd` and are the period printed on the statement, not the download date.
 **Run statement imports from Claude Code on the owner's Windows machine** (owner, 2026-11-27). Google Drive is
@@ -58,7 +65,18 @@ remind the owner to delete the inbox originals by hand (owner, 2026-12-03).
    The ANZ NZ file name carries the issue date, which can be a day before the period end: name it after the period
    ("Statementperiod" on the PDF), for example `ANZ NZ Go 2026-11-30 - Statement.pdf` for 1 to 30 Nov.
    When one statement is supplied in several formats, import one and move all of them.
-   **Kogan app screenshots** (2026-11-26): Kogan has no export between statements, so a screenshot of the app's
+   **Kogan app CSV export** (2026-12-06): the Kogan app now exports `Transactions.csv` (newest first; columns Date,
+   Amount, Account Number, Transaction Type, Transaction Details, Category, Merchant Name, Processed On; no balances or
+   references). Save it as `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv`: start = the day after the last
+   final Kogan statement, end = the last "Processed On" date (the parser prints the name it expects).
+   `statement_parse.py` reads that last statement from Dataverse (read-only): opening = its closing, closing = opening +
+   the lines. It leaves out rows processed on or before that statement's end (they are on it) and **pending** rows (no
+   "Processed On": amount and description can still change; a later export or the PDF brings them in). A Kogan PDF is
+   dated by processed date too. Line description = Transaction Details in title case (as the PDF prints it), Merchant =
+   Merchant Name, Bank Category = Category. It is an interim (kind CSV): it updates the Kogan placeholder it overlaps,
+   **replaces the Screenshot rows** with the same date and amount (`statement_compare.compare(..., over_screenshots)`;
+   their links stay), and the next PDF finalises its rows (rule 6).
+   **Kogan app screenshots** (2026-11-26, only when no CSV export is to hand): Kogan has no export between statements, so a screenshot of the app's
    Transaction history is typed into a lines file (date, description as shown, amount, line number) and an entry in
    `_statements.json` with `"kind": "Screenshot"` and `"interim": true` (period from the day after the last statement
    to the screenshot date, opening = the last closing balance, closing = opening + the new lines).

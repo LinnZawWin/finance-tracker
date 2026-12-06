@@ -51,7 +51,7 @@ for s in stmts:
     name = f"Wise {s['wise_year']}" if s["account"] == "Wise" else os.path.splitext(s["file"])[0]
     dates = sorted(l["date"] for l in lines)
     existing = sc.load_existing(aid, min(dates[0], s["start"]), max(dates[-1], s["end"])) if lines else []
-    res = sc.compare(lines, existing, s["kind"] == "PDF")
+    res = sc.compare(lines, existing, s["kind"] == "PDF", s["kind"] == "CSV")
     for k in tot:
         tot[k] += len(res[k])
     print(f"{acc:24} {name[:52]:52} in={len(lines):3} new={len(res['new']):3} existing={len(res['existing']):3} "
@@ -101,15 +101,16 @@ for s in stmts:
     else:
         _, h = dv.call("POST", "lzw_bankstatements", body)
         sid = h.get("OData-EntityId", h.get("odata-entityid")).rsplit("(", 1)[1].rstrip(")")
+    src = "Generated" if s["kind"] == "Sheet" else s["kind"] if s["kind"] in SRC else "CSV"
     for line, row in res["update"]:
-        upd = {"lzw_name": line["description"][:500], "lzw_source": sc.O + 2, "lzw_transactiondate": line["date"],
+        upd = {"lzw_name": line["description"][:500], "lzw_source": sc.O + sc.SOURCES.index(src),
+               "lzw_transactiondate": line["date"],
                "lzw_duplicatekey": sc.duplicate_key(line)}
         for k, col in (("posted_date", "lzw_posteddate"), ("balance", "lzw_runningbalance"),
                        ("line_number", "lzw_linenumber")):
             if line.get(k) is not None:
                 upd[col] = line[k]
         dv.patch(f"lzw_bankstatementlines({row['id']})", upd)
-    src = "Generated" if s["kind"] == "Sheet" else s["kind"] if s["kind"] in SRC else "CSV"
     for line in res["new"]:
         b = sc.line_body(line, aid, sid, src, cur)
         key = b["lzw_duplicatekey"].replace("'", "''")

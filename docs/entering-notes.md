@@ -133,6 +133,10 @@ Mine. Translink posts the charge about 3 to 5 days after the trip, so link a far
 after its date, not a line dated before it. A Translink line with no note behind it gets a "Public Transport"
 transaction of its own (Source Import, dated as the line).
 
+**Grocery, not Groceries** (owner, 2026-12-06): a grocery shop's Description is "Grocery", or "Grocery <kind or item>"
+in title case ("Grocery Asian", "Grocery Japanese", "Grocery Milk"), even when the note says "Groceries" or "Asian
+groceries". The Category stays Groceries. All existing FTs were renamed this way on 2026-12-06 (34 rows).
+
 **Asset purchases** (for example "Washing Machine from Appliances Online Mykin 8kg ..."): the Finance Transaction
 Description is the item name only ("Washing Machine") and the rest of the note goes to its Notes. Create a
 Finance Asset with the same name (Asset Type, Brand, Model, Notes with the full item text and where it was

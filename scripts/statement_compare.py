@@ -77,8 +77,9 @@ def load_existing(account_id, start, end):
              "ref": r.get("lzw_bankreference"), "posted": (r.get("lzw_posteddate") or "")[:10] or None, "used": False} for r in rows]
 
 
-def compare(incoming, existing, is_pdf):
-    """Returns dict of lists: existing, update [(line, row)], new, possible [(line, row)]."""
+def compare(incoming, existing, is_pdf, over_screenshots=False):
+    """Returns dict of lists: existing, update [(line, row)], new, possible [(line, row)].
+    over_screenshots: a CSV export (Kogan app) replaces the Screenshot rows it overlaps, as a PDF does (step 2)."""
     out = {"existing": [], "update": [], "new": [], "possible": []}
 
     def take(pred):
@@ -125,11 +126,13 @@ def compare(incoming, existing, is_pdf):
             row = take(lambda r: r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
                        and norm(r["description"]) == norm(line["description"]) and same_ref(line, r))
             (out["update"].append((line, row)) if row else rest.append(line))
-    if is_pdf:  # 2. a PDF finalises earlier screenshot / CSV rows
+    if is_pdf or over_screenshots:  # 2. a PDF finalises earlier screenshot / CSV rows; a CSV export, screenshot rows
         left = []
+        older = (lambda r: r["source"] != O + SOURCES.index("PDF")) if is_pdf else \
+            (lambda r: r["source"] == O + SOURCES.index("Screenshot"))
         for line in rest:
             match = lambda r, strict: (r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
-                                       and r["source"] != O + SOURCES.index("PDF")
+                                       and older(r)
                                        and (not strict or cents(r["balance"]) == cents(line.get("balance"))))
             row = take(lambda r: match(r, True)) or take(lambda r: match(r, False) and same_balance(line, r))
             if row:

@@ -3,7 +3,9 @@
     python scripts/statement_parse.py "<inbox folder>" <out folder>
 
 Handles ANZ Plus PDFs (statements and "Transaction List" exports), ANZ New Zealand PDFs ("<account number>_Statement_<date>.pdf",
-NZD), Kogan Money PDFs and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
+NZD), Kogan Money PDFs, the Kogan app's mid-cycle "Transactions.csv" export (saved as
+"KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv"; its period and opening balance follow the last final Kogan
+statement in Dataverse, read-only) and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
 (Wise: scripts/wise_lines.py). For each file it writes
 <out>/<file name>.json (the lines, in the format statement_compare.py reads) and <out>/_statements.json
 (account, period, balances), and prints the checks: ANZ running balance line by line, Kogan and AMEX summary
@@ -211,6 +213,53 @@ def kogan(path):
                 opening=opening, closing=closing, lines=lines)
 
 
+def kogan_csv(path):
+    """Kogan app export "Transactions.csv" (newest first, no balances, no references): an interim statement.
+    Period: the day after the last final (non-Interim) Kogan statement to the last "Processed On" date; opening = that
+    statement's closing. Rows processed on or before its end are on it and are left out; rows with no "Processed On"
+    are pending (amount and description can still change) and are left out until a later export posts them."""
+    import csv
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import dv
+    f = os.path.basename(path)
+    aid = dv.get("lzw_bankaccounts?$select=lzw_bankaccountid&$filter=lzw_name eq 'Kogan Money Black Card'")["value"][0][
+        "lzw_bankaccountid"]
+    last = dv.get("lzw_bankstatements?$select=lzw_name,lzw_periodend,lzw_closingbalance&$filter=_lzw_bankaccount_value "
+                  f"eq {aid} and not startswith(lzw_notes,'Interim')&$orderby=lzw_periodend desc&$top=1")["value"][0]
+    prev_end = dt.date.fromisoformat(last["lzw_periodend"][:10])
+    ps, opening = prev_end + dt.timedelta(days=1), round(last["lzw_closingbalance"], 2)
+    day = lambda v: dt.datetime.strptime(v.strip(), "%d %b %y").date()
+    lines, pending, before = [], [], 0
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in reversed(rows):  # oldest first
+        d, a = day(r["Date"]), round(float(r["Amount"]), 2)
+        desc = re.sub(r"\s+", " ", r["Transaction Details"]).strip()
+        if not (r.get("Processed On") or "").strip():
+            pending.append(f"{d} {a:.2f} {desc}")
+            continue
+        pd = day(r["Processed On"])
+        if pd <= prev_end:
+            before += 1
+            continue
+        l = {"date": d.isoformat(), "posted_date": pd.isoformat(), "description": desc.title(), "amount": a,
+             "line_number": len(lines) + 1}
+        if r.get("Merchant Name", "").strip():
+            l["merchant"] = r["Merchant Name"].strip()
+        if r.get("Category", "").strip():
+            l["bank_category"] = r["Category"].strip()
+        lines.append(l)
+    pe = max(dt.date.fromisoformat(l["posted_date"]) for l in lines)
+    want = f"KoganMoneyBlackCard_{ps:%Y%m%d} to {pe:%Y%m%d}.csv"
+    if f != want:
+        issue(f, f"file name should be {want!r} (after {last['lzw_name']}, to the last Processed On date)")
+    print(f"Kogan CSV {f}: after {last['lzw_name']} (closing {opening}); left out {before} rows processed on or "
+          f"before {prev_end}, {len(pending)} pending: {pending}")
+    closing = round(opening + sum(l["amount"] for l in lines), 2)
+    return dict(file=f, account="Kogan", kind="CSV", start=ps.isoformat(), end=pe.isoformat(),
+                opening=opening, closing=closing, lines=lines, interim=True)
+
+
 def amex(path):
     import openpyxl
     f = os.path.basename(path)
@@ -283,6 +332,8 @@ for p in sorted(glob.glob(INBOX + "*")):
         stmts.append(anz(p))
     elif b.startswith("Kogan") and b.endswith(".pdf"):
         stmts.append(kogan(p))
+    elif b.startswith("Kogan") and b.endswith(".csv"):
+        stmts.append(kogan_csv(p))
     elif b.startswith("AMEX") and b.endswith(".xlsx"):
         stmts.append(amex(p))
 for acc, grp in groupby(sorted(stmts, key=lambda s: (s["account"], s["start"])), key=lambda s: s["account"]):

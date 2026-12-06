@@ -34,8 +34,9 @@ in another by name (for example "Cash lines" is in the reconciliation file, "Pay
   what was closed by hand) in `docs/decisions-archive.md`. Do this before reporting the work as done.
 - This repo is public. Never commit the Dataverse URL, an email address, a tenant ID, tokens, token caches
   (`~/.azure`, `~/.pac`), exported data, statements, or any person's name. Write "Partner" instead of names.
-- Use the Dataverse Python SDK, PAC CLI, Azure CLI and Web API. Do not use or register the Dataverse MCP
-  server (it is billed). If a skill says to register it, skip that step.
+- Use the Dataverse Python SDK, PAC CLI, Azure CLI, Web API and the Dataverse CLI (`dataverse`, only as described
+  under "Dataverse CLI"). Do not use or register the Dataverse MCP server, including `dataverse mcp` (it is billed in
+  Copilot Credits). If a skill says to register it, skip that step.
 - If something blocks an item, skip it, continue, and report it.
 - **Suggest a new session when it is cheaper.** Every turn re-sends the whole conversation, so a long session
   costs more per turn. When the context has grown long (many batches, large script or query output) and the next
@@ -90,14 +91,31 @@ in another by name (for example "Cash lines" is in the reconciliation file, "Pay
     if it expires, sign in again with device code with `AZURE_CONFIG_DIR` set to that folder.
   - **Fallback**, only if neither works: device code as `$DATAVERSE_USER`
     (`az login --use-device-code --allow-no-subscriptions`).
-- Both automatic sign-ins act as the application user "Finance Tracker Automation" (System Administrator),
-  so rows it creates are owned by that user, not by the owner.
+- Both automatic sign-ins act as the application user "Power Platform Dev Automation" (System Administrator;
+  renamed from "Finance Tracker Automation" on 2026-12-06 because other projects use it too), so rows it creates are
+  owned by that user, not by the owner.
 - Scripts take their token from the Azure CLI sign-in. Verify with a WhoAmI call. PAC CLI is only needed for
   `pac` commands: `pac auth create --environment $DATAVERSE_URL --deviceCode`.
 - A script is not done until it has run against the environment. Table metadata accepts PUT of the whole
   definition, not PATCH.
 - Do not change standard tables shared with other apps (for example the Account icon or forms), apart from
   `account.lzw_isbank` and the "Banks" view.
+
+### Dataverse CLI
+
+The Dataverse CLI (`dataverse`, npm package `@microsoft/dataverse`, preview) calls the Web API with its own sign-in
+profile. Only its data and `api` commands are allowed; never `dataverse mcp`.
+- **Sign in** (once per container; profiles do not carry over): in a cloud session
+  `dataverse auth create --name dev --applicationId "$AZURE_CLIENT_ID" --clientSecret "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" --environment "$DATAVERSE_URL" --accept-cleartext-caching`;
+  on the owner's machine `dataverse auth create --environment "$DATAVERSE_URL"`. Check with `dataverse auth who`.
+  The token cache is stored unencrypted under `~/.local/share/Microsoft/DataverseCli`: never commit it.
+- **Use it for one-off lookups and single edits**: `data count`, `data get`, a small `data query` (OData, FetchXML or
+  SQL), `data update` of one row, `api invoke`. Measured on 2026-12-06: about 1.5 to 2.5 seconds against about 4
+  seconds for a Python script (no interpreter or SDK start-up, cached token), and a much shorter command to write.
+- **Use the scripts instead** for anything with a loop or more than a few writes (`dv.batch`), JSON rewriting,
+  schema changes, and lists of more than about 20 rows. The CLI's output is larger: tables always add the ID column,
+  and `--json` adds OData annotations and formatted values (about 5 times the output of a script that prints only the
+  needed fields). Keep `--select` narrow and use `--top`.
 
 ## Solution
 
@@ -196,10 +214,12 @@ Run them with a Python that has `azure-identity` installed, from the repo root, 
 
 ## Starting a new session
 
-- Tools: in a cloud session the Finance Tracker environment's setup script installs them when the container
-  starts: the .NET 10 SDK and `pac` (PAC CLI 2.x needs .NET 10; `/opt/pac`, linked to `/usr/local/bin/pac`), and
+- Tools: in a cloud session the cloud environment's setup script installs them when the container
+  starts: the .NET 10 SDK and `pac` (PAC CLI 2.x needs .NET 10; `/opt/pac`, linked to `/usr/local/bin/pac`),
   `pip install --break-system-packages --ignore-installed argcomplete azure-cli azure-identity pdfplumber openpyxl`
-  (`--ignore-installed argcomplete` because pip cannot replace the Debian copy). Check with `which az pac`;
+  (`--ignore-installed argcomplete` because pip cannot replace the Debian copy), and the Dataverse CLI
+  (`npm install -g @microsoft/dataverse`, linked to `/usr/local/bin/dataverse`; the environment sets
+  `DATAVERSE_TELEMETRY_OPT_OUT=1`). Check with `which az pac dataverse`;
   if one is missing, run that command by hand. Elsewhere install them yourself (the Azure CLI and script
   dependencies in a virtual environment). Sign-ins do not carry over: sign in
   again as described under "Environment and sign-in".

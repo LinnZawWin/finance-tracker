@@ -451,7 +451,7 @@ the other scripts still write one request at a time.
   Code for now). Its View list counts a Transfer as money out.
 
 ### Automation identity
-- App registration **Finance Tracker Automation** (single tenant) with a service principal, added to the
+- App registration **Finance Tracker Automation** (renamed **Power Platform Dev Automation** on 2026-12-06; single tenant) with a service principal, added to the
   environment as an application user with the **System Administrator** role (the owner's choice, so that
   automation can change schema as well as data).
 - **GitHub Actions uses no secret**: two GitHub federated credentials for this repository,
@@ -827,3 +827,19 @@ failed, try again later") while the merge itself was fine, so the owner saw an o
 the run, retry up to 3 fresh `workflow_dispatch` runs. "Re-run failed jobs" does not work here: the second attempt found
 both attempts' artifacts and failed with "Multiple artifacts named github-pages". The same rule is in the time tracker
 repo's `CLAUDE.md`.
+
+## 2026-12-06: Dataverse CLI for single lookups
+
+- **The Dataverse CLI (`dataverse`) is allowed for its data and `api` commands; `dataverse mcp` stays banned.** The
+  earlier rule left out the CLI together with the MCP server, but only MCP tool calls are billed in Copilot Credits
+  (since 2025-12-15, for agents built outside Copilot Studio). The CLI's other commands call the Web API like the
+  scripts do.
+- Measured in a cloud session (same reads both ways, three rounds): count, get one row, a top-5 query and a 59-row list
+  took 1.5 to 2.7 seconds with the CLI against 3.7 to 4.8 seconds with a Python script, and the commands were 52 to 131
+  characters against 228 to 301 for the scripts. The CLI printed more: the 59-row list was 5.3 KB as a table and
+  10.3 KB as `--json`, against 2.0 KB from a script printing only the names.
+- So the CLI is for one-off lookups and single edits; loops, batch writes, JSON rewriting, schema and long lists stay
+  in the scripts.
+- The cloud environment's setup script installs it and sets `DATAVERSE_TELEMETRY_OPT_OUT=1`.
+- The application user was renamed **Power Platform Dev Automation** (Entra app registration and Dataverse app user)
+  because the same identity serves other projects.

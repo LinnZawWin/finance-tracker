@@ -813,3 +813,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - Open on Flex: five "PAYMENT TO" own-name transfers (1 Dec -1,000; 7 Dec -250, -550, -100, -320), waiting for the
   other accounts' statements (Everyday, Wise). FTs with `CC:` Notes (Beer x2 at Red Rooster 5 Dec x2, NYE bar entry
   and BKK hotel 7 Dec on Wise) wait for their AMEX / Wise lines.
+
+### November close-out of 2026-12-08 (Windows session)
+
+- Entered "Public Transport" 1.00 (26 Nov, Translink, Kogan, Mine) for the open Kogan "Translink Ticketing Qld Au"
+  line; it was matched by the reconcile at the end of the parallel inbox run.
+- The 25 Nov Delta Insights "Superannuation paid" -2,200 line was paired as a Transfer with the AustralianSuper
+  "Contribution - Employer" +2,200 of 2 Dec, after that run imported the super export to 2 Dec.
+- November is closed: no open Finance Transactions and no Unmatched or Partly Matched bank lines dated November.

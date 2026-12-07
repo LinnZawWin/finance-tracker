@@ -174,7 +174,8 @@ Two Bank Accounts that are not banks, Account Type **Super** and **Employer** (o
     "Contribution - Employer - Delta Insights Pty Ltd"), Bank Category = the CSV Category (CONTRIBUTIONS, FEES,
     INSURANCE, GOVERNMENT_TAXES, INVESTMENTS), Notes = a contribution's payment period, Line Number = the order in the file.
   - Super is locked in the fund until preservation age, so nothing inside the fund is a Finance Transaction (owner,
-    2026-11-27): fees, insurance, contributions tax, tax benefits and returns are Status **Ignored** (set on import),
+    2026-11-27): fees, insurance, contributions tax, tax benefits and returns are Status **Ignored** (no script sets it: after
+    `statement_import.py --apply`, set every new line other than a contribution to Ignored by hand),
     and the fund's money shows only as this account's balance. Leave accounts of type Super and Employer out of any
     cash forecast or "available money" figure.
   - A **voluntary contribution** from a bank account: an Expense FT, Category **Investment**, Paid From that account,
@@ -190,7 +191,7 @@ Two Bank Accounts that are not banks, Account Type **Super** and **Employer** (o
 
   | Line | Sign | Linked to |
   |---|---|---|
-  | `Salary & Wages - <item> <hours> x <rate>` (one per earnings item), Bank Category "Gross income" | + | FT "Salary" (Income, **net pay**, Salary and Contract Income, Paid From Delta Insights) |
+  | `Salary & Wages - <item> <hours> x <rate>` (one per earnings item), Bank Category "Gross income" | + | FT "Salary" (Income, **net pay**, Salary (category), Paid From Delta Insights) |
   | `Tax - PAYG`, Bank Category "Income tax" | - | the same Salary FT |
   | `Superannuation - SGC - AustralianSuper ...`, Bank Category "Employer super" | + | none: Status **Ignored** (the employer's contribution is locked in the fund) |
   | `Superannuation paid - SGC - AustralianSuper ...` | - | Transfer Counterpart: the AustralianSuper "Contribution - Employer" line |
@@ -202,8 +203,8 @@ Two Bank Accounts that are not banks, Account Type **Super** and **Employer** (o
   Amount). Gross income and tax come from the Delta Insights lines by Bank Category. The payslip date and the bank date are the same day.
   Payslips processed: Sep, Oct and Nov 2026. The Everyday "ANZ INTERNET BANKING TRANSFER <yyyymm01> DELTA INSIGHTS P" lines
   (8 Apr to 7 Oct 2026) keep their Salary FTs matched to the bank line until their payslips arrive. The Nov payslip's
-  "Superannuation paid" line waits for its AustralianSuper contribution (not in the export to 27 Nov); rerun
-  `payslip_link.py --apply` after the next super import to pair it.
+  "Superannuation paid" line is paired with the 2 Dec contribution (2026-12-08). After each super import, rerun
+  `payslip_link.py --apply` to pair the latest payslip's super line.
   In Processed the files keep their names (`DeltaInsights_<yyyy-mm>.pdf`; super CSVs as downloaded).
 - **Leave check** (owner, 2026-11-28): before linking a Delta Insights payslip, read the owner's Google Calendar
   **"Leave"** (find its id with `list_calendars`; do not commit it) for the pay period. One all-day event per Xero leave
@@ -256,7 +257,7 @@ ATO**:
 
 | Statement | Line | Sign | Linked to |
 |---|---|---|---|
-| `DeltaInsights_Invoice_<yyyy-mm>` (dated Paid On) | `Invoice - <m> - <days> days, <net> + GST <gst>`, Bank Category "Gross income" | + Total incl GST | FT "Salary" (Income, **net**, Salary and Contract Income, Paid From Delta Insights) |
+| `DeltaInsights_Invoice_<yyyy-mm>` (dated Paid On) | `Invoice - <m> - <days> days, <net> + GST <gst>`, Bank Category "Gross income" | + Total incl GST | FT "Salary" (Income, **net**, Salary (category), Paid From Delta Insights) |
 | | `GST - <m>`, Bank Category "GST" | - | the month's Salary FT |
 | | `Income Tax - <m>`, Bank Category "Income tax" | - | the month's Salary FT (Notes name the year, or "Est. Tax" while owed) |
 | | `Paid to bank - <m>` | - | Transfer Counterpart: the Everyday "ANZ INTERNET BANKING TRANSFER <yyyymm01> DELTA INSIGHTS P" line (Apr to Oct 2026 only; earlier months stay Unmatched, owner) |

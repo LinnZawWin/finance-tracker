@@ -896,3 +896,12 @@ repo's `CLAUDE.md`.
 - The rate is the platform's (units per 1 AUD), changed only when the owner asks, as for the web page's estimate.
   The bank's NZD line is matched on Original Amount; the AUD figure is an estimate, as on any foreign entry.
 - A currency without a rate (or AUD, or none) keeps the old behaviour.
+
+## 2026-12-08: the Salary category was renamed
+
+The Finance Category "Salary and Contract Income" was renamed "Salary" in Dataverse on 2026-11-29 (same record, created by
+`seed.py`). `payslip_link.py` failed on the old name; it and `contract_link.py` now take "Salary" and fall back to the old
+name, `seed.py` seeds "Salary" (so a rerun does not create the old one again), and the docs say Salary. `web/index.html`
+still lists "Salary and Contract Income" in `FC.planned`; harmless (that list filters expenses and Salary is income), so it
+was left until the next web change.
+

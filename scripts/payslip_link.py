@@ -44,15 +44,20 @@ def one(path):
     return v[0] if len(v) == 1 else None
 
 
-def cat(name):
-    return one(f"lzw_financecategories?$select=lzw_financecategoryid&$filter=lzw_name eq '{q(name)}'")["lzw_financecategoryid"]
+def cat(*names):
+    """First category found by name (Salary was "Salary and Contract Income" until 2026-11-29)."""
+    for name in names:
+        r = one(f"lzw_financecategories?$select=lzw_financecategoryid&$filter=lzw_name eq '{q(name)}'")
+        if r:
+            return r["lzw_financecategoryid"]
+    raise SystemExit(f"Finance Category not found: {names}")
 
 
 def main():
     accts = dv.get_all("lzw_bankaccounts?$select=lzw_bankaccountid,lzw_name,lzw_accounttype")
     employers = [a for a in accts if a.get("lzw_accounttype") == EMPLOYER]
     supers = [a["lzw_bankaccountid"] for a in accts if a.get("lzw_accounttype") == SUPER]
-    c_salary, c_tax = cat("Salary and Contract Income"), cat("Tax")
+    c_salary, c_tax = cat("Salary", "Salary and Contract Income"), cat("Tax")
     plan = []
     for emp in employers:
         eid = emp["lzw_bankaccountid"]

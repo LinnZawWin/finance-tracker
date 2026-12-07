@@ -54,7 +54,7 @@ class Ctx:
         accts = {a["lzw_name"]: a["lzw_bankaccountid"] for a in dv.get_all("lzw_bankaccounts?$select=lzw_name")}
         self.emp, self.flex = accts["Delta Insights"], accts["ANZ Plus Flex Saver"]
         cats = {c["lzw_name"]: c["lzw_financecategoryid"] for c in dv.get_all("lzw_financecategories?$select=lzw_name")}
-        self.c_salary, self.c_tax = cats["Salary and Contract Income"], cats["Tax"]
+        self.c_salary, self.c_tax = cats.get("Salary") or cats["Salary and Contract Income"], cats["Tax"]  # renamed "Salary" 2026-11-29
         self.aud = dv.get("transactioncurrencies?$select=transactioncurrencyid&$filter=isocurrencycode eq 'AUD'")[
             "value"][0]["transactioncurrencyid"]
         sts = dv.get_all("lzw_bankstatements?$select=lzw_bankstatementid,lzw_name&$filter=_lzw_bankaccount_value eq "

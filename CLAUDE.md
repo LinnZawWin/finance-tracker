@@ -203,6 +203,9 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 | `cash_lines.py [--apply]` | Generate the cash lines (see "Cash lines"); `reconcile.py` runs it first, under the lock (dry run by default) |
 | `recalc.py` | Recalculate the rollup columns on demand |
 
+Offline tests in `tests/` (`python -m unittest discover tests`, no sign-in): `reconcile.py` dry runs on stub data.
+Run them after changing `reconcile.py`.
+
 The five formula columns (Unallocated Amount, Actual Cost, Partner Share, My Cost, Net Cost) are Power Fx
 **Formula** columns, created by `build_formulas.py` (Decimal, 2 places, formulas in `spec.py`). Do not create
 Calculated columns: that behaviour is being discontinued. A formula column cannot be Currency, so currency

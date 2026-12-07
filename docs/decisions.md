@@ -876,3 +876,13 @@ repo's `CLAUDE.md`.
   words and only `Parking Fine` was there.
 - Keyword `dentist` added to Health (owner, 2026-12-07).
 - Keyword `Bar Entry` added to Entertainment, as Club Entry (owner, 2026-12-07).
+
+## 2026-12-07: card payments with a same-amount rival
+
+- `reconcile.py` missed the 23/24 Nov AMEX payment because the AMEX side, "DIRECT DEBIT RECEIVED",
+  was not a transfer description, so the card line never became a candidate; the tie-break on a description that names
+  the card already existed. "DIRECT DEBIT RECEIVED" was added to the transfer descriptions. A plain bank "DIRECT DEBIT"
+  (a bill) still is not one. With no description naming the card, two same-amount counterparts are still left for the
+  owner.
+- Offline tests: `python -m unittest discover tests` runs `reconcile.py` as a dry run on stub Dataverse data (no
+  sign-in needed).

@@ -93,7 +93,7 @@ when a keyword and a rule below disagree, the rule below wins for Claude's entri
 | National park entry or park use fee | Parking (Transport) |
 | Club entry, cover charge, cat cafe entry, shisha bar, karaoke | Entertainment |
 | Ice skating, gym | Sport and Fitness |
-| Clinic, vaccination, supplements, chemist | Health |
+| Clinic, dentist, vaccination, supplements, chemist | Health |
 | Haircut, laser hair removal, cosmetics (own) | Personal Care |
 | Grocery | Groceries |
 | Dinner, lunch, breakfast, takeaway, KFC, noodles, sushi: a meal, even with drinks ("Dinner and drinks") | Food and Soft Drinks |

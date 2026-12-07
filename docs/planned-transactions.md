@@ -29,7 +29,11 @@ To run a flow by hand, call the Power Automate API with an Azure CLI token for
   Recurring, Source Row ID = appointment ID, Paid From and Category from the appointment or else its
   series, Needs Details = Yes when Paid
   From is empty or Payment Type = Estimated, Notes = "Created from Planned Transaction. Payment Type: <x>"
-  plus the appointment's Description on a new line, currency = the appointment's (AUD if none). Then it
+  plus the appointment's Description on a new line, currency = the appointment's (AUD if none). A **non-AUD**
+  appointment (the Crunchyroll series is NZD, paid from ANZ NZ Go) becomes an AUD transaction (2026-12-07): Amount =
+  foreign amount / the currency's exchange rate (units per 1 AUD, the same rate the web page uses), rounded to cents,
+  Original Amount and Original Currency = the foreign figure, row currency AUD, and Notes end with
+  "AUD converted from NZD 6.66 at 1.2273 NZD per AUD." Reconciliation matches it on the original amount. Then it
   sets the appointment to Completed (Status = Completed, status reason Completed). It skips an appointment that already has a Recurring transaction with that Source
   Row ID.
 - The appointment **Description** holds the payee or how to pay ("Manual - ..." = paid by hand). Every

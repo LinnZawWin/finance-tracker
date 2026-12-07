@@ -13,7 +13,6 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line once the owner imports the Feb statement, the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
-| 17 | Non-AUD Planned Transactions | Claude | The flow copies the series currency, so the Crunchyroll series (NZD) creates NZD FTs; an ANZ NZ Go FT must be AUD. Fixed by hand each month until the flow converts (outstanding item 17) |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
 2026-12-06: **Grocery as the description** (owner): "Grocery" was already the note word mapped to the Groceries category
@@ -886,3 +885,13 @@ repo's `CLAUDE.md`.
   owner.
 - Offline tests: `python -m unittest discover tests` runs `reconcile.py` as a dry run on stub Dataverse data (no
   sign-in needed).
+
+## 2026-12-07: the flow converts non-AUD Planned Transactions
+
+- Outstanding item 17 (owner approved). The Crunchyroll series is NZD and its FT was converted by hand each month.
+  The flow now reads the appointment's currency row (per-item List rows on `transactioncurrencies`) and, when it is
+  not AUD and has a rate, writes Amount = abs(Amount) / `exchangerate` rounded to cents (`formatNumber(..., 'F2')`),
+  Original Amount / Original Currency = the foreign figure and currency, row currency AUD, and the rate in Notes.
+- The rate is the platform's (units per 1 AUD), changed only when the owner asks, as for the web page's estimate.
+  The bank's NZD line is matched on Original Amount; the AUD figure is an estimate, as on any foreign entry.
+- A currency without a rate (or AUD, or none) keeps the old behaviour.

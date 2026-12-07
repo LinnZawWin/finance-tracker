@@ -8,7 +8,7 @@ The scheduled flow and the Planned / Recurring Transaction rules. Part of the pr
 |---|---|---|---|
 | Scheduled: Create Finance Transactions from Planned Transactions | Daily 6 AM Brisbane | **On** since 2026-11-19. Tested 2026-11-20 (manual runs: one Succeeded, one Cancelled with nothing due) | `build_recurring_flow.py` |
 
-It uses the connection reference `lzw_FinanceTrackerDataverse` (bound). The build scripts update a flow's
+It uses the connection reference `lzw_MicrosoftDataverse` (bound). The build scripts update a flow's
 definition only while it is off. `build_recurring_flow.py --update-on` turns the flow off, updates it and
 turns it back on. Name new flows `<Table>: <Flow Name>`
 (`Scheduled:` for recurrence).

@@ -15,7 +15,9 @@ Finance Transactions. It has no build step and no dependencies.
 - Second tab **Reconcile**: Finance Transactions with Reconciliation Status other than Reconciled, and Bank
   Statement Lines with Status Unmatched or Partly Matched (both active only), filtered by account and search.
   Both lists are newest first (owner, 2026-12-04); the suggested pairs are best first.
-  Suggested pairs: same remaining amount (or the same original amount, or for an estimated transaction the
+  Suggested pairs: same remaining amount (or, for a transaction entered in a foreign currency and not yet matched, a line
+  with the same Original Amount and Original Currency: "same foreign amount", which sets the transaction's Amount to the
+  line's AUD when confirmed; or the line's original amount equal to the AUD amount; or for an estimated transaction the
   same account and a shared payee word), the same account when the transaction has Paid From, within 4 days;
   best first, each row used once; a pair with another equally good candidate is flagged. Each pair has a
   checkbox, ticked by default except flagged pairs (never auto-confirm those). Confirm (one pair) or Confirm
@@ -108,6 +110,18 @@ Finance Transactions. It has no build step and no dependencies.
   and Check says so; a name with no close match leaves the dropdown empty, outlined in red, counted in the info line,
   to be picked before saving (a row saved with it empty has no project). Exact account and project names are tried on
   every number before a near miss, so a near miss never moves the amount.
+- **Foreign amounts** (owner, 2026-12-07; replaces the 2026-11-28 decision that the page would not get them): the form
+  has **Original amount** and **Original currency** (the currencies other than AUD). Typing them fills Amount (AUD) while it
+  is empty or was filled this way: original / the currency's exchange rate in Dataverse (`transactioncurrency.exchangerate`,
+  units per 1 AUD, set when the owner gives a rate; THB 22.238945 from AUD 312.54 = THB 6,950.56 on 2026-12-07), rounded
+  to cents. A currency without an original amount is not saved; the currency stays chosen for the next row. In bulk
+  entry the amount takes a currency code glued in front (`THB4839.06`, `AUD124`); the preview shows an Original column,
+  the AUD with `~`, and the rate used in the info line. The row currency stays AUD. Reconciling on the same foreign
+  amount replaces the estimate with the bank's AUD (Reconciliation rule 5).
+- **Date line defaults** (owner, 2026-12-07): a date line can go on with `[currency] [account] [project]`
+  (`8 Dec THB Thailand EDC Trip`, `9 Dec THB Wise`); the lines below take them unless they give their own (`AUD124`, an
+  account word, a project), and `NoProject` (or `No project`) clears the project. The next date line, or a line with a
+  leading date, starts again without defaults. `parseHeader` in `web/index.html`.
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
   text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
   share flag), matched exactly to one of its Short Names; the words after it are the project
@@ -148,7 +162,8 @@ Keep Rows" was deleted (backup outside the repo).
 The environment variable `lzw_KeepInboxSheetId` and the connection reference
 `lzw_FinanceTrackerGoogleSheets`, used only by that flow, were deleted on 2026-11-28 (owner: the web page replaces
 the idea). Pasted entries get the Category the keywords give (see above). The page will not get Transfer or foreign cash entry
-(owner, 2026-11-28): transfers come from statement imports, foreign spends are entered with the Wise import.
+(owner, 2026-11-28): transfers come from statement imports. Foreign amounts were added after all on 2026-12-07 (see
+"Foreign amounts" above).
 
 The layout below is kept because the web page's bulk entry accepts rows pasted from the sheet as they are.
 

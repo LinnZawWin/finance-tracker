@@ -50,7 +50,10 @@ row needs checking.
   two (Method Manual). When the cash (at Last Rate) is worth more than my share, the bill becomes Income
   of the difference: eSIM AUD 9.58 paid back as CNY 70 = AUD 15.00 gives a Transfer of 15.00 and Income
   5.42 on the bill; the AMEX line is split -15.00 / +5.42.
-- Trip notes are entered through Claude Code, not the web page (it has no foreign or Transfer support yet).
+- Since 2026-12-07 the web page takes foreign amounts (`THB100`, or a date line `8 Dec THB Thailand EDC Trip`; see
+  "Foreign amounts" in `web-page.md`): it saves Original Amount / Currency and an AUD Amount estimated from the
+  currency's exchange rate, which the bank line replaces on reconciliation. Transfers and foreign cash spends still go
+  through Claude Code.
   Note lines: `Description Amount [A|AA] [Account] [Project]` or `Description|Merchant|AUD|Share|Account|
   Project|Currency|Original Amount`; `CNY100` = a foreign amount; a date line may end with the project
   ("Yunnan Trip" = "China Yunnan Trip"). Fill Payee, Paid From and Original Amount from the matching Wise

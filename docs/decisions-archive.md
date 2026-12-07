@@ -798,3 +798,18 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - Interest credits of 30 Nov (Flex Saver 19.26, Growth Saver 7.12) created as "Credit Interest" (Income, Interest,
   Payee ANZ) and linked; from now on interest FTs are always created on import (owner).
 
+
+### Inbox run of 2026-12-08 (Windows session)
+
+- Imported the Flex Saver Transaction List of 1 to 7 Dec 2026: 11 lines, 8 new, 3 existing; it updated the placeholder
+  "1 to 5 Dec" (now "ANZ Plus Flex Saver 2026-12-01 to 2026-12-07 - Flex Saver x5149 Transaction List"). Balance check
+  passed (92,804.89 to 88,855.92). The file was moved on `G:` to `Processed\Mid-cycle` under that name (the Drive
+  connector cannot move it: `canMoveItemWithinDrive` false).
+- Duolingo gift card (22 Oct): the third friend's +28.54 (7 Dec, "PAYMENT FROM", Flex) linked with `split_match.py`;
+  the FT is Reconciled, difference 0 (outstanding item 11 closed). Notes now say "received on Flex 7 Dec 2026".
+- W Support 1,000 (7 Dec) linked by hand to "PAYMENT TO ANZ Access Advantage #556780", as every week since August
+  (`reconcile.py` leaves it for the owner: payee differs).
+- Confirmed by `reconcile.py`: Health Insurance 81.50 (7 Dec, AHM) and Rent 560 (6 Dec FT, 7 Dec line).
+- Open on Flex: five "PAYMENT TO" own-name transfers (1 Dec -1,000; 7 Dec -250, -550, -100, -320), waiting for the
+  other accounts' statements (Everyday, Wise). FTs with `CC:` Notes (Beer x2 at Red Rooster 5 Dec x2, NYE bar entry
+  and BKK hotel 7 Dec on Wise) wait for their AMEX / Wise lines.

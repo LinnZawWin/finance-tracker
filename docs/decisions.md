@@ -9,11 +9,12 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 |---|---|---|---|
 | 2 | Test Claude Code GitHub Actions | Owner | `.github/workflows/claude.yml` (added 2026-11-15) ran once on 15 Nov from an `issues` event and succeeded, including the Azure sign-in; the `@claude` comment run was skipped. Owner to confirm |
 | 8 | Notes waiting for bank lines | Owner, then Claude | Notes before 9 Oct are entered. New rows are reconciled at the end of the next session once their lines are imported |
-| 9 | Guessed categories | Owner | Café "Drinks" and the Lawson "Drink" were set as Food and Soft Drinks, bar "Drinks" as Alcohol |
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line once the owner imports the Feb statement, the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
+
+2026-12-07: **Guessed categories confirmed** (owner): all the guesses from the note batches stand as entered, so no data changed. Café "Drinks" and the Lawson "Drink" are Food and Soft Drinks and bar "Drinks" Alcohol; the 31 Aug airport taxi is on Japan Tokyo Trip and its vapes on Payee "Just Vapes"; Washing Machine and Compact Freezer are Home and Hardware; dog hotel deposit Pets; Joy-cons, sleeping bags and Mask Wolf Shopping; Card Game Gambling; the gloves Clothing; Intercom App Access Rent; the BNE to Canberra flight on Canberra Ski Trip; Park Use Fee Travel; Bag for A Gifts; the July flight Flights.
 
 2026-12-06: **Grocery as the description** (owner): "Grocery" was already the note word mapped to the Groceries category
 and the more common description (about 54 rows against 27), and the category already carries the plural. 34 active FTs

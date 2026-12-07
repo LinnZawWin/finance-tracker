@@ -5,7 +5,7 @@ lzw_FinanceTrackerGoogleSheets were removed (flow 2026-11-20, the other two 2026
 """
 import dv
 
-CR_DV = "lzw_FinanceTrackerDataverse"
+CR_DV = "lzw_MicrosoftDataverse"
 DV_API = "shared_commondataserviceforapps"
 TZ = "E. Australia Standard Time"  # Windows name for Australia/Brisbane
 

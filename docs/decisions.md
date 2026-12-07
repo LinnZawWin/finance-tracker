@@ -896,3 +896,7 @@ repo's `CLAUDE.md`.
 - The rate is the platform's (units per 1 AUD), changed only when the owner asks, as for the web page's estimate.
   The bank's NZD line is matched on Original Amount; the AUD figure is an estimate, as on any foreign entry.
 - A currency without a rate (or AUD, or none) keeps the old behaviour.
+- Applied to the live flow on 2026-12-08 (owner approved). The scripts still named the connection reference
+  `lzw_FinanceTrackerDataverse`, which no longer exists; the flow uses `lzw_MicrosoftDataverse`, so the first run
+  failed after turning the flow off. The scripts and docs now use `lzw_MicrosoftDataverse`; the update was applied
+  with it and the flow turned back on.

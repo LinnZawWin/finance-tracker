@@ -821,3 +821,13 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - The 25 Nov Delta Insights "Superannuation paid" -2,200 line was paired as a Transfer with the AustralianSuper
   "Contribution - Employer" +2,200 of 2 Dec, after that run imported the super export to 2 Dec.
 - November is closed: no open Finance Transactions and no Unmatched or Partly Matched bank lines dated November.
+
+### Inbox run of 2026-12-08, second file (Windows session)
+
+- AustralianSuper current-year export (to 2 Dec): 46 lines, 4 new (27 Nov fees -4.00 and -2.12, 30 Nov contributions
+  tax +24.85, 2 Dec employer contribution +2,200.00); the placeholder is now "AustralianSuper 2026-07-01 to 2026-12-02",
+  opening 21,686.63, closing 25,379.51 (= 23,160.78 + the new lines; not yet checked against the app). Parsed with
+  `--opening 21686.63` (without it `super_lines.py` starts the current file at 0). The fees and tax set Ignored by hand.
+- `payslip_link.py --apply`: the Nov payslip's "Superannuation paid" -2,200 paired with the 2 Dec contribution.
+- `reconcile.py --apply` also confirmed Public Transport 1.00 (Kogan, 26 Nov, Translink).
+- The CSV moved on `G:` to `Processed` under its download name.

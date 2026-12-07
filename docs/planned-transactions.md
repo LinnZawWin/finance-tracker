@@ -42,7 +42,7 @@ To run a flow by hand, call the Power Automate API with an Azure CLI token for
 
 | Series | Amount | Pattern | Paid From | Payment Type | Finance Category |
 |---|---|---|---|---|---|
-| Salary | -12,557.33 (net pay of the Nov 2026 payslip; gross 18,333.33 until 2026-11-27) | Monthly, 25th (payday; the 5th until 2026-11-28, first instance 25 Dec 2026) | Everyday | Auto | Salary and Contract Income |
+| Salary | -12,557.33 (net pay of the Nov 2026 payslip; gross 18,333.33 until 2026-11-27) | Monthly, 25th (payday; the 5th until 2026-11-28, first instance 25 Dec 2026) | Everyday | Auto | Salary (category) |
 | Rent | 560.00 | Weekly, Sunday | Flex | Auto | Rent and Housing |
 | Health Insurance | 81.50 | Weekly, Monday | Flex | Auto | Insurance |
 | Broadband | 71.95 | Monthly, 20th | AMEX | Auto | Utilities |

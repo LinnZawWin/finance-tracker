@@ -103,7 +103,7 @@ when a keyword and a rule below disagree, the rule below wins for Claude's entri
 | Income: refund | Refund |
 | Income: interest, savings bonus | Interest |
 | Income: a friend paying back more than my cost | Reimbursement |
-| Income: salary | Salary and Contract Income |
+| Income: salary | Salary |
 
 A "Weekly Allowance" note, or any note marked Transfer between two of my bank accounts (for example a Wise top-up
 from Flex), is my own money moving between my accounts (the bank lines are already paired as a transfer): do not

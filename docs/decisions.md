@@ -900,3 +900,12 @@ repo's `CLAUDE.md`.
   `lzw_FinanceTrackerDataverse`, which no longer exists; the flow uses `lzw_MicrosoftDataverse`, so the first run
   failed after turning the flow off. The scripts and docs now use `lzw_MicrosoftDataverse`; the update was applied
   with it and the flow turned back on.
+
+## 2026-12-08: the Salary category was renamed
+
+The Finance Category "Salary and Contract Income" was renamed "Salary" in Dataverse on 2026-11-29 (same record, created by
+`seed.py`). `payslip_link.py` failed on the old name; it and `contract_link.py` now take "Salary" and fall back to the old
+name, `seed.py` seeds "Salary" (so a rerun does not create the old one again), and the docs say Salary. `web/index.html`
+still lists "Salary and Contract Income" in `FC.planned`; harmless (that list filters expenses and Salary is income), so it
+was left until the next web change.
+

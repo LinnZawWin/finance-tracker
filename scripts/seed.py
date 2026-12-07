@@ -23,7 +23,7 @@ EXPENSE = ["Groceries", "Food and Soft Drinks", "Alcohol", "Smoking", "Transport
            "Insurance", "Health", "Personal Care", "Subscriptions", "Entertainment", "Sport and Fitness", "Shopping",
            "Home and Hardware", "Clothing", "Gifts", "Travel", "Education", "Pets", "Tax", "Fines",
            "Legal and Professional", "Cash Withdrawal", "Fees and Charges", "Support Payments", "Other Expense"]
-INCOME = ["Salary and Contract Income", "Interest", "Refund", "Reimbursement", "Asset Sale", "Other Income"]
+INCOME = ["Salary", "Interest", "Refund", "Reimbursement", "Asset Sale", "Other Income"]
 BOTH = ["Gambling"]  # Category Type Both: wins and losses net against each other
 CHILDREN = {"Transport": ["Public Transport", "Rideshare and Taxi", "Fuel", "Tolls", "Parking", "Car Maintenance"],
             "Travel": ["Accommodation"]}

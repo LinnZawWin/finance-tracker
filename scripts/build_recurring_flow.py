@@ -7,6 +7,9 @@ appointment or its series has Transfer To (2026-11-27).
 A transaction is created once per appointment (Source = Recurring, Source Row ID = appointment ID), so a
 series edit cannot create duplicates. A processed appointment is set to Completed (status reason Completed).
 Payee = the appointment's Payee, else its series' Payee, else the Subject.
+A non-AUD appointment (Crunchyroll is NZD) creates an AUD transaction (2026-12-07): Amount = foreign amount / the
+currency's exchange rate (units per 1 AUD), rounded to cents; Original Amount and Original Currency = the foreign
+figure; the rate is added to Notes.
 """
 import json
 import sys
@@ -29,6 +32,7 @@ T_TRY = "Scope:_Try"
 T_EXIST = "List_rows:_Finance_Transaction_(Existing)"
 T_SERIES = "List_rows:_Recurring_Transaction_(Series)"
 T_AUD = "List_rows:_Currency_(AUD)"
+T_CUR = "List_rows:_Currency_(Appointment)"
 T_END = "Compose:_compEndOfTodayUtc"
 VAR = "varFailedCount"
 
@@ -56,6 +60,15 @@ def definition(sets):
     currency = (f"@if(empty({item('_transactioncurrencyid_value')}), "
                 f"if(empty(outputs('{T_AUD}')?['body/value']), null, concat('transactioncurrencies(', {aud}, ')')), "
                 f"concat('transactioncurrencies(', {item('_transactioncurrencyid_value')}, ')'))")
+    absamt = f"if(less({amount}, 0), mul({amount}, -1), {amount})"
+    cur = f"first(outputs('{T_CUR}')?['body/value'])"
+    rate = f"float(string(coalesce({cur}?['exchangerate'], 0)))"
+    code = f"{cur}?['isocurrencycode']"
+    # Foreign = the appointment has a currency other than AUD with a rate; it then becomes an AUD transaction.
+    foreign = f"and(not(empty({cur})), not(equals({code}, 'AUD')), greater({rate}, 0))"
+    aud_amount = f"float(formatNumber(div({absamt}, {rate}), 'F2', 'en-US'))"
+    aud_bind = f"concat('transactioncurrencies(', {aud}, ')')"
+    currency = f"@if({foreign}, {aud_bind}, {currency[1:]})"
     create = a("CreateRecord", {
         "entityName": sets["lzw_financetransaction"],
         "item/lzw_name": f"@{item('subject')}",
@@ -64,7 +77,8 @@ def definition(sets):
         "item/lzw_payee": f"@coalesce({lookup('lzw_payee')}, {item('subject')})",
         # Transfer when Transfer To is set, else Income when negative, else Expense
         "item/lzw_type": f"@if(not(empty({lookup('_lzw_transferto_value')})), {O + 2}, if(less({amount}, 0), {O + 1}, {O}))",
-        "item/lzw_amount": f"@if(less({amount}, 0), mul({amount}, -1), {amount})",
+        "item/lzw_amount": f"@if({foreign}, {aud_amount}, {absamt})",
+        "item/lzw_originalamount": f"@if({foreign}, {absamt}, null)",
         "item/lzw_sharetype": O,  # Mine
         "item/lzw_source": RECURRING,
         "item/lzw_sourcerowid": f"@{item('activityid')}",
@@ -74,11 +88,15 @@ def definition(sets):
         # The appointment's Description holds payee or how-to-pay details ("Manual - Buy Amazon Gift Card ...").
         "item/lzw_notes": f"@concat('Created from Planned Transaction. Payment Type: ', "
                           f"coalesce({item('lzw_paymenttype@OData.Community.Display.V1.FormattedValue')}, '-'), "
-                          f"if(empty({item('description')}), '', concat(decodeUriComponent('%0A'), {item('description')})))",
+                          f"if(empty({item('description')}), '', concat(decodeUriComponent('%0A'), {item('description')})), "
+                          f"if({foreign}, concat(decodeUriComponent('%0A'), 'AUD converted from ', {code}, ' ', "
+                          f"formatNumber({absamt}, 'F2', 'en-US'), ' at ', string({rate}), ' ', {code}, ' per AUD.'), ''))",
         "item/lzw_PaidFrom@odata.bind": bind("_lzw_paidfrom_value", sets["lzw_bankaccount"]),
         "item/lzw_Category@odata.bind": bind("_lzw_financecategory_value", sets["lzw_financecategory"]),
         "item/lzw_TransferTo@odata.bind": bind("_lzw_transferto_value", sets["lzw_bankaccount"]),
         "item/transactioncurrencyid@odata.bind": currency,
+        "item/lzw_OriginalCurrency@odata.bind": f"@if({foreign}, concat('transactioncurrencies(', "
+                                                f"{item('_transactioncurrencyid_value')}, ')'), null)",
     })
     try_scope = {
         "runAfter": {}, "type": "Scope",
@@ -94,8 +112,14 @@ def definition(sets):
                 "$filter": f"@{{if(empty({item('seriesid')}), 'activityid eq null', "
                            f"concat('activityid eq ', {item('seriesid')}))}}",
             }),
+            # The appointment's currency and its rate (units per 1 AUD); no currency matches nothing (AUD).
+            T_CUR: a("ListRecords", {
+                "entityName": "transactioncurrencies", "$top": 1, "$select": "transactioncurrencyid,isocurrencycode,exchangerate",
+                "$filter": f"@{{if(empty({item('_transactioncurrencyid_value')}), 'transactioncurrencyid eq null', "
+                           f"concat('transactioncurrencyid eq ', {item('_transactioncurrencyid_value')}))}}",
+            }),
             "Condition:_Transaction_Not_Created": {
-                "runAfter": {T_EXIST: ["Succeeded"], T_SERIES: ["Succeeded"]}, "type": "If",
+                "runAfter": {T_EXIST: ["Succeeded"], T_SERIES: ["Succeeded"], T_CUR: ["Succeeded"]}, "type": "If",
                 "expression": {"equals": [f"@length(outputs('{T_EXIST}')?['body/value'])", 0]},
                 "actions": {"Add_a_new_row:_Finance_Transaction": create},
                 "else": {"actions": {}},

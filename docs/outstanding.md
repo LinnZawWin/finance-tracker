@@ -16,7 +16,9 @@ Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus o
 | 12 | The ticket sale row (26 Jun, Amount 0, Partly Reconciled) waits for the earlier ticket resale payment to me: the owner will find that statement and import it | Owner, then Claude |
 | 13 | Contract invoices (2026-11-27): the two are Planned Transactions (future estimates). When the flow creates the Transfer FTs of "GST Payment (for 2026-09 income)" (28 Feb 2027) and "Income Tax (for 2026-06 to 2026-09 income)" (24 Nov 2027), add the ATO line and pair it with the bank payment; when the FY2027 assessment arrives, correct the four estimated tax lines and their net Salary FTs ("Contract invoices" in statement-import.md) | Owner, then Claude |
 | 14 | The ATO lines before the bank history (GST paid to the Sep to Nov 2025 quarter, Income tax paid FY2025) stay Unmatched until those Flex Saver statements are imported; then `contract_link.py` pairs them as Transfers | Owner, then Claude |
-| 17 | Crunchyroll series is NZD (2026-12-03): the Planned Transactions flow creates its FT in NZD (6.66), but an ANZ NZ Go FT must be AUD (Amount = NZD / 1.2273, Original Amount NZD, rate in Notes). The 21 Nov FT was converted by hand (5.43) and linked with `split_match.py`. Until the flow converts a non-AUD series, fix each monthly Crunchyroll FT the same way before linking | Claude |
+
+Done 2026-12-07: item 17, the Planned Transactions flow converts a non-AUD appointment (the NZD Crunchyroll series)
+to an AUD Finance Transaction itself ("Planned Transactions" in planned-transactions.md); no more hand fixes.
 
 Done 2026-12-07: item 16, `reconcile.py` now pairs the AMEX direct debit with the Flex "PAYMENT TO AMERICAN EXPRESS"
 line even when another same-amount Flex payment competes (tests in `tests/test_reconcile.py`).

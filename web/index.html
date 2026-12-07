@@ -155,6 +155,10 @@
           An instruction for Claude Code goes in the brackets, starting with <code>CC:</code>, for example
           <code>Fuel at Arco 63.62 Flex (CC: when linked, set the date to 8 Apr 2026)</code>.<br>
           A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
+          It can also set their currency, account and project: <code>8 Dec THB Wise Thailand EDC Trip</code>.
+          A line's own value wins: <code>Parking Fines AUD124 A AMEX NoProject</code> (<code>NoProject</code> = no project).<br>
+          A foreign amount has its currency code in front: <code>BKK Hotel at Rompo Mansion THB4839.06 A Wise</code>. It is saved as the
+          Original Amount, with the AUD estimated from the currency's exchange rate; reconciling on the same foreign amount replaces the estimate with the bank's AUD.
           Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
           <code>AA</code> = all for Partner. Rows of a day are saved 10 minutes apart, top line first.
           Rows pasted from the Keep Inbox sheet work as they are.</span></span></h2>
@@ -176,6 +180,8 @@
           <label>Description<input id="fDesc" autocomplete="off"></label>
           <label>Payee<input id="fPayee" autocomplete="off"></label>
           <label>Amount (AUD)<input id="fAmount" inputmode="decimal" autocomplete="off"></label>
+          <label>Original amount<input id="fOrig" inputmode="decimal" autocomplete="off"></label>
+          <label>Original currency<select id="fOrigCur"></select></label>
           <label>Type<select id="fType"></select></label>
           <label>Paid from<select id="fAccount"></select></label>
           <label>Category<select id="fCategory"></select></label>
@@ -221,7 +227,8 @@
 
       <div class="card">
         <h2>Suggested pairs</h2>
-        <p class="muted" style="margin-top:0">Same amount (or the same account and payee for an estimated amount), the same account when the
+        <p class="muted" style="margin-top:0">Same amount (or the same foreign amount for a transaction entered in another currency, whose AUD then becomes the bank's;
+          or the same account and payee for an estimated amount), the same account when the
           transaction has one, within 4 days. Pairs are ticked unless another row is an equally good candidate (shown in red):
           check those yourself. Untick any pair that is wrong, then confirm the ticked ones.</p>
         <div class="row-actions" style="margin:0 0 10px">
@@ -418,17 +425,17 @@ async function api(method, path, body) {
   return j;
 }
 const SELECT = "lzw_financetransactionid,lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,lzw_sharetype," +
-  "lzw_needsdetails,lzw_notes,_lzw_paidfrom_value,_lzw_category_value,_lzw_project_value";
+  "lzw_needsdetails,lzw_notes,_lzw_paidfrom_value,_lzw_category_value,_lzw_project_value,lzw_originalamount,_lzw_originalcurrency_value";
 const FV = "@OData.Community.Display.V1.FormattedValue";
 
 // ---------------------------------------------------------------- reference data
-const ref = { accounts: [], categories: [], keywords: [], projects: [], aud: null };
+const ref = { accounts: [], categories: [], keywords: [], projects: [], currencies: [], aud: null };
 async function loadReference() {
   const [a, c, p, cur, me] = await Promise.all([
     api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financecategories?$select=lzw_name,lzw_categorytype,lzw_budgetgroup,lzw_keywords,_lzw_parentcategory_value&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financeprojects?$select=lzw_name&$filter=statecode eq 0&$orderby=lzw_name"),
-    api("GET", "transactioncurrencies?$select=isocurrencycode&$filter=isocurrencycode eq 'AUD'"),
+    api("GET", "transactioncurrencies?$select=isocurrencycode,exchangerate,modifiedon&$filter=statecode eq 0&$orderby=isocurrencycode"),
     api("GET", "WhoAmI"),
   ]);
   ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name,
@@ -441,7 +448,9 @@ async function loadReference() {
   ref.keywords = c.value.flatMap(x => (x.lzw_keywords || "").split(/\r?\n/).map(kwWords).filter(w => w.length)
     .map(w => ({ words: w, id: x.lzw_financecategoryid }))).sort((a, b) => b.words.length - a.words.length || b.words.join(" ").length - a.words.join(" ").length);
   ref.projects = p.value.map(x => ({ id: x.lzw_financeprojectid, name: x.lzw_name }));
-  ref.aud = cur.value[0]?.transactioncurrencyid || null;
+  // Exchange rates are units per 1 AUD (the base currency), as the owner sets them in Dataverse.
+  ref.currencies = cur.value.map(x => ({ id: x.transactioncurrencyid, code: x.isocurrencycode, rate: Number(x.exchangerate), on: (x.modifiedon || "").slice(0, 10) }));
+  ref.aud = ref.currencies.find(x => x.code === "AUD")?.id || null;
   try { const u = await api("GET", `systemusers(${me.UserId})?$select=fullname`); ref.who = u.fullname || ""; } catch { /* optional */ }
   try { localStorage.setItem(LS.ref, JSON.stringify(ref)); } catch { /* full or blocked: no cache */ }
   applyRef();
@@ -452,6 +461,7 @@ function applyRef() {
   fill($("fType"), TYPES.map((t, i) => ({ id: OPT + i, name: t })), false);
   fill($("fShare"), SHARES.map((t, i) => ({ id: OPT + i, name: t })), false);
   fill($("fAccount"), ref.accounts, true); fill($("rcAccount"), ref.accounts, true); $("rcAccount").options[0].textContent = "All accounts"; fill($("fCategory"), ref.categories, true); fill($("fProject"), ref.projects, true);
+  fill($("fOrigCur"), ref.currencies.filter(x => x.code !== "AUD").map(x => ({ id: x.id, name: x.code })), true);
 }
 // Category from the starting words of a description (Finance Category Keywords). A leading count ("2 Beer",
 // "2x Beer") is skipped. Empty string when no phrase fits.
@@ -472,6 +482,22 @@ $("fDesc").addEventListener("input", () => {
   $("fCategory").value = g; autoCat = !!g;
 });
 $("fCategory").addEventListener("change", () => { autoCat = false; });
+// Foreign amounts (owner, 2026-12-07): Original Amount and Currency hold what was paid abroad; Amount (AUD) is estimated
+// from the currency's exchange rate in Dataverse (units per 1 AUD) until the bank line gives the real figure.
+const curById = id => ref.currencies.find(x => x.id === id);
+const curByCode = code => ref.currencies.find(x => x.code === String(code || "").toUpperCase());
+const toAud = (orig, cur) => cur && cur.rate > 0 ? Math.round(orig / cur.rate * 100) / 100 : null;
+const origText = (amount, cur) => amount == null || !cur ? "" : `${cur.code} ${money(amount)}`;
+let autoAud = false;
+function estimateAud() {
+  if ($("fAmount").value.trim() && !autoAud) return;
+  const orig = parseAmount($("fOrig").value), cur = curById($("fOrigCur").value);
+  const aud = orig === null ? null : toAud(Math.abs(orig), cur);
+  $("fAmount").value = aud === null ? "" : aud.toFixed(2); autoAud = aud !== null;
+}
+$("fOrig").addEventListener("input", estimateAud);
+$("fOrigCur").addEventListener("change", estimateAud);
+$("fAmount").addEventListener("input", () => { autoAud = false; });
 function fill(sel, items, blank) {
   const keep = sel.value;
   sel.replaceChildren();
@@ -492,7 +518,7 @@ function setLoading(on) {
   for (const b of document.querySelectorAll(".tabs button")) if (b.dataset.tab !== "create") b.disabled = on;
 }
 // A new transaction or bulk lines being typed survive a sign-in that has to leave the page.
-const DRAFT_IDS = ["fDate", "fTime", "fDesc", "fPayee", "fAmount", "fType", "fAccount", "fCategory", "fProject", "fShare", "fNotes", "bDate", "bText"];
+const DRAFT_IDS = ["fDate", "fTime", "fDesc", "fPayee", "fAmount", "fOrig", "fOrigCur", "fType", "fAccount", "fCategory", "fProject", "fShare", "fNotes", "bDate", "bText"];
 function saveDraft() {
   const d = Object.fromEntries(DRAFT_IDS.filter(id => !(editing && id.startsWith("f"))).map(id => [id, $(id).value]));
   sessionStorage.setItem(LS.draft, JSON.stringify(d));
@@ -540,7 +566,7 @@ function render() {
 }
 function txRow(r, i, items, key) {
   const income = r.lzw_type === OPT + 1;
-  const meta = [r.lzw_payee, r["_lzw_category_value" + FV], r["_lzw_paidfrom_value" + FV],
+  const meta = [r.lzw_payee, origText(r.lzw_originalamount, curById(r._lzw_originalcurrency_value)), r["_lzw_category_value" + FV], r["_lzw_paidfrom_value" + FV],
     r.lzw_sharetype !== OPT ? r["lzw_sharetype" + FV] : null, r["_lzw_project_value" + FV], r.lzw_notes].filter(Boolean).join(" · ");
   const row = el("div", { class: "tx", draggable: "true" },
     el("div", { class: "time", text: hm(rowDate(r)), title: "Drag to reorder" }),
@@ -598,17 +624,21 @@ function readForm() {
   if (!$("fDate").value) throw new Error("Choose a date.");
   if (!$("fDesc").value.trim()) throw new Error("Enter a description.");
   if (amount !== null && !(amount >= 0)) throw new Error("Amount must be a positive number.");
+  const origRaw = $("fOrig").value.trim(), orig = origRaw === "" ? null : parseAmount(origRaw), origCur = $("fOrigCur").value;
+  if (orig !== null && !(orig >= 0) || origRaw && orig === null) throw new Error("Original amount must be a positive number.");
+  if (orig !== null && !origCur) throw new Error("Choose the original currency.");
   const body = { lzw_name: $("fDesc").value.trim(), lzw_payee: $("fPayee").value.trim() || null, lzw_amount: amount,
     lzw_type: Number($("fType").value), lzw_sharetype: Number($("fShare").value), lzw_notes: $("fNotes").value.trim() || null,
-    lzw_needsdetails: amount === null };
+    lzw_needsdetails: amount === null, lzw_originalamount: orig };
   bind(body, "lzw_PaidFrom", "lzw_bankaccounts", $("fAccount").value);
+  bind(body, "lzw_OriginalCurrency", "transactioncurrencies", orig === null ? "" : origCur);   // a currency alone is not saved
   bind(body, "lzw_Category", "lzw_financecategories", $("fCategory").value);
   bind(body, "lzw_Project", "lzw_financeprojects", $("fProject").value);
   return body;
 }
 function stripNullBinds(body) { for (const k of Object.keys(body)) if (k.endsWith("@odata.bind") && body[k] === null) delete body[k]; return body; }
 async function clearLookups(id, body) {   // a lookup is cleared with DELETE on its $ref, not with a null bind
-  for (const [nav, col] of [["lzw_PaidFrom", "_lzw_paidfrom_value"], ["lzw_Category", "_lzw_category_value"], ["lzw_Project", "_lzw_project_value"]]) {
+  for (const [nav, col] of [["lzw_PaidFrom", "_lzw_paidfrom_value"], ["lzw_Category", "_lzw_category_value"], ["lzw_Project", "_lzw_project_value"], ["lzw_OriginalCurrency", "_lzw_originalcurrency_value"]]) {
     const row = rows.find(r => r.lzw_financetransactionid === id);
     if (body[`${nav}@odata.bind`] === null && row && row[col]) await api("DELETE", `lzw_financetransactions(${id})/${nav}/$ref`);
   }
@@ -648,14 +678,16 @@ function startEdit(r) {
   $("fDate").value = dayKey(r); $("fTime").value = hm(rowDate(r)); $("fDesc").value = r.lzw_name || ""; $("fPayee").value = r.lzw_payee || "";
   $("fAmount").value = r.lzw_amount ?? ""; $("fType").value = r.lzw_type ?? OPT; $("fShare").value = r.lzw_sharetype ?? OPT;
   $("fAccount").value = r._lzw_paidfrom_value || ""; $("fCategory").value = r._lzw_category_value || ""; $("fProject").value = r._lzw_project_value || "";
-  $("fNotes").value = r.lzw_notes || ""; autoCat = false;
+  $("fNotes").value = r.lzw_notes || ""; autoCat = false; autoAud = false;
+  $("fOrig").value = r.lzw_originalamount ?? ""; $("fOrigCur").value = r._lzw_originalcurrency_value || "";
   $("formCard").scrollIntoView({ behavior: "smooth" }); $("fDesc").focus({ preventScroll: true });
 }
 function resetForm(date) {
   editing = null;
   $("formTitle").textContent = "New transaction"; $("btnSave").textContent = "Add"; $("btnCancel").classList.add("hidden"); $("btnDelete").classList.add("hidden");
   $("fDate").value = date || ymd(new Date());
-  for (const id of ["fTime", "fDesc", "fPayee", "fAmount", "fNotes"]) $(id).value = "";
+  for (const id of ["fTime", "fDesc", "fPayee", "fAmount", "fOrig", "fNotes"]) $(id).value = "";   // the currency stays for the next row
+  autoAud = false;
   $("fType").value = OPT; $("fShare").value = OPT;
   if (autoCat) { $("fCategory").value = ""; autoCat = false; }   // a picked category stays for the next row
   $("fDesc").focus();
@@ -717,6 +749,14 @@ function parseAmount(text) {                   // signed; negative = income
   const cleaned = (text || "").replace(/[$,\s\u2212]/g, m => (m === "\u2212" ? "-" : ""));
   return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(cleaned) ? Number(cleaned) : null;
 }
+// An amount with its currency glued in front: THB4839.06, AUD124 (a known currency code only). cur is null without one.
+function parseMoney(text) {
+  const m = /^([A-Za-z]{3})([-+\u2212]?[\d,]*\.?\d+)$/.exec(text || "");
+  if (m && curByCode(m[1])) { const v = parseAmount(m[2]); return v === null ? null : { value: v, cur: curByCode(m[1]) }; }
+  const v = parseAmount(text);
+  return v === null ? null : { value: v, cur: null };
+}
+const isNoProject = t => /^no\s*project$/i.test((t || "").trim());
 const findAccount = t => ref.accounts.find(a => a.short.some(s => s.includes(t.toLowerCase())) || a.name.toLowerCase() === t.toLowerCase());
 const findProject = t => ref.projects.find(p => p.name.toLowerCase() === t.toLowerCase());
 // A near miss ("MVP Summit 2006 Trip" for "MVP Summit 2026 Trip"): the one project within a few typed characters
@@ -755,7 +795,7 @@ function readTail(rest, near) {
   if (!rest.length) return r;
   if (findShort(rest[0])) { r.account = rest[0]; r.project = rest.slice(1).join(" "); return r; }
   const tail = rest.join(" ");
-  if (near ? findProjectNear(tail) : findProject(tail)) { r.project = tail; return r; }
+  if (isNoProject(tail) || (near ? findProjectNear(tail) : findProject(tail))) { r.project = tail; return r; }
   if (findAccount(tail)) { r.account = tail; return r; }
   return null;
 }
@@ -764,7 +804,7 @@ function parseFreeText(line) {
   const nm = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(line);
   if (nm && nm[1]) { line = nm[1]; notes = nm[2].trim(); }
   const words = line.split(/\s+/);
-  const nums = words.map((w, i) => (i > 0 && parseAmount(w) !== null ? i : -1)).filter(i => i > 0).reverse();
+  const nums = words.map((w, i) => (i > 0 && parseMoney(w) !== null ? i : -1)).filter(i => i > 0).reverse();
   if (!nums.length) return { ...splitMerchant(line), amountText: "", flag: "", account: "", project: "", notes };
   let i = nums[0], tail = null;
   // Exact names first on every number, then a near-miss project name ("2006" typed for "2026").
@@ -778,14 +818,32 @@ function parseFreeText(line) {
   }
   return { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], ...tail, notes };
 }
+// A date line may set defaults for the lines below it (owner, 2026-12-07): "8 Dec THB Thailand EDC Trip" =
+// date [currency] [account] [project]. A line's own currency (AUD124), account or project wins; NoProject clears the
+// project. The next date line starts again without defaults. Null when the line is not a date line.
+function parseHeader(line) {
+  const w = line.split(/\s+/);
+  for (let k = Math.min(3, w.length); k >= 1; k--) {
+    const date = parseDate(w.slice(0, k).join(" "));
+    if (!date) continue;
+    const rest = w.slice(k);
+    if (rest.some(x => parseMoney(x) !== null && !/^\d{4}$/.test(x))) return null;   // an amount: a dated transaction line
+    const h = { date, cur: null, acct: null, projText: "" };
+    if (rest.length && /^[A-Za-z]{3}$/.test(rest[0]) && curByCode(rest[0])) h.cur = curByCode(rest.shift());
+    if (rest.length && findShort(rest[0])) h.acct = findShort(rest.shift());
+    h.projText = isNoProject(rest.join(" ")) ? "" : rest.join(" ");
+    return h;
+  }
+  return null;
+}
 function parseBulk() {
-  let current = $("bDate").value || ymd(new Date());
+  let current = $("bDate").value || ymd(new Date()), head = { cur: null, acct: null, projText: "" };
   const out = [];
   for (const raw of $("bText").value.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const headerDate = parseDate(line);
-    if (headerDate) { current = headerDate; continue; }
+    const h = /[\t|]/.test(raw) ? null : parseHeader(line);
+    if (h) { current = h.date; head = h; continue; }
     let f;
     if (/[\t|]/.test(raw)) {                       // Date | Description | Merchant | Amount | Share flag | Account | Project
       let parts = raw.split(raw.includes("\t") ? "\t" : "|").map(x => x.trim());
@@ -798,14 +856,21 @@ function parseBulk() {
     } else {
       let text = line;
       const m = /^(\S+)\s+(.*)$/.exec(line);          // a leading 2026-11-15 or 15/11
-      if (m && parseDate(m[1])) { current = parseDate(m[1]); text = m[2]; }
+      if (m && parseDate(m[1])) { current = parseDate(m[1]); text = m[2]; head = { cur: null, acct: null, projText: "" }; }   // a new date: no defaults
       f = { merchant: "", notes: "", ...parseFreeText(text) };
     }
     const problems = [];
     if (!f.desc) problems.push("no description");
-    const signed = parseAmount(f.amountText);
-    const amount = signed === null ? null : Math.abs(signed), income = signed !== null && signed < 0;
-    if (amount === null) problems.push("no amount (needs details)");
+    const money_ = parseMoney(f.amountText), signed = money_ ? money_.value : null;
+    const cur = money_?.cur || head.cur, foreign = signed !== null && cur && cur.code !== "AUD";
+    const orig = foreign ? Math.abs(signed) : null;
+    let amount = signed === null ? null : Math.abs(signed);
+    const income = signed !== null && signed < 0;
+    if (foreign) { amount = toAud(orig, cur); if (amount === null) problems.push(`no exchange rate for ${cur.code}`); }
+    if (signed === null) problems.push("no amount (needs details)");
+    if (!f.account && head.acct) f.account = head.acct.name;
+    if (isNoProject(f.project)) f.project = "";
+    else if (!f.project && head.projText) f.project = head.projText;
     const fl = f.flag.toUpperCase();
     const share = fl === "" ? 0 : fl === "A" ? 1 : fl === "AA" ? 2 : null;
     if (share === null) problems.push(`unknown share flag "${f.flag}"`);
@@ -815,6 +880,7 @@ function parseBulk() {
     if (f.project && !proj) problems.push(`project "${f.project}" not found: pick one`);
     if (proj && !exact) problems.push(`project "${f.project}" read as "${proj.name}"`);
     out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, projText: f.project, notes: f.notes,
+      orig, origCur: foreign ? cur : null,
       cat: guessCategory(f.desc),
       problems, skip: !f.desc });
   }
@@ -851,13 +917,15 @@ $("btnPreview").onclick = () => {
   bulk = parseBulk();
   // Project, Notes and Check are shown only when a row has something in them.
   const checkText = b => b.skip ? "skipped: " + b.problems.join("; ") : b.problems.join("; ");
-  const show = { Merchant: bulk.some(b => b.merchant), Project: bulk.some(b => b.proj || b.projText), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
-  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
+  const show = { Merchant: bulk.some(b => b.merchant), Original: bulk.some(b => b.origCur), Project: bulk.some(b => b.proj || b.projText), Notes: bulk.some(b => b.notes), Check: bulk.some(checkText) };
+  const t = $("bTable"); t.replaceChildren(el("tr", {}, ...["Date", "Description", "Merchant", "Type", "Original", "Amount", "Share", "Category", "Account", "Project", "Notes", "Check"]
     .filter(h => show[h] !== false).map(h => el("th", { text: h }))));
   const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
     const np = bulk.filter(b => !b.skip && b.projText && !b.proj).length;
-    $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : "") + (np ? `, ${np} without their project` : ""); };
+    const rates = [...new Set(bulk.filter(b => b.origCur).map(b => b.origCur))].map(c => `${c.code} ${c.rate} per AUD (set ${localDate(c.on).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })})`);
+    $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : "") + (np ? `, ${np} without their project` : "") +
+      (rates.length ? `. AUD estimated at ${rates.join(", ")}` : ""); };
   for (const b of bulk) {
     const sel = el("select", { class: "bCat" }); fill(sel, plainCats(), true); sel.value = b.cat;
     sel.classList.toggle("nocat", !b.cat && !b.skip);
@@ -868,7 +936,8 @@ $("btnPreview").onclick = () => {
     psel.onchange = () => { b.proj = ref.projects.find(p => p.id === psel.value) || null; psel.classList.toggle("nocat", !!b.projText && !b.proj); info(); };
     t.append(el("tr", {}, el("td", { text: localDate(b.date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) }),
     el("td", { text: b.desc }), show.Merchant ? el("td", { text: b.merchant }) : null,
-    el("td", { text: TYPES[b.income ? 1 : 0] }), el("td", { text: money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
+    el("td", { text: TYPES[b.income ? 1 : 0] }), show.Original ? el("td", { text: origText(b.orig, b.origCur) }) : null,
+    el("td", { text: (b.origCur && b.amount != null ? "~" : "") + money(b.amount) }), el("td", { text: ["Mine", "A", "AA"][b.share] }),
     el("td", {}, sel), el("td", { text: b.acct?.label || "" }),
     show.Project ? el("td", {}, psel) : null, show.Notes ? el("td", { text: b.notes || "" }) : null,
     show.Check ? el("td", { class: b.problems.length ? "flag" : "", text: checkText(b) }) : null));
@@ -897,6 +966,7 @@ $("btnBulkSave").onclick = async () => {
       if (b.acct) bind(body, "lzw_PaidFrom", "lzw_bankaccounts", b.acct.id);
       if (b.proj) bind(body, "lzw_Project", "lzw_financeprojects", b.proj.id);
       if (b.cat) bind(body, "lzw_Category", "lzw_financecategories", b.cat);
+      if (b.origCur) { body.lzw_originalamount = b.orig; bind(body, "lzw_OriginalCurrency", "transactioncurrencies", b.origCur.id); }
       if (ref.aud) body["transactioncurrencyid@odata.bind"] = `/transactioncurrencies(${ref.aud})`;
       await api("POST", "lzw_financetransactions?$select=lzw_financetransactionid", body);
       b.skip = true; done++;
@@ -932,6 +1002,10 @@ const ftExpected = t => (t.lzw_type === OPT + 1 ? 1 : -1) * Number(t.lzw_amount 
 const ftRemaining = t => (cents(ftExpected(t)) - cents(t.lzw_actualamount)) / 100;
 const lnRemaining = l => (cents(l.lzw_amount) - cents(l.lzw_allocatedamount)) / 100;
 const isEstimated = t => /Payment Type: Estimated/i.test(t.lzw_notes || "");
+// A transaction entered in a foreign currency: its Amount (AUD) is an estimate until the bank line gives the real one.
+const isForeign = t => t.lzw_originalamount != null && !!t._lzw_originalcurrency_value && t._lzw_originalcurrency_value !== ref.aud;
+const sameForeign = (t, l) => isForeign(t) && l._lzw_originalcurrency_value === t._lzw_originalcurrency_value &&
+  l.lzw_originalamount != null && cents(Math.abs(l.lzw_originalamount)) === cents(t.lzw_originalamount);
 const acctName = id => ref.accounts.find(a => a.id === id)?.name || "";
 const daysApart = (a, b) => Math.abs(Math.round((localDate(a) - localDate(b)) / 86400000));
 const signed = v => (v > 0 ? "+" : "") + money(v);
@@ -939,10 +1013,10 @@ const words = t => new Set((t || "").toLowerCase().split(/[^a-z0-9]+/).filter(w 
 
 async function rcLoad() {
   const ftSel = "lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,lzw_actualamount,lzw_notes,lzw_needsdetails," +
-    "lzw_reconciliationstatus,_lzw_paidfrom_value";
+    "lzw_reconciliationstatus,_lzw_paidfrom_value,lzw_originalamount,_lzw_originalcurrency_value";
   const ftFlt = `statecode eq 0 and (lzw_reconciliationstatus eq null or lzw_reconciliationstatus ne ${RECON.reconciled})`;
   const lnSel = "lzw_name,lzw_transactiondate,lzw_amount,lzw_allocatedamount,lzw_originalamount,lzw_merchant,lzw_status,lzw_ispending," +
-    "_lzw_bankaccount_value,_transactioncurrencyid_value";
+    "_lzw_bankaccount_value,_transactioncurrencyid_value,_lzw_originalcurrency_value";
   const lnFlt = `statecode eq 0 and (lzw_status eq ${LINE_STATUS.unmatched} or lzw_status eq ${LINE_STATUS.partly})`;
   const [f, l] = await Promise.all([
     api("GET", `lzw_financetransactions?$select=${ftSel}&$filter=${encodeURIComponent(ftFlt)}&$orderby=lzw_transactiondate`),
@@ -960,8 +1034,9 @@ async function rcLoad() {
 function rcSuggest(fts, lines) {
   const cands = [];
   for (const t of fts) {
-    if (!t.lzw_amount && !isEstimated(t)) continue;
+    if (!t.lzw_amount && !isEstimated(t) && !isForeign(t)) continue;
     const want = ftRemaining(t), est = isEstimated(t), tw = words(`${t.lzw_payee} ${t.lzw_name}`);
+    const dir = t.lzw_type === OPT + 1 ? 1 : -1, untouched = cents(t.lzw_actualamount) === 0;
     for (const l of lines) {
       if (t._lzw_paidfrom_value && t._lzw_paidfrom_value !== l._lzw_bankaccount_value) continue;
       const days = daysApart(t.day, l.day);
@@ -969,6 +1044,7 @@ function rcSuggest(fts, lines) {
       const have = lnRemaining(l);
       let reason = null, score = 0;
       if (cents(have) === cents(want)) { reason = "same amount"; score = 1; }
+      else if (untouched && Math.sign(have) === dir && sameForeign(t, l)) { reason = "same foreign amount"; score = 0.95; }
       else if (l.lzw_originalamount != null && cents(Math.abs(l.lzw_originalamount)) === cents(Math.abs(want)) && Math.sign(have) === Math.sign(want)) {
         reason = "same original amount"; score = 0.9;
       } else if (est && Math.sign(have) === Math.sign(want) && [...words(`${l.lzw_merchant} ${l.lzw_name}`)].some(w => tw.has(w))) {
@@ -1005,6 +1081,7 @@ function rcVisible() {
 function rcFtNode(t, compact) {
   const rem = ftRemaining(t), part = cents(t.lzw_actualamount) !== 0;
   const meta = [t.day, t.lzw_payee, acctName(t._lzw_paidfrom_value) || "no account", isEstimated(t) ? "estimated" : "",
+    isForeign(t) ? `${origText(t.lzw_originalamount, curById(t._lzw_originalcurrency_value))}, AUD estimated` : "",
     part ? `remaining ${signed(rem)}` : "", compact ? "" : t.lzw_notes && !/^Created from Planned/.test(t.lzw_notes) ? t.lzw_notes : ""].filter(Boolean).join(" · ");
   return [el("div", {}, el("div", { text: t.lzw_name || "(no description)" }), el("div", { class: "meta", text: meta })),
     el("div", { class: "amt" + (ftExpected(t) > 0 ? " in" : ""), text: signed(ftExpected(t)) })];
@@ -1012,7 +1089,7 @@ function rcFtNode(t, compact) {
 function rcLnNode(l) {
   const part = cents(l.lzw_allocatedamount) !== 0;
   const meta = [l.day, l.lzw_merchant, acctName(l._lzw_bankaccount_value), l.lzw_ispending ? "pending" : "",
-    l.lzw_originalamount != null ? `original ${money(l.lzw_originalamount)}` : "", part ? `remaining ${signed(lnRemaining(l))}` : ""].filter(Boolean).join(" · ");
+    l.lzw_originalamount != null ? `original ${curById(l._lzw_originalcurrency_value)?.code || ""} ${money(Math.abs(l.lzw_originalamount))}`.replace("  ", " ") : "", part ? `remaining ${signed(lnRemaining(l))}` : ""].filter(Boolean).join(" · ");
   return [el("div", {}, el("div", { text: l.lzw_name || "" }), el("div", { class: "meta", text: meta })),
     el("div", { class: "amt" + (l.lzw_amount > 0 ? " in" : ""), text: signed(l.lzw_amount) })];
 }
@@ -1102,8 +1179,14 @@ async function rcMatch(fts, lines, method, full, btn, reload = true) {
     }
     for (const t of new Set(allocs.map(a => a.t))) {
       const actual = await rollup("lzw_financetransactions", t.lzw_financetransactionid, "lzw_actualamount");
-      const done = full || cents(ftExpected(t)) === cents(actual);
+      // Entered in a foreign currency and the lines carry the same foreign amount: the bank's AUD replaces the estimate.
+      const mine = allocs.filter(a => a.t === t);
+      const fx = isForeign(t) && mine.every(a => a.l._lzw_originalcurrency_value === t._lzw_originalcurrency_value) &&
+        mine.reduce((s, a) => s + cents(Math.abs(a.l.lzw_originalamount || 0)), 0) === cents(t.lzw_originalamount) &&
+        Math.sign(actual) === (t.lzw_type === OPT + 1 ? 1 : -1);
+      const done = full || fx || cents(ftExpected(t)) === cents(actual);
       const body = { lzw_reconciliationstatus: done ? RECON.reconciled : RECON.partly };
+      if (fx) body.lzw_amount = Math.abs(Number(actual));
       if (done && isEstimated(t)) body.lzw_needsdetails = false;       // the bank line gives the actual amount
       await api("PATCH", `lzw_financetransactions(${t.lzw_financetransactionid})?$select=lzw_financetransactionid`, body);
     }

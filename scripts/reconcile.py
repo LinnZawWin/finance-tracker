@@ -9,7 +9,8 @@ Run once at the end of a session, after the imports and note entry (statement im
    Bank Reference or the other account's number in the description wins a tie. A line with two equally good
    counterparts is left and reported. Written as Status = Transfer and Transfer Counterpart on both lines.
 2. Transaction to line, the same candidates as the web page's Reconcile tab: same remaining amount (or the
-   same original amount; for an estimated transaction the same account and a shared payee word), the same
+   same foreign amount and currency for a transaction entered in another currency, whose estimated AUD Amount then
+   becomes the bank's; or the line's original amount equal to the AUD amount; for an estimated transaction the same account and a shared payee word), the same
    account when the transaction has Paid From, within 4 days, best first, each row used once. A pair is
    confirmed only when neither side has another candidate of the same kind (rule 4) and the transaction's
    Payee, when it has one, shares a word with the line (spaces in the line ignored). A transaction whose
@@ -76,15 +77,16 @@ def words(s):
     return {w for w in re.split(r"[^a-z0-9]+", (s or "").lower()) if len(w) > 2}
 
 
+AUD = dv.get("transactioncurrencies?$select=transactioncurrencyid&$filter=isocurrencycode eq 'AUD'")["value"][0]["transactioncurrencyid"]
 accounts = {a["lzw_bankaccountid"]: a for a in dv.get_all(
     "lzw_bankaccounts?$select=lzw_name,lzw_accountnumber")}
 lines = dv.get_all(
     "lzw_bankstatementlines?$select=lzw_name,lzw_transactiondate,lzw_amount,lzw_allocatedamount,lzw_originalamount,"
-    "lzw_merchant,lzw_bankreference,_lzw_bankaccount_value,_transactioncurrencyid_value,lzw_ispending"
+    "lzw_merchant,lzw_bankreference,_lzw_bankaccount_value,_transactioncurrencyid_value,lzw_ispending,_lzw_originalcurrency_value"
     f"&$filter=statecode eq 0 and (lzw_status eq {UNMATCHED} or lzw_status eq {PARTLY})")
 fts = dv.get_all(
     "lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,lzw_actualamount,"
-    "lzw_notes,_lzw_paidfrom_value"
+    "lzw_notes,_lzw_paidfrom_value,lzw_originalamount,_lzw_originalcurrency_value"
     f"&$filter=statecode eq 0 and (lzw_reconciliationstatus eq null or lzw_reconciliationstatus ne {RECONCILED})")
 for l in lines:
     l["day"] = day(l["lzw_transactiondate"])
@@ -93,6 +95,10 @@ for t in fts:
     t["day"] = local_day(t["lzw_transactiondate"])
     t["est"] = bool(re.search(r"Payment Type: Estimated", t["lzw_notes"] or "", re.I))
     t["want"] = (1 if t["lzw_type"] == INCOME else -1) * cents(t["lzw_amount"]) - cents(t["lzw_actualamount"])
+    t["dir"] = 1 if t["lzw_type"] == INCOME else -1
+    # Entered in a foreign currency (web page, 2026-12-07): Amount is an AUD estimate until a line with the same foreign amount.
+    t["fx"] = (t["lzw_originalamount"] is not None and bool(t["_lzw_originalcurrency_value"])
+               and t["_lzw_originalcurrency_value"] != AUD and not cents(t["lzw_actualamount"]))
 acct = lambda i: accounts.get(i, {}).get("lzw_name", "?")
 show_l = lambda l: f"{l['day']} {acct(l['_lzw_bankaccount_value'])[:22]:22} {l['rem'] / 100:>10.2f}  {l['lzw_name'][:60]}"
 show_t = lambda t: f"{t['day']} {acct(t['_lzw_paidfrom_value'])[:22]:22} {t['want'] / 100:>10.2f}  {t['lzw_name']} ({t['lzw_payee']})"
@@ -175,7 +181,7 @@ for a, b in transfers:
 open_lines = [l for l in lines if l["lzw_bankstatementlineid"] not in used]
 pc = []
 for t in fts:
-    if not t["lzw_amount"] and not t["est"]:
+    if not t["lzw_amount"] and not t["est"] and not t["fx"]:
         continue
     tw = words(f"{t['lzw_payee']} {t['lzw_name']}")
     for l in open_lines:
@@ -187,6 +193,10 @@ for t in fts:
         same_sign = (l["rem"] > 0) == (t["want"] > 0)
         if l["rem"] == t["want"]:
             reason, score = "same amount", 1.0
+        elif (t["fx"] and l["_lzw_originalcurrency_value"] == t["_lzw_originalcurrency_value"]
+              and l["lzw_originalamount"] is not None and (l["rem"] > 0) == (t["dir"] > 0)
+              and abs(cents(l["lzw_originalamount"])) == cents(t["lzw_originalamount"])):
+            reason, score = "same foreign amount", 0.95
         elif l["lzw_originalamount"] is not None and abs(cents(l["lzw_originalamount"])) == abs(t["want"]) and same_sign:
             reason, score = "same original amount", 0.9
         elif t["est"] and same_sign and words(f"{l['lzw_merchant']} {l['lzw_name']}") & tw:
@@ -274,6 +284,8 @@ for c in confirm:
     dv.patch(f"lzw_bankstatementlines({l['lzw_bankstatementlineid']})", {"lzw_status": MATCHED})
     if t["est"]:
         fb = {"lzw_reconciliationstatus": RECONCILED, "lzw_needsdetails": False, "lzw_amount": abs(l["rem"]) / 100}
+    elif c["reason"] == "same foreign amount":
+        fb = {"lzw_reconciliationstatus": RECONCILED, "lzw_amount": abs(l["rem"]) / 100}   # the bank's AUD replaces the estimate
     else:
         fb = {"lzw_reconciliationstatus": RECONCILED}      # as the web page's Confirm: the pair is the whole match
     dv.patch(f"lzw_financetransactions({t['lzw_financetransactionid']})", fb)

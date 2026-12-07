@@ -236,7 +236,7 @@ Run them with a Python that has `azure-identity` installed, from the repo root, 
   It does not yet cover the Planned / Recurring Transaction components.
 - The base currency is AUD (verified 2026-11-15). Scripts and the flow still set AUD on the rows they create.
   Other currencies: CAD, CNY, EUR, GBP, IDR, JPY, NZD, SGD, THB, USD. Exchange rates are units per 1 AUD and are only changed
-  when the owner asks. The Planned Transactions flow uses the appointment's currency.
+  when the owner asks (THB 22.238945 on 2026-12-07); the web page estimates the AUD of a foreign entry from them. The Planned Transactions flow uses the appointment's currency.
 
 ## Parallel sessions
 

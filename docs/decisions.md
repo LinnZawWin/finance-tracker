@@ -857,3 +857,20 @@ repo's `CLAUDE.md`.
 - The cloud environment's setup script installs it and sets `DATAVERSE_TELEMETRY_OPT_OUT=1`.
 - The application user was renamed **Power Platform Dev Automation** (Entra app registration and Dataverse app user)
   because the same identity serves other projects.
+
+## 2026-12-07: foreign amounts and date line defaults on the web page
+
+- **The web page takes foreign amounts** (owner; this reverses the 2026-11-28 answer that it would not). During a trip the
+  owner enters spends in THB and wants the trip budget in AUD, so the page saves Original Amount / Currency and an AUD
+  Amount estimated from the currency's exchange rate. The rate lives on `transactioncurrency.exchangerate` (units per
+  1 AUD, the platform's own column, already the project's convention) rather than a new column: THB was set to
+  22.238945 (AUD 312.54 = THB 6,950.56, the owner's figure for a Wise payment). FTs keep row currency AUD, so changing a
+  rate moves nothing already stored. No rate goes into Notes: the estimate is replaced on reconciliation.
+- **Same foreign amount** match: a transaction with a foreign Original Amount and no matches yet pairs with a line of the
+  same original amount and currency (score 0.95, between same amount and the line-original-equals-AUD rule). Confirming
+  it sets Amount to the line's AUD, in `reconcile.py` as for estimated Planned Transaction FTs, and on the page.
+- **Date line defaults**: `<date> [currency] [account] [project]` applies to the lines below until the next date line;
+  a line's own currency, account or project wins and `NoProject` clears the project. A line with a leading date starts
+  without defaults, so a pasted dated line never inherits a trip's currency.
+- Keyword `parking fines` added to Parking Fines: "Parking Fines ..." read as Parking, because a keyword matches whole
+  words and only `Parking Fine` was there.

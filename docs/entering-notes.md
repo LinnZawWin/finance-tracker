@@ -91,7 +91,7 @@ when a keyword and a rule below disagree, the rule below wins for Claude's entri
 | KiwiSaver or other retirement / investment contributions, a voluntary super contribution (its AustralianSuper line is Ignored, see "AustralianSuper and payslips" in `statement-import.md`) | Investment (added 2026-11-24) |
 | Attractions and paid activities: ski lift pass, ski gear hire or upgrade, theme park passes (Disney Premier Access), maze, gondola and luge, thermal park, glowworms, hot tubs; also sports tickets (rare, while travelling) | Activities and Attractions (under Entertainment) |
 | National park entry or park use fee | Parking (Transport) |
-| Club entry, cover charge, cat cafe entry, shisha bar, karaoke | Entertainment |
+| Club entry, bar entry, cover charge, cat cafe entry, shisha bar, karaoke | Entertainment |
 | Ice skating, gym | Sport and Fitness |
 | Clinic, dentist, vaccination, supplements, chemist | Health |
 | Haircut, laser hair removal, cosmetics (own) | Personal Care |

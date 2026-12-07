@@ -875,3 +875,4 @@ repo's `CLAUDE.md`.
 - Keyword `parking fines` added to Parking Fines: "Parking Fines ..." read as Parking, because a keyword matches whole
   words and only `Parking Fine` was there.
 - Keyword `dentist` added to Health (owner, 2026-12-07).
+- Keyword `Bar Entry` added to Entertainment, as Club Entry (owner, 2026-12-07).

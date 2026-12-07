@@ -5,8 +5,9 @@
 
 Run once at the end of a session, after the imports and note entry (statement import rule 10). Steps:
 1. Transfers: two open lines on two of my accounts with opposite amounts within 3 days, both with a transfer
-   description (TRANSFER TO/FROM, PAYMENT TO, BPAY, PayID Payment Received, Money added from, ...). The same
-   Bank Reference or the other account's number in the description wins a tie. A line with two equally good
+   description (TRANSFER TO/FROM, PAYMENT TO, BPAY, PayID Payment Received, Money added from, the AMEX card's
+   DIRECT DEBIT RECEIVED, ...). The same Bank Reference, the other account's number in the description, or a
+   description that names the other account's card (PAYMENT TO AMERICAN EXPRESS) wins over a same-amount rival. A line with two equally good
    counterparts is left and reported. Written as Status = Transfer and Transfer Counterpart on both lines.
 2. Transaction to line, the same candidates as the web page's Reconcile tab: same remaining amount (or the
    same foreign amount and currency for a transaction entered in another currency, whose estimated AUD Amount then
@@ -57,7 +58,7 @@ RULE, CONFIRMED = 859130000, 859130001
 INCOME = 859130001
 CONTAINS, STARTS, EXACT = 859130000, 859130001, 859130002
 TRANSFER_RE = re.compile(r"TRANSFER (TO|FROM)|INTERNET BANKING TRANSFER|PAYMENT TO|BPAY|PAYID PAYMENT RECEIVED|"
-                         r"MONEY ADDED FROM|PAYMENT - THANK YOU|PAYMENT RECEIVED", re.I)
+                         r"MONEY ADDED FROM|PAYMENT - THANK YOU|PAYMENT RECEIVED|DIRECT DEBIT RECEIVED", re.I)
 
 
 def cents(v):

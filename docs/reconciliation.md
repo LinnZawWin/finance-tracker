@@ -8,7 +8,9 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
    - Pair transfers: opposite amount, two of my accounts, within 3 days. Set Status = Transfer and
      Transfer Counterpart on both lines. ANZ shows the same receipt number (Bank Reference) and the other
      account's number (Bank Account **Account Number**) on both sides. Credit card payments and Wise top-ups
-     ("PAYMENT TO" my own name) are transfers too.
+     ("PAYMENT TO" my own name) are transfers too. On the card side the AMEX payment reads "DIRECT DEBIT
+     RECEIVED". A bank line that names the card ("PAYMENT TO AMERICAN EXPRESS") beats a same-amount rival
+     payment to another payee, so `reconcile.py` pairs it without the owner.
    - Exact matches: same amount, date and account.
    - Bank Rules (`lzw_bankrule`) by priority (lowest number first) for payee, description, category and
      share type defaults. The rules are data in Dataverse, not in this repo.

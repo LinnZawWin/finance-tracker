@@ -1,6 +1,6 @@
 """Phase 2f: scheduled flow that turns due Planned Transactions (appointments) into Finance Transactions.
 
-Created OFF, like the Keep flow. Reuses the lzw_FinanceTrackerDataverse connection reference.
+Created OFF, like the Keep flow. Reuses the lzw_MicrosoftDataverse connection reference.
 Appointment Amount convention (after the sign flip of the series): positive = expense, negative = income.
 Finance Transaction gets Amount = abs(Amount) and Type from the sign, or Transfer (with Transfer To) when the
 appointment or its series has Transfer To (2026-11-27).

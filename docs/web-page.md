@@ -86,6 +86,15 @@ Finance Transactions. It has no build step and no dependencies.
   tenant ID and app ID and keeps them in the browser. Never put those values in the file.
 - Sign-in is the owner's own Microsoft account (authorization code flow with PKCE) through the app
   registration "Finance Tracker Web". Rows are created as the owner, not as the automation identity.
+- **Loading** (owner, 2026-12-07): the page shows the Transactions tab at once, its lists filled from the reference data
+  cached in the browser (`ft_ref` in localStorage: accounts, categories with keywords, projects). Add, Delete, Preview,
+  Save all, Load and the Reconcile and Forecast tabs stay disabled until the fresh reference data is in; values typed
+  meanwhile are kept (the lists keep a chosen value when they are refilled).
+- **Expired session** (owner, 2026-12-07): a token is renewed in the background: refresh token, then Microsoft sign-in in
+  a hidden frame with `prompt=none` (`silentSignIn`; the page does nothing when it runs inside that frame). Only when
+  both fail (Microsoft session ended, or the browser blocks the frame's cookies, as Safari does) does the page go to
+  the Microsoft sign-in page, after saving the new transaction and the bulk lines being typed (`ft_draft` in
+  sessionStorage), which come back on return. Returning to the tab renews an expired token straight away.
 - The time part of **Transaction Date** is the order within a day. A new row for today gets the current
   time; for another day, one minute after that day's last row. Reordering hands the day's existing times
   out again in the new order. Bulk entry saves the rows of a day 10 minutes apart in the pasted order

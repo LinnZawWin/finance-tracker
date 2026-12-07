@@ -282,7 +282,9 @@ const OPT = 859130000;                       // option value prefix of the lzw p
 const TYPES = ["Expense", "Income"];
 const SHARES = ["Mine", "Shared with Partner (A)", "All for Partner (AA)", "Paid for Others"];
 const SOURCE = { keep: OPT, manual: OPT + 1 };
-const LS = { cfg: "ft_cfg", tok: "ft_tok" };
+const LS = { cfg: "ft_cfg", tok: "ft_tok", ref: "ft_ref", draft: "ft_draft" };   // ref: cached reference data, so the form shows at once
+// The page also runs inside the hidden sign-in frame (silentSignIn): it must do nothing there.
+const IN_FRAME = window !== window.top;
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -355,21 +357,56 @@ async function finishRedirect() {
   if (!saved || saved.state !== p.get("state")) throw new Error("Sign-in response did not match this browser session. Try again.");
   await tokenRequest({ grant_type: "authorization_code", code: p.get("code"), redirect_uri: redirectUri(), code_verifier: saved.verifier });
 }
+// Sign in again without leaving the page: Microsoft's sign-in in a hidden frame with prompt=none. It works while the
+// Microsoft session is still valid and the browser lets the frame use its cookies; otherwise it fails within 10 seconds.
+async function silentSignIn() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const q = new URLSearchParams({ client_id: cfg.client, response_type: "code", redirect_uri: redirectUri(), scope: scope(),
+    code_challenge: challenge, code_challenge_method: "S256", state, response_mode: "query", prompt: "none" });
+  const f = el("iframe", { "aria-hidden": "true", style: "display:none", src: `${authBase()}/authorize?${q}` });
+  document.body.append(f);
+  let url;
+  try {
+    url = await new Promise((resolve, reject) => {
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        let href = "";
+        try { href = f.contentWindow.location.href; } catch { /* still on Microsoft's page */ }
+        if (href.startsWith(redirectUri()) && /[?&](code|error)=/.test(href)) { clearInterval(iv); resolve(href); }
+        else if (Date.now() - t0 > 10000) { clearInterval(iv); reject(new Error("Silent sign-in timed out.")); }
+      }, 100);
+    });
+  } finally { f.remove(); }
+  const p = new URL(url).searchParams;
+  if (p.get("state") !== state || !p.get("code")) throw new Error(p.get("error_description") || p.get("error") || "Silent sign-in failed.");
+  return tokenRequest({ grant_type: "authorization_code", code: p.get("code"), redirect_uri: redirectUri(), code_verifier: verifier });
+}
+// One renewal at a time, shared by every request waiting for a token: refresh token, then the hidden frame.
+let renewing = null;
+async function renewToken(tok) {
+  if (tok?.refresh) {
+    try { return (await tokenRequest({ grant_type: "refresh_token", refresh_token: tok.refresh })).access; } catch { /* try the frame */ }
+  }
+  try { return (await silentSignIn()).access; } catch { localStorage.removeItem(LS.tok); return null; }
+}
 async function accessToken() {
   let tok = null;
   try { tok = JSON.parse(localStorage.getItem(LS.tok)); } catch { /* ignore */ }
   if (tok && tok.exp > Date.now()) return tok.access;
-  if (tok?.refresh) {
-    try { return (await tokenRequest({ grant_type: "refresh_token", refresh_token: tok.refresh })).access; }
-    catch { localStorage.removeItem(LS.tok); }
-  }
-  return null;
+  if (!tok) return null;
+  renewing ||= renewToken(tok).finally(() => { renewing = null; });
+  return renewing;
 }
 
 // ---------------------------------------------------------------- Dataverse Web API
 async function api(method, path, body) {
   const token = await accessToken();
-  if (!token) { await signIn(); throw new Error("Signing in..."); }
+  if (!token) {   // several requests can fail together: leave for Microsoft sign-in once
+    if (!api.leaving) { api.leaving = true; saveDraft(); await signIn(); }
+    throw new Error("Signing in...");
+  }
   const r = await fetch(`${cfg.url}/api/data/v9.2/${path}`, {
     method, body: body ? JSON.stringify(body) : undefined,
     headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0",
@@ -385,7 +422,7 @@ const SELECT = "lzw_financetransactionid,lzw_name,lzw_transactiondate,lzw_type,l
 const FV = "@OData.Community.Display.V1.FormattedValue";
 
 // ---------------------------------------------------------------- reference data
-const ref = { accounts: [], categories: [], projects: [], aud: null };
+const ref = { accounts: [], categories: [], keywords: [], projects: [], aud: null };
 async function loadReference() {
   const [a, c, p, cur, me] = await Promise.all([
     api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname&$filter=statecode eq 0&$orderby=lzw_name"),
@@ -405,7 +442,13 @@ async function loadReference() {
     .map(w => ({ words: w, id: x.lzw_financecategoryid }))).sort((a, b) => b.words.length - a.words.length || b.words.join(" ").length - a.words.join(" ").length);
   ref.projects = p.value.map(x => ({ id: x.lzw_financeprojectid, name: x.lzw_name }));
   ref.aud = cur.value[0]?.transactioncurrencyid || null;
-  try { const u = await api("GET", `systemusers(${me.UserId})?$select=fullname`); $("who").textContent = u.fullname || ""; } catch { /* optional */ }
+  try { const u = await api("GET", `systemusers(${me.UserId})?$select=fullname`); ref.who = u.fullname || ""; } catch { /* optional */ }
+  try { localStorage.setItem(LS.ref, JSON.stringify(ref)); } catch { /* full or blocked: no cache */ }
+  applyRef();
+}
+// Fill the lists from ref (also from the cached copy at start). A value already chosen is kept.
+function applyRef() {
+  if (ref.who != null) $("who").textContent = ref.who;
   fill($("fType"), TYPES.map((t, i) => ({ id: OPT + i, name: t })), false);
   fill($("fShare"), SHARES.map((t, i) => ({ id: OPT + i, name: t })), false);
   fill($("fAccount"), ref.accounts, true); fill($("rcAccount"), ref.accounts, true); $("rcAccount").options[0].textContent = "All accounts"; fill($("fCategory"), ref.categories, true); fill($("fProject"), ref.projects, true);
@@ -430,9 +473,35 @@ $("fDesc").addEventListener("input", () => {
 });
 $("fCategory").addEventListener("change", () => { autoCat = false; });
 function fill(sel, items, blank) {
+  const keep = sel.value;
   sel.replaceChildren();
   if (blank) sel.append(el("option", { value: "", text: "" }));
   for (const i of items) sel.append(el("option", { value: i.id, text: i.name }));
+  if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+
+// ---------------------------------------------------------------- loading state and draft
+// While the page loads, the form can be filled in but the buttons that need Dataverse are disabled.
+const LOAD_BTNS = ["btnSave", "btnDelete", "btnPreview", "btnBulkSave", "btnLoad"];
+function setLoading(on) {
+  for (const id of LOAD_BTNS) {
+    const b = $(id);
+    if (on) { b.dataset.was = b.disabled ? "1" : ""; b.disabled = true; }
+    else { b.disabled = b.dataset.was === "1"; delete b.dataset.was; }
+  }
+  for (const b of document.querySelectorAll(".tabs button")) if (b.dataset.tab !== "create") b.disabled = on;
+}
+// A new transaction or bulk lines being typed survive a sign-in that has to leave the page.
+const DRAFT_IDS = ["fDate", "fTime", "fDesc", "fPayee", "fAmount", "fType", "fAccount", "fCategory", "fProject", "fShare", "fNotes", "bDate", "bText"];
+function saveDraft() {
+  const d = Object.fromEntries(DRAFT_IDS.filter(id => !(editing && id.startsWith("f"))).map(id => [id, $(id).value]));
+  sessionStorage.setItem(LS.draft, JSON.stringify(d));
+}
+function restoreDraft() {
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(LS.draft)); } catch { /* ignore */ }
+  sessionStorage.removeItem(LS.draft);
+  for (const [id, v] of Object.entries(d || {})) if ($(id) && v) $(id).value = v;
 }
 
 // ---------------------------------------------------------------- list, grouped by day
@@ -1400,18 +1469,33 @@ function showTab(tab) {
 }
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
 (async function start() {
+  if (IN_FRAME) return;
   if (!loadCfg()) return showSetup();
   try {
     await finishRedirect();
-    if (!(await accessToken())) return signIn();
-    $("btnSignOut").classList.remove("hidden");
+    if (!localStorage.getItem(LS.tok)) return signIn();
+  } catch (e) { toast(e.message, true); return showSetup(); }
+  $("btnSignOut").classList.remove("hidden");
+  // Show the form at once from the cached reference data; the buttons wait until the fresh data is in.
+  try { Object.assign(ref, JSON.parse(localStorage.getItem(LS.ref)) || {}); } catch { /* no cache */ }
+  applyRef();
+  const today = new Date();
+  $("qTo").value = ymd(today); $("qFrom").value = ymd(addDays(today, -6)); $("bDate").value = ymd(today);
+  resetForm(); restoreDraft();
+  $("list").replaceChildren(el("p", { class: "muted", text: "Loading..." }));
+  setLoading(true);
+  $("app").classList.remove("hidden");
+  try {
     await loadReference();
-    const today = new Date();
-    $("qTo").value = ymd(today); $("qFrom").value = ymd(addDays(today, -6)); $("bDate").value = ymd(today);
-    resetForm(); $("app").classList.remove("hidden");
+    if (!$("fCategory").value && $("fDesc").value) $("fDesc").dispatchEvent(new Event("input"));   // typed before the keywords were in
+    setLoading(false);
     await loadList();
-  } catch (e) { toast(e.message, true); showSetup(); }
+  } catch (e) { toast(e.message, true); if (e.message !== "Signing in...") showSetup(); }
 })();
+// Coming back to a page left open: renew an expired sign-in in the background before the next save.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !IN_FRAME && cfg) accessToken().catch(() => {});
+});
 </script>
 </body>
 </html>

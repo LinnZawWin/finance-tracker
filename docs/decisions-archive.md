@@ -831,3 +831,14 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - `payslip_link.py --apply`: the Nov payslip's "Superannuation paid" -2,200 paired with the 2 Dec contribution.
 - `reconcile.py --apply` also confirmed Public Transport 1.00 (Kogan, 26 Nov, Translink).
 - The CSV moved on `G:` to `Processed` under its download name.
+
+### Bank Rule lines, 2026-12-08 (owner)
+
+- No FTs from the Bank Rules for lines before April 2026 (owner); outstanding item 3 updated.
+- 1 Apr Wise "Booking.com" -124.23 (USD 85.46): FT "Hotel Utah Green River", Payee Budget Inn (the hotel, not the
+  platform; owner), Accommodation, Mine, MVP Summit 2026 Trip, linked and Reconciled.
+- 2 Dec AMEX "AIRBNB * HMSD24DXH8" -568.47 linked to "Airbnb Choeng Thale Phuket 17 to 22 Dec" (Amount stays my half,
+  568.48). Set back to Partly Reconciled by hand (difference 0.01 until the 16 Feb charge and the friend's 568.50 are
+  linked); Notes say what is still to come. Outstanding item 19.
+- 2 Apr AMEX Uber -35.58: no receipt in Gmail (every other ride has one); left open for the owner to ask Uber
+  (outstanding item 20).

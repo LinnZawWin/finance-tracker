@@ -124,8 +124,10 @@ Pending; a note saying it is for the tax return sets Income Tax, Pending. Amount
   created from the Xero list as Employer, Claimed, with no Paid From or match (no bank lines to reconcile), each in its
   trip project (Sydney Microsoft AI Tour 2024 Trip; New Zealand Palmerston North and Auckland for NZTA and DI Team Event
   2026 Trip; New Zealand Palmerston North and Wellington NZTA NZBAS Trip).
-  The 29 Apr Melbourne ticket (Claim Amount 525.00) and its 11.13 surcharge stay Employer, Pending on purpose: the owner
-  has asked HR about them (2026-11-25).
+  The 29 Apr Melbourne ticket (Claim Amount 525.00, 262.50 received 25 May) and its 11.13 surcharge stay Employer,
+  Pending: the owner lodged the rest on 2026-12-08 as one claim of 273.63 (262.50 + 11.13), expected in the **Savings**
+  account in December 2026. When that credit is imported, link it with `split_match.py` (ticket 262.50, surcharge 11.13),
+  then set both to Claimed and Reconciled by hand.
 - **Income Tax**: no bank line. Set Claim Status = Claimed when the tax return that includes it is lodged.
 - The ATO allows no deduction for what the employer reimburses, so one transaction has one Claim Type.
 A claim paid at another rate than the

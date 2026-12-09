@@ -15,6 +15,7 @@ Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus o
 | 13 | Contract invoices (2026-11-27): the two are Planned Transactions (future estimates). When the flow creates the Transfer FTs of "GST Payment (for 2026-09 income)" (28 Feb 2027) and "Income Tax (for 2026-06 to 2026-09 income)" (24 Nov 2027), add the ATO line and pair it with the bank payment; when the FY2027 assessment arrives, correct the four estimated tax lines and their net Salary FTs ("Contract invoices" in statement-import.md) | Owner, then Claude |
 | 14 | The ATO lines before the bank history (GST paid to the Sep to Nov 2025 quarter, Income tax paid FY2025) stay Unmatched until those Flex Saver statements are imported; then `contract_link.py` pairs them as Transfers | Owner, then Claude |
 | 18 | Melbourne trip claim (2026-12-08): the owner lodged the rest of the 29 Apr ticket and surcharge, 273.63, expected in Savings in December 2026. When imported, link it to the two FTs ("Claims" in reconciliation.md) | Owner, then Claude |
+| 19 | Kogan statement 20 Mar to 21 Apr 2024 is missing (the Inbox file `KoganMoneyBlackCard_20240421.pdf` is a copy of the Feb to Mar 2024 one and was left there). Download the real one and import it: it should take the balance from 1,180.89 to 11,979.50 owed | Owner, then Claude |
 
 Done 2026-12-07: item 17, the Planned Transactions flow converts a non-AUD appointment (the NZD Crunchyroll series)
 to an AUD Finance Transaction itself ("Planned Transactions" in planned-transactions.md); no more hand fixes.

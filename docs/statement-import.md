@@ -127,6 +127,16 @@ Columns: **Transaction Date** is the purchase date ("Effective Date" on ANZ, "Tr
 (a name other than the owner's = supplementary card; those lines are imported like the others).
 **Fee Amount** and **Bank Category** come from Wise. **Bank Reference**: the ANZ receipt number (`#123456`),
 the AMEX Reference, the Wise ID. **Line Number** is the order in the statement, oldest first.
+Kogan statements imported: from the first one (account opened 17 Feb 2024, opening 0) to the latest, apart from
+**20 Mar to 21 Apr 2024**: the file named `KoganMoneyBlackCard_20240421.pdf` is a second copy of the Feb to Mar 2024
+statement, and the real one is missing (closing 1,180.89 Dr, next opening 11,979.50 Dr: a balance transfer, about
+11,947.88, paid off by 8 Oct 2024). The 58 lines of Feb 2024 to Sep 2025 (imported 2026-12-09) have no FTs and were left
+unreconciled (owner: old statements). **Two Kogan PDF layouts**: the statements to Feb 2025 (issued by Citi) print
+"Statement Period dd/mm/yy - dd/mm/yy", one date per line ("Mon dd", no year: the transaction date, no posted date), a
+Reference Number (stored as Bank Reference), amounts "$x cr|dr", and only Opening and Closing Balance (owed printed
+without "Dr"); a foreign line is followed by "Foreign Amount <currency> <amount>" and "AUD x includes International
+Transaction fee AUD y" (Original Amount and Currency, Fee Amount, Notes). `statement_parse.py` reads both; rate-change
+notices without an amount are skipped. A statement without lines (20 Aug to 19 Sep 2025) is still created.
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &

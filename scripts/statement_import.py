@@ -26,7 +26,7 @@ LINES, APPLY, POSSIBLE = sys.argv[1], "--apply" in sys.argv, "--include-possible
 ACCOUNTS = {"x3029": "ANZ Plus Everyday", "x5149": "ANZ Plus Flex Saver", "x3037": "ANZ Plus Growth Saver",
             "AMEX": "AMEX Credit Card", "Kogan": "Kogan Money Black Card", "Wise": "Wise",
             "NZGo": "ANZ NZ Go", "Super": "AustralianSuper", "DeltaInsights": "Delta Insights",
-            "Paxus": "Paxus"}
+            "Paxus": "Paxus", "Platinum": "ANZ Platinum Credit Card"}
 CURRENCY = {"NZGo": "NZD"}  # statement and line currency when not AUD
 SRC = {"PDF": 2, "CSV": 1, "Screenshot": 0, "Sheet": 3}  # statement Source Type; Sheet = Other
 INTERIM = ("Interim: placeholder from a mid-cycle export ({file}), covering {start} to {end}. Updated when the "

@@ -2,7 +2,7 @@
 
     python scripts/statement_parse.py "<inbox folder>" <out folder>
 
-Handles ANZ Plus PDFs (statements and "Transaction List" exports), ANZ New Zealand PDFs ("<account number>_Statement_<date>.pdf",
+Handles ANZ Plus PDFs (statements and "Transaction List" exports), ANZ Platinum credit card PDFs, ANZ New Zealand PDFs ("<account number>_Statement_<date>.pdf",
 NZD), Kogan Money PDFs (the Citi layout to Feb 2025 too), the Kogan app's mid-cycle "Transactions.csv" export (saved as
 "KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv"; its period and opening balance follow the last final Kogan
 statement in Dataverse, read-only) and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
@@ -39,8 +39,13 @@ SKIP = ("Effective Date", "Account Statement", "Date ", "Opening Balance", "Aust
 
 
 def pdf_text(path):
+    def page(pg):
+        try:
+            return pg.extract_text(extraction_mode="layout")
+        except KeyError:  # a blank page without /Contents (ANZ Platinum)
+            return ""
     r = pypdf.PdfReader(path)
-    return "\n".join(f"=== PAGE {i + 1}\n" + pg.extract_text(extraction_mode="layout") for i, pg in enumerate(r.pages))
+    return "\n".join(f"=== PAGE {i + 1}\n" + page(pg) for i, pg in enumerate(r.pages))
 
 
 def anz(path):
@@ -176,6 +181,69 @@ def anz_nz(path):
 FX = {"U.S. Dollar": "USD", "New Zealand Dollar": "NZD", "Euro": "EUR", "Pound Sterling": "GBP", "Yen": "JPY",
       "Japanese Yen": "JPY", "Singapore Dollar": "SGD", "Baht": "THB", "Thai Baht": "THB", "Canadian Dollar": "CAD",
       "Yuan Renminbi": "CNY", "Rupiah": "IDR"}
+
+
+def anz_platinum(path):
+    """ANZ Platinum credit card PDFs ("ANZ Platinum <period end>.pdf"): "STATEMENT PERIOD: dd/mm/yy to dd/mm/yy", one
+    row per line with the processed date, the transaction date and the card used, the amount ("CR" = credit) and the
+    running balance (owed printed positive, a credit balance "CR"). A foreign line is followed by "<amount> <currency>"
+    and a row "INCL OVERSEAS TXN FEE x AUD" (same balance, no amount), which can start the next page."""
+    f = os.path.basename(path)
+    t = pdf_text(path)
+    m = re.search(r"STATEMENT PERIOD: (\d\d)/(\d\d)/(\d\d) to (\d\d)/(\d\d)/(\d\d)", t)
+    ps = dt.date(2000 + int(m[3]), int(m[2]), int(m[1]))
+    pe = dt.date(2000 + int(m[6]), int(m[5]), int(m[4]))
+    def bal(s):  # owed is printed positive, a credit balance "CR"; stored signed like the bank (owed negative)
+        return (money(s[:-2]) if s.endswith("CR") else -money(s)) + 0.0
+    opening = bal(re.search(r"Opening Balance\s+(\$[\d,.]+(?:CR)?)", t)[1])
+    closing = bal(re.search(r"Closing Balance\s+(\$[\d,.]+(?:CR)?)", t)[1])
+    lines, cur, prev = [], None, opening
+    row = re.compile(r"^\s*(\d\d/\d\d/\d{4})\s+(?:(\d\d/\d\d/\d{4})\s+(\d{4})\s+)?(.+?)\s{2,}\$([\d,]+\.\d\d)( CR)?"
+                     r"\s+\$([\d,]+\.\d\d)( CR)?\s*$")
+    for ln in t.splitlines():
+        fee = re.match(r"^\s*\d\d/\d\d/\d{4}\s+INCL OVERSEAS TXN FEE ([\d,.]+) AUD\s+\$([\d,.]+)( CR)?\s*$", ln)
+        if fee:
+            fb = money(fee[2]) if fee[3] else -money(fee[2])
+            if not cur or "fee" in cur or abs(fb - cur["balance"]) > .005:  # a page break can come between them
+                issue(f, f"fee row without a line: {ln.strip()}")
+                continue
+            cur["fee"] = money(fee[1])
+            cur["notes"] = (cur.get("notes", "") + f" Incl overseas transaction fee {fee[1]} AUD").strip()
+            continue
+        mm = row.match(ln)
+        if mm:
+            posted = dt.datetime.strptime(mm[1], "%d/%m/%Y").date()
+            d = dt.datetime.strptime(mm[2], "%d/%m/%Y").date() if mm[2] else posted
+            a = money(mm[5]) if mm[6] else -money(mm[5])
+            b = money(mm[7]) if mm[8] else -money(mm[7])
+            cur = {"date": d.isoformat(), "posted_date": posted.isoformat(), "description": re.sub(r"\s+", " ", mm[4]).strip(),
+                   "amount": a, "balance": b, "line_number": len(lines) + 1}
+            if mm[3]:
+                cur["notes"] = f"Card {mm[3]}"
+            if abs(round(prev + a, 2) - b) > .005:
+                issue(f, f"balance chain break at {posted} {cur['description'][:40]}: {prev} + {a} != {b}")
+            prev = b
+            lines.append(cur)
+            if not (ps <= posted <= pe):
+                issue(f, f"processed date {posted} outside period")
+            continue
+        fx = re.match(r"^\s{20,}([\d,]+(?:\.\d+)?) ([A-Z]{3})\s*$", ln)
+        if fx and cur and "original_currency" not in cur and "fee" not in cur:
+            cur["original_amount"] = money(fx[1]) if cur["amount"] > 0 else -money(fx[1])
+            cur["original_currency"] = fx[2]
+            cur["notes"] = (cur.get("notes", "") + f" {fx[1]} {fx[2]}").strip()
+            continue
+        if fx:
+            issue(f, f"foreign amount without a line: {ln.strip()}")
+    if abs(round(prev - closing, 2)) > .005:
+        issue(f, f"last balance {prev} != closing {closing}")
+    if abs(opening + sum(l["amount"] for l in lines) - closing) > .005:
+        issue(f, f"opening {opening} + lines != closing {closing}")
+    fm = re.search(r"(\d{4})[- ](\d\d)[- ](\d\d)", f)
+    if not fm or dt.date(int(fm[1]), int(fm[2]), int(fm[3])) != pe:
+        issue(f, f"filename date != period end {pe}")
+    return dict(file=f, account="Platinum", kind="PDF", start=ps.isoformat(), end=pe.isoformat(),
+                opening=opening, closing=closing, lines=lines)
 
 
 def kogan_old(path, t):
@@ -380,6 +448,8 @@ for p in sorted(glob.glob(INBOX + "*")):
     b = os.path.basename(p)
     if re.match(r"\d\d-\d{4}-\d{7}-\d\d_Statement_.*\.pdf$", b) or (b.startswith("ANZ NZ Go ") and b.endswith(".pdf")):
         stmts.append(anz_nz(p))
+    elif b.startswith("ANZ Platinum") and b.endswith(".pdf"):
+        stmts.append(anz_platinum(path=p))
     elif b.startswith("ANZ") and b.endswith(".pdf"):
         stmts.append(anz(p))
     elif b.startswith("Kogan") and b.endswith(".pdf"):

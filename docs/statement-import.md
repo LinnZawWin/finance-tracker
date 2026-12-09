@@ -153,6 +153,14 @@ like the bank). A foreign line is followed by "<amount> <currency>" (Original Am
 TXN FEE x AUD" row with no amount (Fee Amount, Notes), which can start the next page. Some PDFs have a blank page that
 pypdf cannot read; `pdf_text()` skips it. `ANZ Platinum Credit Card 2026 01 06.csv` was an app export of 8 Dec 2025 to
 2 Jan 2026 whose 7 rows are all on the PDFs: not imported, moved to `Processed/Mid-cycle`.
+ANZ Plus Flex Saver statements imported: every one from the first (account opened 6 Nov 2024, opening 0) to 30 Nov 2026,
+25 statements, plus the 1 to 9 Dec 2026 Interim placeholder, with no period or balance gap (checked 2026-12-09: opening =
+previous closing, periods join, every line's running balance chains; 297 lines, no Bank Reference twice). The 67 lines of
+Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements); their 17
+"CREDIT INTEREST PAID" lines have no Interest FTs either (rule 11 is for new statements). A mid-cycle Transaction List
+keeps its own line numbers and running balances (posted-date order) when the final statement finds its rows as existing:
+9 rows of the 30 Nov 2026 statement were corrected to the PDF's by hand on 2026-12-09. Check the chain after a final
+statement replaces a placeholder.
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &
@@ -340,7 +348,7 @@ ATO**:
   assessed amount split by Net Amount (cents on the last month), set each Salary FT's Amount to the new net (Invoice +
   GST + tax lines) and its Notes to final, and recalculate the rollups. No new FT.
 - A year's tax is split over its months by Net Amount (cents on the last month): FY2025 = Sep 2024 to Jun 2025,
-  77,415.45 paid 12 Nov 2025 from Flex Saver (no bank line); FY2026 = Jul 2025 to May 2026, 82,434.30
+  77,415.45 paid 12 Nov 2025 (no bank line: the Flex Saver statements, imported from Nov 2024, have no ATO payment before Apr 2026); FY2026 = Jul 2025 to May 2026, 82,434.30
   paid 24 Nov 2026 on AMEX. Jun to Sep 2026 use the sheet's Est. Tax (33,575.00) and are owed.
 - GST quarters follow the sheet's Total GST column (Sep 2024; Oct to Dec 2024; Jan to Mar, Apr to Jun, Jul to Aug,
   Sep to Nov 2025; Dec 2025 to Feb, Mar to May, Jun to Aug 2026). The six payments before the bank history are FTs

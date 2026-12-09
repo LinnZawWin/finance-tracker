@@ -11,8 +11,31 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 8 | Notes waiting for bank lines | Owner, then Claude | Notes before 9 Oct are entered. New rows are reconciled at the end of the next session once their lines are imported |
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
-| 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
+
+2026-12-09: **Old ANZ Plus Everyday statements** (owner): 28 statements, 13 Dec 2023 (account opened, opening 0) to
+31 Mar 2026, 2,409 lines, imported without reconciling (no FTs that far back). All 28 passed the parser's checks (running
+balance on every line, closing balance, filename against period) and joined the existing Apr 2026 statement (closing
+66.95 = its opening). The account now has 36 statements to 30 Nov 2026 with no period or balance gap; December's lines
+come with the next statement. The first run posted one line per request (about 3.5 seconds each) and was stopped after
+372 lines; the rerun found those as existing and wrote the rest in batches. The files were read from the mounted Drive
+folder on the owner's PC (staged into the cloud session) and moved to Processed there by Remote Control.
+
+2026-12-09: **HSBC Everyday Global imported** (owner asked for all 18 statements, no reconciliation: old statements with
+no FTs). New Bank Account and bank "HSBC" (the bank was not in Dataverse). The parser reads columns by x position with
+pdfplumber rather than pypdf text, because HSBC prints a day's balance only on its last line, wraps details over several
+rows and puts the cashback credit for each purchase on its own line; the column position is the only reliable sign. The
+foreign currency sub-accounts are all empty and are not imported. The empty Apr to Nov 2026 statements are created
+(the same `statement_import.py` change as for Kogan below), so the account's periods join without a gap. The lines are
+written with `dv.batch` now: one request per line took about 10 seconds through the proxy (1,125 lines would have taken
+about 3 hours; batched they took 4 minutes).
+
+2026-12-09: **Old Kogan statements** (owner): 13 statements, 17 Feb 2024 to 19 Sep 2025, 106 lines, imported without
+reconciling (no FTs that far back). The Citi-era PDFs (to Feb 2025) have another layout, so `statement_parse.py` got a
+second Kogan parser (`kogan_old`) rather than a separate script; it checks opening + lines = closing, the only totals
+those statements print. `statement_import.py` now also creates a statement that has no lines (otherwise the 20 Aug to
+19 Sep 2025 statement would leave a gap in the period chain). The first download of the 20 Mar to 21 Apr 2024 statement was a copy of Feb to Mar; the owner downloaded the real one
+the same day (48 lines, incl. the 12,000 balance transfer), so the chain now has no gap.
 
 2026-12-07: **Guessed categories confirmed** (owner): all the guesses from the note batches stand as entered, so no data changed. Café "Drinks" and the Lawson "Drink" are Food and Soft Drinks and bar "Drinks" Alcohol; the 31 Aug airport taxi is on Japan Tokyo Trip and its vapes on Payee "Just Vapes"; Washing Machine and Compact Freezer are Home and Hardware; dog hotel deposit Pets; Joy-cons, sleeping bags and Mask Wolf Shopping; Card Game Gambling; the gloves Clothing; Intercom App Access Rent; the BNE to Canberra flight on Canberra Ski Trip; Park Use Fee Travel; Bag for A Gifts; the July flight Flights.
 

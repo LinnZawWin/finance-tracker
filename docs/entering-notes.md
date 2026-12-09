@@ -155,7 +155,8 @@ one Finance Transaction dated at the first charge, linked to every charge line w
 imported. When a friend pays part back, it is a split bill ("Split bills and refunds" in the reconciliation file):
 Amount = my share, Share Type Mine, so it shows in "Owed to me" until the repayment line is linked. 16 Feb 2026
 "Airbnb Choeng Thale Phuket 17 to 22 Dec" (Thailand EDC Trip, AMEX): 1,136.98 = 568.51 (16 Feb) + 568.47 (2 Dec),
-a friend pays 568.50, Amount 568.48. The 16 Feb line is on the statement "AMEX 2026-03-13" (imported 2026-12-09) and still to be linked.
+two friends paid 386.57 and 250.14 (8 Dec, Flex Saver), so my share is 500.27 (about 44%, owner 2026-12-09). All four
+lines linked, Reconciled.
 
 Projects: Start Date and End Date are the travel dates from the owner's Google Calendar "Travel" calendar.
 They are a guide only. Flights, hotels and tickets are often bought earlier, and the Keep note says which

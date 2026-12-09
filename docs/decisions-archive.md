@@ -849,3 +849,16 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   2026-01-13 (242), 2026-02-13 (224), 2026-03-13 (220). Balances chain from 0 to -3,011.54, the opening of AMEX 2026-04-13.
   860 new lines, no existing or possible duplicates. Copied to `Processed` under their new names (cloud session).
 - Not reconciled (owner): no FTs exist for that period.
+
+## 2026-12-09: Flex Saver Transaction List 1 to 9 Dec, Airbnb Phuket settled (cloud session)
+
+- "ANZ Plus Flex Saver 2026-12-01 to 2026-12-09 - Flex Saver x5149 Transaction List" (from `2026-12-10 - Flex Saver
+  x5149 Transaction List.pdf`): 15 lines, 4 new, 11 existing; it updated the 1 to 7 Dec placeholder. Moved on `G:` to
+  `Processed\Mid-cycle` under that name.
+- "Airbnb Choeng Thale Phuket 17 to 22 Dec" (owner): my share about 44%, the rest paid by two friends (8 Dec Flex Saver
+  "PAYMENT FROM" 386.57 and 250.14). Amount 568.48 -> 500.27 (1,136.98 - 636.71), linked the 16 Feb AMEX 568.51 charge
+  and both repayments with `split_match.py`; difference 0, Reconciled. Outstanding item 19 and decisions item 16 closed.
+- Left open: the Flex "PAYMENT TO" own-name lines of 1, 7, 8 and 9 Dec (top-ups; their Wise or other side is not
+  imported yet). `reconcile.py --apply` not run here: other sessions were importing at the same time and its dry run
+  would also have written 335 transfer pairs from their old statements.
+

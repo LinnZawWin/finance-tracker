@@ -189,6 +189,20 @@ Wise (owner's rules, 2026-11-20). Wise is one Bank Account; its export is a tran
   conversion before the row (effective rate, fee included). Without one: the first later conversion, then
   the rate of an AUD-funded card payment in that currency, then a cross rate through another currency's
   conversion. Notes say which rate was used. This applies to USD, NZD, THB, EUR, JPY, CAD and SGD balances.
+  A payment in AUD from a foreign balance (or its foreign-to-AUD share; NZD-funded spends in Australia in 2023) also
+  gives a rate for that currency, like an AUD-funded card payment (2026-12-09).
+- A row paid **in AUD** from a foreign balance (target currency AUD) is exact, not estimated: AUD = (source + fee) x
+  target / source, so the merchant's AUD amount plus the fee at the payment's own rate (2026-12-09).
+- A year's export with no rate for a currency (2021 and 2022 were NZD only) takes it from the other years' exports:
+  `wise_lines.py <csv> <out> --rates <other csv> ...`, used only where the file itself has none; Notes say "from
+  another year's export". Pass the other Processed Wise exports when parsing.
+- Statements imported: "Wise 2021" to "Wise 2025" (858 lines, 2026-12-09, from `Wise <year>.csv`, a full-year export
+  named after the year only) and "Wise 2026". The account opened with the first row, 14 Oct 2021. Those lines have no
+  FTs and were left unreconciled (owner: old statements). The export has no balances, and transfers funded straight
+  from a bank are not in it as money added, so the lines do not add up to the Wise balance: completeness is checked by
+  Wise ID (every non-refunded, non-conversion row of every export is a line, none twice).
+- Original currencies FJD, VND, CZK and TWD were added to Dataverse for these lines (rate = the Wise rate of the last
+  row in that currency); see "Environment" in `CLAUDE.md` for the currency list.
 - A payment split across two balances (the CSV repeats its ID) is one line; Notes list the parts.
 - A transaction hidden in the Wise app is missing from the export: enter it by hand with Bank Reference
   `TRANSFER-<transaction number>` (or the ID the CSV would give), so the next export finds it and does not

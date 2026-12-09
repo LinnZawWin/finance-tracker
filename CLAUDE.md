@@ -189,7 +189,7 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 | `build_appointments.py`, `build_recurring_flow.py` | Planned / Recurring Transactions: columns, rename, forms, views, app and the scheduled flow (created off; an existing flow that is on is left untouched unless `--update-on` is passed). The flow converts a non-AUD appointment to an AUD Finance Transaction |
 | `verify.py [--write-docs]` | Checks everything exists in the solution, regenerates `docs/schema.md` |
 | `statement_parse.py <inbox> <out>` | Parse and check ANZ, ANZ New Zealand, Kogan (both PDF layouts and the app's CSV export), AMEX and HSBC files into lines files (no writes; for a Kogan CSV it reads the last Kogan statement from Dataverse) |
-| `wise_lines.py <csv> <out json>` | Convert the Wise export into AUD lines by the Wise rules below |
+| `wise_lines.py <csv> <out json> [--rates <csv> ...]` | Convert the Wise export into AUD lines by the Wise rules in `docs/statement-import.md` (`--rates`: other years' exports for a currency the file has no rate for) |
 | `super_lines.py <out> <csv> ...`, `payslip_lines.py <out> <pdf> ...` | AustralianSuper CSV exports and payslip PDFs (Delta Insights `DeltaInsights_<yyyy-mm>.pdf`, Paxus `Paxus_<payment date>.pdf` plus its monthly `Paxus_Super_<yyyy-mm>` statements) into a lines folder for `statement_import.py` (no writes to Dataverse; see "AustralianSuper and payslips" and "Paxus pay advices" in `docs/statement-import.md`) |
 | `contract_lines.py <out> <csv> <payments json>`, `contract_link.py <payments json> [--apply]` | Contract invoices from the Fiscal Planner "Salary" sheet into Delta Insights statements, then their net Salary FTs (no GST or tax FTs), the ATO payment transfer pairs and Transfer Planned Transactions for what is owed (see "Contract invoices" in `docs/statement-import.md`; link holds the lock, dry run by default) |
 | `payslip_link.py [--apply]` | Link imported payslips: the net Salary FT (earnings and tax lines; no tax or super FTs, the super line Ignored), and the transfer pairs net pay <-> bank salary line and super paid <-> super contribution; holds the lock (dry run by default) |
@@ -238,7 +238,7 @@ Run them with a Python that has `azure-identity` installed, from the repo root, 
 - Check the real state first with `python scripts/verify.py`. It lists anything missing from the solution.
   It does not yet cover the Planned / Recurring Transaction components.
 - The base currency is AUD (verified 2026-11-15). Scripts and the flow still set AUD on the rows they create.
-  Other currencies: CAD, CNY, EUR, GBP, IDR, JPY, NZD, SGD, THB, USD. Exchange rates are units per 1 AUD and are only changed
+  Other currencies: CAD, CNY, EUR, GBP, IDR, JPY, NZD, SGD, THB, USD, and FJD, VND, CZK, TWD (added 2026-12-09 for old Wise lines, rate = the last Wise rate). Exchange rates are units per 1 AUD and are only changed
   when the owner asks (THB 22.238945 on 2026-12-07); the web page estimates the AUD of a foreign entry from them. The Planned Transactions flow uses the appointment's currency.
 
 ## Parallel sessions

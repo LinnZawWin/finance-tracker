@@ -26,7 +26,8 @@ LINES, APPLY, POSSIBLE = sys.argv[1], "--apply" in sys.argv, "--include-possible
 ACCOUNTS = {"x3029": "ANZ Plus Everyday", "x5149": "ANZ Plus Flex Saver", "x3037": "ANZ Plus Growth Saver",
             "AMEX": "AMEX Credit Card", "Kogan": "Kogan Money Black Card", "Wise": "Wise",
             "NZGo": "ANZ NZ Go", "Super": "AustralianSuper", "DeltaInsights": "Delta Insights",
-            "Paxus": "Paxus", "Platinum": "ANZ Platinum Credit Card"}
+            "Paxus": "Paxus", "HSBC": "HSBC Everyday Global",
+            "Platinum": "ANZ Platinum Credit Card"}
 CURRENCY = {"NZGo": "NZD"}  # statement and line currency when not AUD
 SRC = {"PDF": 2, "CSV": 1, "Screenshot": 0, "Sheet": 3}  # statement Source Type; Sheet = Other
 INTERIM = ("Interim: placeholder from a mid-cycle export ({file}), covering {start} to {end}. Updated when the "
@@ -117,12 +118,12 @@ for s in stmts:
             if line.get(k) is not None:
                 upd[col] = line[k]
         dv.patch(f"lzw_bankstatementlines({row['id']})", upd)
-    for line in res["new"]:
-        b = sc.line_body(line, aid, sid, src, cur)
-        key = b["lzw_duplicatekey"].replace("'", "''")
-        done = lambda: bool(dv.get(f"lzw_bankstatementlines?$select=lzw_bankstatementlineid&$filter="
-                                   f"_lzw_bankstatement_value eq {sid} and lzw_duplicatekey eq '{key}'")["value"])
-        dv.post("lzw_bankstatementlines", b, done=done)
+    def landed(chunk):  # a dropped $batch request: its change set is atomic, so one row tells
+        key = chunk[0][2]["lzw_duplicatekey"].replace("'", "''")
+        return bool(dv.get(f"lzw_bankstatementlines?$select=lzw_bankstatementlineid&$filter="
+                           f"_lzw_bankstatement_value eq {sid} and lzw_duplicatekey eq '{key}'")["value"])
+    dv.batch([("POST", "lzw_bankstatementlines", sc.line_body(line, aid, sid, src, cur)) for line in res["new"]],
+             done=landed)
     written.append(sid)
     print(f"    written: statement {sid}, {len(res['new'])} lines")
 print("TOTAL", tot, "(written)" if APPLY else "(dry run)")

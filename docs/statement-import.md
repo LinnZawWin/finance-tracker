@@ -19,6 +19,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | Kogan | `KoganMoneyBlackCard_<yyyymmdd of period end>.pdf` |
 | ANZ Platinum credit card | `ANZ Platinum <period end>.pdf` (the bank's download is `ANZ Platinum Credit Card <yyyy mm dd>.pdf`, which can be a day or two off the period end) |
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
+| HSBC Everyday Global | `HSBC <period end> - Everyday Global Statement.pdf` |
 | Wise | `Wise <year> (until <Mon>).csv` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
 | Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
@@ -26,6 +27,8 @@ parser reads these names, and the Bank Statement is named after the file (withou
 **Recognising the inbox files** (owner, 2026-12-06): the banks' download names say little, so:
 - `Transactions*.csv` (for example `Transactions.csv`) is the **Kogan** mid-cycle (interim) export from the Kogan app.
 - `activity*.xlsx` (for example `activity (2).xlsx`) is the **AMEX** current-cycle (interim) export.
+- `HSBC <yyyy mm dd>.pdf` (for example `HSBC 2026 11 19.pdf`) is the **HSBC** Everyday Global monthly statement,
+  dated its period end.
 - `<date> - Flex Saver x5149 Transaction List.pdf` (and the same for the other ANZ Plus accounts) is the ANZ Plus
   "Transaction List" mid-cycle export; name it after its period (`Commencing` to the day before `generated on`).
 
@@ -136,6 +139,11 @@ Reference Number (stored as Bank Reference), amounts "$x cr|dr", and only Openin
 without "Dr"); a foreign line is followed by "Foreign Amount <currency> <amount>" and "AUD x includes International
 Transaction fee AUD y" (Original Amount and Currency, Fee Amount, Notes). `statement_parse.py` reads both; rate-change
 notices without an amount are skipped. A statement without lines (20 Aug to 19 Sep 2025) is still created.
+ANZ Plus Everyday statements imported: every one from the first (account opened 13 Dec 2023, opening 0) to 30 Nov 2026,
+36 statements, with no period or balance gap (checked 2026-12-09: opening = previous closing, periods join, every line's
+running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
+unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
+renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
 ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
 Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
 (closing 0), 1,006 lines, no period or balance gap. No FTs; left unreconciled (owner: old statements). The PDF prints a
@@ -162,6 +170,22 @@ in NZD (row currency NZD, Allocated Amount = the line amount) and the rollup con
 so the difference is 0. `reconcile.py` finds no candidate for these (AUD Amount against an NZD line): link them
 by hand (Method Manual) and check the difference after the rollup. `split_match.py` compares the NZD line with the AUD
 Amount, so it reports a false difference and sets Partly Reconciled: set Reconciled by hand when the rollup gives 0.
+
+HSBC (2026-12-09): Bank Account **HSBC Everyday Global** (short name `HSBC`, bank "HSBC", Everyday, AUD), opened
+19 May 2025 (first statement opening 0). `statement_parse.py` reads the PDF with pdfplumber by column position
+(Debits / Credits / Balance) and checks the running balance at every printed balance, the "Transaction Total" and the
+"Transaction Number" rows; it needs no Dataverse sign-in. Periods are printed "from <start> to <end>" and share the
+boundary day with the previous statement (19 Jun to 18 Jul, 18 Jul to 19 Aug), so a 0-day step is not a gap for HSBC; the
+first statement prints only its end, so its start is its first line (19 May 2025). From Sep 2025 the statement also lists
+empty sub-accounts in CAD, CNY, EUR, GBP, HKD, JPY, NZD, SGD and USD: only the AUD section is imported, and the parser
+reports a foreign section with transactions. Lines: every purchase earns a separate **2% cashback** credit line
+("<ddMONyy> <code> <time> <merchant> 2% Cashback - Enjoy ..."); "RTP" lines are PayID / Osko transfers, with Bank
+Reference = the end-to-end id (`ANZBAU3L...`, `HKBAAU2S...`). Transaction Date = the date in the details (RTP
+`19MAY2025 09:34:56`, cashback `20MAY25`); an EFTPOS purchase takes the date of the cashback line with the same 6-digit
+code; else the statement date. Posted Date = the statement date. A statement with no lines is still created, so the
+periods have no gap. Statements imported: 19 May 2025 to 19 Nov 2026 (18, 1,125 lines). The balance was emptied on
+6 Mar 2026 (closing 0 from the 19 Mar 2026 statement on) and Apr to Nov 2026 have no lines. The lines have no FTs and were
+left unreconciled (owner: old statements).
 
 Wise (owner's rules, 2026-11-20). Wise is one Bank Account; its export is a transaction list, not a statement:
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
@@ -256,7 +280,7 @@ and `payslip_link.py --apply`.
 | `Paxus_<payment date>` (one per pay advice, dated the Payment Date, period = the week to the item date) | `Salary & Wages - Brisbane City Council Standard <hours> x <rate>`, Bank Category "Gross income" | + | FT "Salary" (**net**, as for Delta Insights) |
 | | `Tax - PAYG`, Bank Category "Income tax" | - | the same Salary FT |
 | | `Superannuation - Australian Super`, Bank Category "Employer super" | + | none: Status Ignored |
-| | `Net pay - bank` | - | the bank salary line: none (bank history starts 2026), stays Unmatched |
+| | `Net pay - bank` | - | the Everyday "PAY/SALARY FROM PAXUS AUSTRALIA" line (imported 2026-12-09, 35 lines from 22 Dec 2023); not paired yet (outstanding item 20) |
 | `Paxus_Super_<yyyy-mm>` (dated the AustralianSuper contribution) | `Superannuation paid - Australian Super <yyyy-mm>` | - | Transfer Counterpart: the AustralianSuper "Contribution - Employer - PAXUS AUSTRALIA PTY LIMITED" line whose Notes give that payment period |
 
 - Paxus paid super **monthly**: one contribution for the pay advices paid in a calendar month (the advice's "Period TD"

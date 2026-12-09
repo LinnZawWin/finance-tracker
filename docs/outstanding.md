@@ -3,7 +3,7 @@
 Open items. Part of the project rules: read with [../CLAUDE.md](../CLAUDE.md).
 
 Details and reasoning are in [decisions.md](decisions.md). State as of 2026-12-03:
-Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus older notes as listed in item 8); bank lines go back to March.
+Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus older notes as listed in item 8); bank lines go back to March (ANZ Plus Everyday to Dec 2023, Kogan to Feb 2024, AMEX to Oct 2025, HSBC to May 2025).
 
 | # | Item | Who |
 |---|---|---|
@@ -14,6 +14,7 @@ Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus o
 | 12 | The ticket sale row (26 Jun, Amount 0, Partly Reconciled) waits for the earlier ticket resale payment to me: the owner will find that statement and import it | Owner, then Claude |
 | 13 | Contract invoices (2026-11-27): the two are Planned Transactions (future estimates). When the flow creates the Transfer FTs of "GST Payment (for 2026-09 income)" (28 Feb 2027) and "Income Tax (for 2026-06 to 2026-09 income)" (24 Nov 2027), add the ATO line and pair it with the bank payment; when the FY2027 assessment arrives, correct the four estimated tax lines and their net Salary FTs ("Contract invoices" in statement-import.md) | Owner, then Claude |
 | 14 | The ATO lines before the bank history (GST paid to the Sep to Nov 2025 quarter, Income tax paid FY2025) stay Unmatched until those Flex Saver statements are imported; then `contract_link.py` pairs them as Transfers | Owner, then Claude |
+| 20 | Paxus net pay: the Everyday statements now go back to Dec 2023, so the 35 "PAY/SALARY FROM PAXUS AUSTRALIA" lines (22 Dec 2023 to 16 Sep 2024) could be paired as Transfers with the Paxus `Net pay - bank` lines (the pay advices before 13 Dec 2023 were paid elsewhere). Not done: the owner asked for no reconciliation of the old statements | Owner, then Claude |
 | 18 | Melbourne trip claim (2026-12-08): the owner lodged the rest of the 29 Apr ticket and surcharge, 273.63, expected in Savings in December 2026. When imported, link it to the two FTs ("Claims" in reconciliation.md) | Owner, then Claude |
 
 Done 2026-12-07: item 17, the Planned Transactions flow converts a non-AUD appointment (the NZD Crunchyroll series)

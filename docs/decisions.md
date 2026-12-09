@@ -14,6 +14,12 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
+2026-12-09: **Old Kogan statements** (owner): 12 statements, 17 Feb 2024 to 19 Sep 2025, 58 lines, imported without
+reconciling (no FTs that far back). The Citi-era PDFs (to Feb 2025) have another layout, so `statement_parse.py` got a
+second Kogan parser (`kogan_old`) rather than a separate script; it checks opening + lines = closing, the only totals
+those statements print. `statement_import.py` now also creates a statement that has no lines (otherwise the 20 Aug to
+19 Sep 2025 statement would leave a gap in the period chain). The Apr 2024 statement is missing (outstanding item 19).
+
 2026-12-07: **Guessed categories confirmed** (owner): all the guesses from the note batches stand as entered, so no data changed. Café "Drinks" and the Lawson "Drink" are Food and Soft Drinks and bar "Drinks" Alcohol; the 31 Aug airport taxi is on Japan Tokyo Trip and its vapes on Payee "Just Vapes"; Washing Machine and Compact Freezer are Home and Hardware; dog hotel deposit Pets; Joy-cons, sleeping bags and Mask Wolf Shopping; Card Game Gambling; the gloves Clothing; Intercom App Access Rent; the BNE to Canberra flight on Canberra Ski Trip; Park Use Fee Travel; Bag for A Gifts; the July flight Flights.
 
 2026-12-06: **Grocery as the description** (owner): "Grocery" was already the note word mapped to the Groceries category

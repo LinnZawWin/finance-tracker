@@ -247,6 +247,93 @@ def anz_platinum(path):
                 opening=opening, closing=closing, lines=lines)
 
 
+def anz_access(path):
+    """ANZ Access Advantage (classic ANZ) PDFs ("ANZ Access Advantage Personal <period end>.pdf"), read with pdfplumber:
+    "dd MONTH yyyy TO dd MONTH yyyy", rows "dd MON <details> <withdrawal> <deposit> <balance>" where the empty column
+    is printed as the word "blank" and a zero balance is left out; year rows ("2024 blank") between them. Continuation
+    rows add to the details, "EFFECTIVE DATE dd MON yyyy" is the purchase date and "<amount> <cur> INC O/S FEE $x" a
+    foreign purchase. Consecutive periods share their boundary day (statement 1 ends 08 Jan, statement 2 starts 08 Jan)."""
+    import pdfplumber
+    f = os.path.basename(path)
+    with pdfplumber.open(path) as pdf:
+        t = "\n".join(pg.extract_text() or "" for pg in pdf.pages)
+    MONTHS = {m.upper(): i + 1 for i, m in enumerate("January February March April May June July August September "
+                                                      "October November December".split())}
+    m = re.search(r"(\d\d) ([A-Z]+) (\d{4}) TO (\d\d) ([A-Z]+) (\d{4})", t)
+    ps = dt.date(int(m[3]), MONTHS[m[2]], int(m[1]))
+    pe = dt.date(int(m[6]), MONTHS[m[5]], int(m[4]))
+    hdr = {k: money(re.search(k + r":[^$]{0,40}?\$([\d,.]+)", t)[1]) for k in
+           ("Opening Balance", "Total Deposits", "Total Withdrawals", "Closing Balance")}
+    opening, closing = hdr["Opening Balance"], hdr["Closing Balance"]
+    acct = re.search(r"Account Number\s+(\d{4}-\d{5})", t)[1]
+    body = t[:t.index("TOTALS AT END OF PERIOD")]
+    num = r"[\d,]+\.\d\d"
+    row = re.compile(rf"^(\d\d) ([A-Z]{{3}}) (.+?)((?: (?:blank|{num}))+)$")
+    stop = ("blank", "Page ", "XPRCAP", "ANZ ACCESS ADVANTAGE", "Account Number", "Date Transaction", "Please retain",
+            "TOTALS")
+    lines, cur, prev, year = [], None, opening, ps.year
+    for ln in body.splitlines():
+        ln = ln.strip()
+        ym = re.match(r"^(\d{4}) blank", ln)
+        if ym:
+            year, cur = int(ym[1]), None
+            continue
+        mm = row.match(ln)
+        if mm and "OPENING BALANCE" not in mm[3] and "CLOSING ACCOUNT BALANCE" not in mm[3]:
+            toks = mm[4].split()
+            d = dt.date(year, MON[mm[2].title()], int(mm[1]))
+            if toks[-1] != "blank" and len(toks) >= 2 and toks[-2] != "blank" or len(toks) == 3:
+                bal, amt_toks = money(toks[-1]), toks[:-1]
+            else:
+                bal, amt_toks = 0.0, toks  # a zero balance is not printed
+            if amt_toks == ["blank", amt_toks[-1]] and amt_toks[-1] != "blank":
+                a = money(amt_toks[-1])
+            elif len(amt_toks) == 2 and amt_toks[1] == "blank":
+                a = -money(amt_toks[0])
+            else:  # "<amount> <balance>": the side follows from the balance
+                a = round(bal - prev, 2)
+                if abs(abs(a) - money(amt_toks[0])) > .005:
+                    issue(f, f"cannot place amount on {d} {mm[3][:40]}")
+            if abs(round(prev + a, 2) - bal) > .005:
+                issue(f, f"balance chain break at {d} {mm[3][:40]}: {prev} + {a} != {bal}")
+            prev = bal
+            cur = {"date": d.isoformat(), "posted_date": d.isoformat(), "description": mm[3].strip(), "amount": a,
+                   "balance": bal, "line_number": len(lines) + 1}
+            lines.append(cur)
+            if not (ps <= d <= pe):
+                issue(f, f"posted date {d} outside period")
+            continue
+        if not cur or not ln or ln.startswith(stop) or re.match(r"^\d\d [A-Z]{3} ", ln):
+            cur = None
+            continue
+        em = re.match(r"^EFFECTIVE DATE (\d\d) ([A-Z]{3}) (\d{4})$", ln)
+        fx = re.match(r"^([\d,]+\.\d\d) ([A-Z]{3}) INC O/S FEE \$([\d,.]+)$", ln)
+        if em:
+            cur["date"] = dt.date(int(em[3]), MON[em[2].title()], int(em[1])).isoformat()
+        elif fx:
+            cur["original_amount"] = money(fx[1]) if cur["amount"] > 0 else -money(fx[1])
+            cur["original_currency"] = fx[2]
+            cur["fee"] = money(fx[3])
+            cur["notes"] = f"{fx[1]} {fx[2]} incl overseas transaction fee {fx[3]} AUD"
+        else:
+            cur["description"] += " " + ln
+    for l in lines:
+        rm = re.search(r"(?:PAYMENT|TRANSFER) (\d{6})\b", l["description"])
+        if rm:
+            l["bank_reference"] = rm[1]
+    if abs(prev - closing) > .005:
+        issue(f, f"last balance {prev} != closing {closing}")
+    dep = round(sum(l["amount"] for l in lines if l["amount"] > 0), 2)
+    wd = round(-sum(l["amount"] for l in lines if l["amount"] < 0), 2)
+    if abs(dep - hdr["Total Deposits"]) > .005 or abs(wd - hdr["Total Withdrawals"]) > .005:
+        issue(f, f"deposits {dep} / withdrawals {wd} != header {hdr['Total Deposits']} / {hdr['Total Withdrawals']}")
+    fm = re.search(r"(\d{4})[- ](\d\d)[- ](\d\d)", f)
+    if not fm or dt.date(int(fm[1]), int(fm[2]), int(fm[3])) != pe:
+        issue(f, f"filename date != period end {pe}")
+    return dict(file=f, account="AccessPersonal", kind="PDF", start=ps.isoformat(), end=pe.isoformat(),
+                opening=opening, closing=closing, lines=lines)
+
+
 def kogan_old(path, t):
     """Kogan PDFs issued by Citi to Feb 2025: "Statement Period dd/mm/yy - dd/mm/yy", one date per line ("Mon dd",
     no year; the transaction date), a Reference Number, amounts "$x cr|dr", balances owed printed positive, and only
@@ -583,6 +670,8 @@ for p in sorted(glob.glob(INBOX + "*")):
     b = os.path.basename(p)
     if re.match(r"\d\d-\d{4}-\d{7}-\d\d_Statement_.*\.pdf$", b) or (b.startswith("ANZ NZ Go ") and b.endswith(".pdf")):
         stmts.append(anz_nz(p))
+    elif b.startswith("ANZ Access Advantage") and b.endswith(".pdf"):
+        stmts.append(anz_access(p))
     elif b.startswith("ANZ Platinum") and b.endswith(".pdf"):
         stmts.append(anz_platinum(path=p))
     elif b.startswith("ANZ") and b.endswith(".pdf"):
@@ -599,7 +688,7 @@ stmts = [s for s in stmts if s]
 for acc, grp in groupby(sorted(stmts, key=lambda s: (s["account"], s["start"])), key=lambda s: s["account"]):
     g = list(grp)
     for a, b in zip(g, g[1:]):
-        if (dt.date.fromisoformat(b["start"]) - dt.date.fromisoformat(a["end"])).days != (0 if acc == "HSBC" else 1):
+        if (dt.date.fromisoformat(b["start"]) - dt.date.fromisoformat(a["end"])).days != (0 if acc in ("HSBC", "AccessPersonal") else 1):
             issue(b["file"], f"gap/overlap: previous ends {a['end']}, this starts {b['start']}")
         if a["closing"] is not None and abs(a["closing"] - b["opening"]) > .005:
             issue(b["file"], f"opening {b['opening']} != previous closing {a['closing']}")

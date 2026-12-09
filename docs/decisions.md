@@ -11,7 +11,6 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 8 | Notes waiting for bank lines | Owner, then Claude | Notes before 9 Oct are entered. New rows are reconciled at the end of the next session once their lines are imported |
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
-| 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
 2026-12-09: **Old ANZ Plus Everyday statements** (owner): 28 statements, 13 Dec 2023 (account opened, opening 0) to

@@ -31,5 +31,4 @@ payments of that financial year. Later the same day (owner): the web page will n
 (transfers come from statement imports; foreign spends stay in the notes and are entered with the Wise import through
 Claude Code); "Hotel Deposit" was a card hold that was cancelled, so nothing to enter; the 24 Oct "Taxi from Home to
 Airport" was put back on China Yunnan Trip, Mine.
-| 19 | Airbnb Choeng Thale Phuket 17 to 22 Dec (16 Feb FT, my half 568.48): the 2 Dec charge 568.47 is linked; still to link the 16 Feb 568.51 charge (imported 2026-12-09 on "AMEX 2026-03-13") and a friend's 568.50 repayment, due later in Dec 2026. Partly Reconciled until then | Owner, then Claude |
 | 20 | AMEX 2 Apr 2026 "UBER TRIP HELP.UBER.COM" -35.58 (reference AT260930003000010285332): the owner does not recognise it and Gmail has no Uber receipt for it (none between 23 Mar and 18 Apr). Owner to ask Uber (app: Help, then the trip or "I don't recognise a charge"), then AMEX if Uber cannot explain it. No FT until then | Owner |

@@ -58,6 +58,9 @@ for s in stmts:
           f"update={len(res['update'])} possible={len(res['possible'])}")
     for line, row in res["possible"]:
         print(f"    CHECK {line['date']} {line['amount']:.2f} {line['description']} vs {row['amount']} {row['description']}")
+    for line, row in res["update"]:
+        if row.get("pending"):
+            print(f"    POSTS {row['date']} {row['amount']:.2f} {row['description']} -> {line['date']} {line['amount']:.2f}")
     if POSSIBLE:
         res["new"] += [line for line, _ in res["possible"]]
     found = dv.get(f"lzw_bankstatements?$select=lzw_bankstatementid&$filter=lzw_name eq '{name.replace(chr(39), chr(39) * 2)}'"
@@ -104,8 +107,11 @@ for s in stmts:
     src = "Generated" if s["kind"] == "Sheet" else s["kind"] if s["kind"] in SRC else "CSV"
     for line, row in res["update"]:
         upd = {"lzw_name": line["description"][:500], "lzw_source": sc.O + sc.SOURCES.index(src),
-               "lzw_transactiondate": line["date"],
-               "lzw_duplicatekey": sc.duplicate_key(line)}
+               "lzw_transactiondate": line["date"], "lzw_ispending": bool(line.get("pending")),
+               "lzw_duplicatekey": sc.duplicate_key(line),
+               "lzw_BankStatement@odata.bind": f"/lzw_bankstatements({sid})"}
+        if sc.cents(line["amount"]) != sc.cents(row["amount"]):  # a pending amount that changed when it posted
+            upd["lzw_amount"] = line["amount"]
         for k, col in (("posted_date", "lzw_posteddate"), ("balance", "lzw_runningbalance"),
                        ("line_number", "lzw_linenumber")):
             if line.get(k) is not None:

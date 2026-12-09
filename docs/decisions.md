@@ -909,3 +909,10 @@ name, `seed.py` seeds "Salary" (so a rerun does not create the old one again), a
 still lists "Salary and Contract Income" in `FC.planned`; harmless (that list filters expenses and Salary is income), so it
 was left until the next web change.
 
+
+**Pending lines replaced when they post** (owner, 2026-12-09). Is Pending existed but no import cleared it, and a
+pending screenshot row was only replaced on the same date and amount, so a line that posted on a later date (Kogan dates
+by processed date) or for another amount (a hold, a tip) was created again. `statement_compare.compare()` now matches a
+pending row to its posted line within -1 to +7 days (same amount first, then same description), closest date first,
+and `statement_import.py` updates it (date, amount, Is Pending = No, statement). Seven days covers the posting delays
+seen so far; a pending row older than that stays in "Pending Lines" for a manual check rather than risk a wrong pair.

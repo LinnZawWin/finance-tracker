@@ -19,6 +19,10 @@ Rules
 - A mid-cycle export (ANZ Transaction List) stores a line under its posted date; the statement gives the
   effective date. An existing row dated the line's posted date, with the same amount and description (or the
   same Bank Reference), is that line: it is updated and redated to the effective date (Posted Date kept).
+- A pending row (Is Pending = Yes, usually typed from a screenshot) is replaced by the line that posts it: the same
+  amount dated 1 day before to PENDING_DAYS after it, else the same description in that window (the amount
+  changed, a hold or a tip), the closest date first. The row is updated (date, amount, description, Posted Date,
+  Is Pending = No) and keeps its links. load_existing() reads PENDING_DAYS before the period for this.
 - A leftover that shares date + amount (different description) or date + description (different
   amount) with an unused existing row is flagged as a possible duplicate and is not written
   unless statement_import.py gets --include-possible.
@@ -27,11 +31,14 @@ import argparse
 import json
 import re
 
+import datetime
+
 import dv
 import spec
 
 O = spec.OPT
 SOURCES = ["Screenshot", "CSV", "PDF", "Generated"]
+PENDING_DAYS = 7  # a pending line posts within this many days of its pending date
 
 
 def norm(text):
@@ -67,6 +74,7 @@ def currency_id(iso):
 
 
 def load_existing(account_id, start, end):
+    start = (datetime.date.fromisoformat(start) - datetime.timedelta(days=PENDING_DAYS)).isoformat()  # pending rows
     rows = dv.get_all(
         "lzw_bankstatementlines?$select=lzw_bankstatementlineid,lzw_name,lzw_transactiondate,lzw_amount,"
         "lzw_runningbalance,lzw_source,lzw_ispending,lzw_bankreference,lzw_posteddate"
@@ -74,7 +82,8 @@ def load_existing(account_id, start, end):
         f"lzw_transactiondate ge {start} and lzw_transactiondate le {end}")
     return [{"id": r["lzw_bankstatementlineid"], "date": r["lzw_transactiondate"][:10], "amount": r["lzw_amount"],
              "description": r["lzw_name"], "balance": r.get("lzw_runningbalance"), "source": r.get("lzw_source"),
-             "ref": r.get("lzw_bankreference"), "posted": (r.get("lzw_posteddate") or "")[:10] or None, "used": False} for r in rows]
+             "ref": r.get("lzw_bankreference"), "posted": (r.get("lzw_posteddate") or "")[:10] or None,
+             "pending": bool(r.get("lzw_ispending")), "used": False} for r in rows]
 
 
 def compare(incoming, existing, is_pdf, over_screenshots=False):
@@ -116,15 +125,37 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
                 and norm(r["description"]) == norm(line["description"]) and same_ref(line, r))
             (out["update"].append((line, row)) if row else rest.append(line))
         incoming, rest = rest, []
-    for line in incoming:  # 1. exact matches, counted one for one
+    for line in incoming:  # 1. exact matches, counted one for one (a pending row that has now posted: update it)
         row = take(lambda r: r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
                    and norm(r["description"]) == norm(line["description"]) and same_balance(line, r))
-        (out["existing"] if row else rest).append(line)
+        if row and row.get("pending") and not line.get("pending"):
+            out["update"].append((line, row))
+        else:
+            (out["existing"] if row else rest).append(line)
     if is_pdf:  # 1b. same day, amount and description, running balance differs (the export orders a day's lines
         incoming, rest = rest, []  # differently): the same line, counted one for one
         for line in incoming:
             row = take(lambda r: r["date"] == line["date"] and cents(r["amount"]) == cents(line["amount"])
                        and norm(r["description"]) == norm(line["description"]) and same_ref(line, r))
+            (out["update"].append((line, row)) if row else rest.append(line))
+    def posts(line, row):  # days from the pending row's date to the line's date, within the window
+        days = (datetime.date.fromisoformat(line["date"]) - datetime.date.fromisoformat(row["date"])).days
+        return row.get("pending") and not line.get("pending") and -1 <= days <= PENDING_DAYS
+
+    def closest(line, pred):
+        rows = [r for r in existing if not r["used"] and posts(line, r) and pred(r)]
+        if not rows:
+            return None
+        row = min(rows, key=lambda r: abs((datetime.date.fromisoformat(line["date"])
+                                           - datetime.date.fromisoformat(r["date"])).days))
+        row["used"] = True
+        return row
+
+    for same in (lambda l, r: cents(r["amount"]) == cents(l["amount"]),  # 1c. a pending row posts: same amount,
+                 lambda l, r: norm(r["description"]) == norm(l["description"])):  # else same description
+        incoming, rest = rest, []
+        for line in incoming:
+            row = closest(line, lambda r: same(line, r))
             (out["update"].append((line, row)) if row else rest.append(line))
     if is_pdf or over_screenshots:  # 2. a PDF finalises earlier screenshot / CSV rows; a CSV export, screenshot rows
         left = []

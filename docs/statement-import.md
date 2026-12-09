@@ -92,6 +92,12 @@ remind the owner to delete the inbox originals by hand (owner, 2026-12-03).
    **Line Number** otherwise, to separate identical lines.
 6. A **PDF or spreadsheet statement is final**: update the matching screenshot rows (description, balance) and
    create only the leftovers.
+   **Pending lines** (owner, 2026-12-09): a line still pending in the app is typed with `"pending": true` (Is Pending =
+   Yes, view "Pending Lines"). The import that brings the posted line updates that row instead of creating another:
+   same amount dated 1 day before to 7 days after the pending date, else the same description in that window (the
+   amount changed: a hold or a tip), the closest date first. It sets the final date, amount, description, Posted Date,
+   Is Pending = No and the new statement, and keeps the row's links; the dry run lists each as `POSTS`. A pending row
+   that matches nothing stays and is reported by the "Pending Lines" view: delete it by hand if the charge was dropped.
 7. Flag description or amount differences as **possible duplicates**.
 8. Show a summary (new, existing, possible duplicates) **before writing**.
 9. Parse with `scripts/statement_parse.py` and `scripts/wise_lines.py`, then compare and write with

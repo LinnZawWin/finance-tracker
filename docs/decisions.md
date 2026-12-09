@@ -21,6 +21,12 @@ come with the next statement. The first run posted one line per request (about 3
 372 lines; the rerun found those as existing and wrote the rest in batches. The files were read from the mounted Drive
 folder on the owner's PC (staged into the cloud session) and moved to Processed there by Remote Control.
 
+2026-12-09: **ANZ Plus Growth Saver ("ANZ Save") Dec 2023 to Mar 2026 imported** (owner asked for all 28 statements, no
+reconciliation: old statements with no FTs). 151 lines; the account's 36 statements now join from opening (13 Dec 2023, 0)
+to 30 Nov 2026 with every running balance chaining. Import rule 11 (an FT for every interest credit) was not applied to
+these old lines, as for the other old imports: the owner wants no FTs for them yet. Files read through the Drive connector
+in the cloud session and moved to Processed by Remote Control on the owner's PC.
+
 2026-12-09: **HSBC Everyday Global imported** (owner asked for all 18 statements, no reconciliation: old statements with
 no FTs). New Bank Account and bank "HSBC" (the bank was not in Dataverse). The parser reads columns by x position with
 pdfplumber rather than pypdf text, because HSBC prints a day's balance only on its last line, wraps details over several

@@ -143,6 +143,11 @@ ANZ Plus Everyday statements imported: every one from the first (account opened 
 running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
 unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
 renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
+ANZ Plus Growth Saver ("ANZ Save") statements imported: every one from the first (account opened 13 Dec 2023, opening 0)
+to 30 Nov 2026, 36 statements, 250 lines, with no period or balance gap (checked 2026-12-09). The first line is 8 Oct 2024
+(Dec 2023 to Sep 2024 have no lines and are created empty). The 151 lines of Oct 2024 to Mar 2026 (imported 2026-12-09)
+have no FTs, not even for their interest credits, and were left unreconciled (owner: old statements). The statements to
+Dec 2024 were downloaded as `ANZ Save <yyyy-mm>.pdf` and renamed by the period end printed on them.
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &

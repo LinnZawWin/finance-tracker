@@ -17,6 +17,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | ANZ Plus Growth Saver | `ANZ Save <period end> - Growth Saver x3037 Statement.pdf` |
 | AMEX | `AMEX <period end>.xlsx` |
 | Kogan | `KoganMoneyBlackCard_<yyyymmdd of period end>.pdf` |
+| ANZ Platinum credit card | `ANZ Platinum <period end>.pdf` (the bank's download is `ANZ Platinum Credit Card <yyyy mm dd>.pdf`, which can be a day or two off the period end) |
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
 | HSBC Everyday Global | `HSBC <period end> - Everyday Global Statement.pdf` |
 | Wise | `Wise <year> (until <Mon>).csv` |
@@ -143,6 +144,15 @@ ANZ Plus Everyday statements imported: every one from the first (account opened 
 running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
 unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
 renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
+ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
+Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
+(closing 0), 1,006 lines, no period or balance gap. No FTs; left unreconciled (owner: old statements). The PDF prints a
+processed date, a transaction date (Transaction Date; the processed date is Posted Date), the card used (Notes "Card 4979"
+or "Card 4961"), the amount with "CR" for credits and the running balance (owed positive, "CR" in credit; stored signed
+like the bank). A foreign line is followed by "<amount> <currency>" (Original Amount and Currency) and an "INCL OVERSEAS
+TXN FEE x AUD" row with no amount (Fee Amount, Notes), which can start the next page. Some PDFs have a blank page that
+pypdf cannot read; `pdf_text()` skips it. `ANZ Platinum Credit Card 2026 01 06.csv` was an app export of 8 Dec 2025 to
+2 Jan 2026 whose 7 rows are all on the PDFs: not imported, moved to `Processed/Mid-cycle`.
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &

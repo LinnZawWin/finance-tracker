@@ -987,16 +987,24 @@ seen so far; a pending row older than that stays in "Pending Lines" for a manual
   advices before 13 Dec 2023 are here. Its own transfers out went to the joint account 014010 654872334.
 - No ATO or tax payment in these statements (the pre-Apr 2026 ones were found on ANZ Plus Everyday, outstanding item 14).
 
-## 2026-12-10: the Wise lines add up to the Wise balance
+## 2026-12-10: Wise split into one account per balance
 
-- The owner asked whether the lines tallied with the app (13.97 AUD) and then for the Wise account to show the real
-  balance. A per-currency replay of all exports found three gaps: card refunds into foreign balances (USD 50, 21.64,
-  2.75; CNY 44; CAD 77.70; AUD 21.33) were skipped as REFUNDED, though they are money in (Wise marks the refund row
-  REFUNDED, not the payment); 21 transfers were paid straight from a bank, with no money-added row; and spends from
-  foreign balances at estimated rates leave an exchange difference (122 AUD over five years, mostly the 2023 NZD trip).
-- Fixes: card refunds imported; a `-PAYIN` line per bank-funded transfer (owner approved); a yearly `FX-<year>` line
-  (proposed to the owner on a decision card and applied as recommended; delete the four FX lines if declined). The bank-funded test uses a 2-day window because a top-up often lands just
-  after the transfer it pays for (5 Mar 2024: transfer 04:36, money added 04:38); with 1 or 2 days the replay ends at
-  13.91, with 4 days a later top-up is wrongly taken as the funding.
-- CANCELLED rows (first seen in the Dec 2026 export) are skipped.
-- Remaining 0.06 between the replay (13.91 on 8 Dec) and the app (13.97 on 10 Dec): not found in the exports.
+- The owner asked first for the Wise lines to add up to the app's balance (13.97 AUD). A replay of all exports found
+  card refunds into foreign balances skipped as REFUNDED (they are money in; Wise marks the refund row, not the
+  payment), and 21 transfers paid straight from a bank with no money-added row. Both are now lines.
+- A single AUD account then needed a yearly exchange difference line (spends from foreign balances at estimated rates
+  never net to the AUD converted; 122 AUD over five years). After an example the owner chose one account per balance
+  instead (decision card), keeping the AUD lines as they were: 748 AUD lines stayed (176 reconciled), 419 foreign
+  lines and the 4 FX lines were deleted and rebuilt in nine "Wise <CCY>" accounts (493 lines with the 29 conversion
+  pairs). 4 FTs linked to moved lines were re-linked (two were split AUD + JPY payments, two foreign) and set
+  Reconciled by hand; 3 money-added lines paired with ANZ transfers were re-paired.
+- Why it works without estimates: each balance is exact in its currency, conversions are transfers, and the FT keeps
+  its own AUD (web page estimate at the platform rate, or the line Notes' Wise-rate estimate for old lines).
+  `reconcile.py` now pairs a foreign line only on the foreign amount and does not overwrite the FT's Amount; transfers
+  into a foreign balance from an ANZ account pair on the AUD sent (the line's Original Amount). Before this guard a
+  0.01 SGD money-added line was paired with a 0.01 AUD ANZ payment.
+- The bank-funded test uses a 2-day window because a top-up often lands just after the transfer it pays for
+  (5 Mar 2024: transfer 04:36, money added 04:38); with 4 days a later top-up is taken as the funding.
+- `statement_compare.compare()` keeps support for a `recalculated` line (update by reference whatever the amount), made
+  for the FX lines; nothing uses it now.
+

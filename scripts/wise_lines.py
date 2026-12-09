@@ -1,17 +1,20 @@
-"""python scripts/wise_lines.py "<Wise csv>" <out lines json> [--rates "<other Wise csv>" ...]
+"""python scripts/wise_lines.py "<Wise csv>" <out dir>/Wise<year>.json [--rates "<other Wise csv>" ...]
 
-Convert the Wise CSV export into statement lines (AUD), following the owner's rules:
-- skip REFUNDED rows and currency conversions (NEUTRAL)
-- AUD-funded rows: Amount = AUD incl. fee, Original = target amount/currency
-- foreign-balance rows: AUD = foreign / rate of the last AUD->currency conversion before the row
-  (effective rate incl. fee); fallback: nearest AUD-funded card payment in that currency
-- foreign-balance rows paid in AUD (target AUD): AUD = the row's own amount, (source + fee) x target / source
-- split payments (same ID, two balances) become one line
+Convert the Wise CSV export into statement lines, one file per balance currency (owner, 2026-12-10): AUD lines go to
+the given file (account "Wise"), each foreign balance's to "Wise<CCY><year>.json" (account "Wise <CCY>", in that
+currency, like ANZ NZ Go):
+- a payment: one line in the balance it came from, Amount = source amount + fee (negative), Original = the target
+  amount and currency (on a foreign balance always, so reconcile.py matches it to an FT on its foreign amount)
+- a payment split across balances (the CSV repeats its ID): one line in each balance
+- money in (received, money added, card refunds): a line in the target balance
+- a conversion (NEUTRAL) between two balances: "Converted to X" out of one and "Converted from Y" into the other,
+  same Bank Reference, paired as a transfer by wise_pairs.py; a move within one currency is skipped
+- a foreign line's Notes give an AUD estimate at the Wise rate (last AUD conversion before it, etc.) for its FT
 - refunds a merchant paid back into a balance (CARD_TRANSACTION, Direction IN, Status REFUNDED) are money in and are
   imported; other REFUNDED rows and CANCELLED rows are skipped
 - a transfer paid straight from a bank has no "money added" row in the export: the balance replay over all the
   exports finds it (it takes the balance below zero and no money comes in within 2 days) and a pay-in line
-  "<ID>-PAYIN" for the same AUD amount is added, so the lines add up to the Wise balance
+  "<ID>-PAYIN" in the same balance is added, so the lines add up to each balance
 - --rates: other years' exports, used for a rate only when this file has none for that currency, and for the
   balance replay (pass every other year's export)
 """
@@ -120,19 +123,6 @@ def bank_funded(rows, until="9999", window=timedelta(days=2)):
 BANK_FUNDED, END_BAL = bank_funded(ALL)
 
 
-def value_at(until):
-    """The Wise balance in AUD at a time: AUD plus each foreign balance at its last rate (as the lines use)."""
-    _, bal = bank_funded(ALL, until)
-    total, parts = 0.0, []
-    for c, v in sorted(bal.items()):
-        if c == "AUD":
-            total += v
-            parts.append(f"{v:.2f} AUD")
-            continue
-        rate, _ = rate_in(c, until, conv_all, card_all, ALL)
-        total += v / rate if rate else 0
-        parts.append(f"{v:.2f} {c} at {rate:.6f}" if rate else f"{v:.2f} {c} (no rate)")
-    return round(total, 2), ", ".join(parts) or "0"
 groups = collections.OrderedDict()
 skipped = collections.Counter()
 for r in R:
@@ -142,107 +132,95 @@ for r in R:
     if r["Status"] == "REFUNDED" and not card_refund(r):
         skipped["refunded"] += 1
         continue
-    if r["Direction"] == "NEUTRAL":
-        skipped["conversion"] += 1
+    if r["Direction"] == "NEUTRAL" and r["Source currency"] == r["Target currency"]:
+        skipped["move within a balance"] += 1
         continue
     groups.setdefault(r["ID"], []).append(r)
 
-lines, problems = [], []
+out = collections.defaultdict(list)   # balance currency -> lines
+problems = []
+
+
+def aud_note(ccy, amount, when):
+    """An estimate of a foreign line in AUD, for entering its Finance Transaction (Wise rate, not the platform's)."""
+    rate, why = rate_for(ccy, when)
+    if rate is None:
+        return f"No AUD estimate: {why}."
+    return f"About {abs(amount) / rate:.2f} AUD at {rate:.6f} {ccy}/AUD ({why})."
+
+
+def add(ccy, line, when):
+    if ccy != "AUD":
+        line.setdefault("original_amount", line["amount"])
+        line.setdefault("original_currency", ccy)
+        line["notes"] = " ".join(x for x in (line.get("notes"), aud_note(ccy, line["amount"], when)) if x)
+    line["notes"] = line.get("notes") or None
+    out[ccy].append(line)
+
+
 for rid, rows in groups.items():
     first = rows[0]
-    sign = 1 if first["Direction"] == "IN" else -1
-    aud = fee = 0.0
-    tgt_ccy = first["Target currency"]
-    tgt_amt = 0.0
-    notes, est, rates = [], False, []
+    when, day, posted = first["Created on"], first["Created on"][:10], first["Finished on"][:10]
+    base = {"date": day, "bank_reference": rid, "bank_category": first["Category"], "posted_date": posted}
+    if first["Direction"] == "NEUTRAL":   # a conversion: out of one balance, into another (a transfer pair)
+        src_ccy, tgt_ccy = first["Source currency"], first["Target currency"]
+        src = f(first["Source amount (after fees)"]) + f(first["Source fee amount"])
+        tgt = f(first["Target amount (after fees)"])
+        add(src_ccy, dict(base, amount=-round(src, 2), description=f"Converted to {tgt_ccy}", merchant="Wise",
+                          fee=f(first["Source fee amount"]) or None, original_amount=-round(tgt, 2),
+                          original_currency=tgt_ccy, transfer_to=tgt_ccy, bank_category="Conversion"), when)
+        add(tgt_ccy, dict(base, amount=round(tgt, 2), description=f"Converted from {src_ccy}", merchant="Wise",
+                          fee=None, original_amount=round(src, 2), original_currency=src_ccy,
+                          bank_category="Conversion"), when)
+        continue
+    if first["Direction"] == "IN":   # money added, received, or a card refund: into the target balance
+        ccy = first["Target currency"]
+        amt = sum(f(r["Target amount (after fees)"]) for r in rows)
+        notes = [f"Card refund into the {ccy} balance."] if card_refund(first) else []
+        if first["Note"]:
+            notes.append("Wise note: " + first["Note"])
+        line = dict(base, amount=round(amt, 2), merchant=first["Source name"], fee=None, notes=" ".join(notes),
+                    description=("Refund from " if card_refund(first) else "Money added from ") + first["Source name"])
+        if first["Source currency"] != ccy:   # money sent in another currency (AUD from a bank): what left it, fee included
+            line["original_amount"] = round(sum(f(r["Source amount (after fees)"]) + f(r["Source fee amount"])
+                                                for r in rows), 2)
+            line["original_currency"] = first["Source currency"]
+        add(ccy, line, when)
+        continue
+    parts = collections.OrderedDict()   # a payment split across balances: one line in each
     for r in rows:
-        src_ccy, src = r["Source currency"], f(r["Source amount (after fees)"])
-        sfee = f(r["Source fee amount"])
-        tgt_amt += f(r["Target amount (after fees)"]) if r["Target currency"] == tgt_ccy else 0
-        if r["Target currency"] != tgt_ccy:
-            problems.append(f"{rid}: mixed target currencies")
-        if src_ccy != "AUD" and r["Target currency"] == "AUD" and src:
-            a = round((src + sfee) * f(r["Target amount (after fees)"]) / src, 2)
-            aud += a
-            fee += round(sfee * a / (src + sfee), 2)
-            notes.append(f"Paid from {src_ccy} balance: {src + sfee:.2f} {src_ccy} for "
-                         f"{f(r['Target amount (after fees)']):.2f} AUD (AUD from this payment's own rate).")
-        elif src_ccy == "AUD":
-            aud += src + sfee
-            fee += sfee
-            if tgt_ccy != "AUD":
-                rates.append(f(r["Exchange rate"]))
-        else:
-            rate, why = rate_for(src_ccy, r["Created on"])
-            if rate is None:
-                problems.append(f"{rid}: {why}")
-                continue
-            a = round((src + sfee) / rate, 2)
-            aud += a
-            est = True
-            fee += round(sfee / rate, 2)
-            rates.append(round(rate, 6))
-            notes.append(f"Paid from {src_ccy} balance: {src + sfee:.2f} {src_ccy}. AUD estimated at "
-                         f"{rate:.6f} {src_ccy}/AUD ({why}).")
-    if len(rows) > 1:
-        notes.append(f"Split payment from {len(rows)} balances: " +
-                     ", ".join(f"{f(r['Source amount (after fees)']):.2f} {r['Source currency']}" for r in rows) + ".")
-    if card_refund(first):
-        notes.append("Card refund into the " + first["Target currency"] + " balance.")
-    line = {"date": first["Created on"][:10], "amount": round(sign * aud, 2),
-            "description": (first["Target name"] if sign < 0 else
-                            ("Refund from " if card_refund(first) else "Money added from ") + first["Source name"]),
-            "merchant": first["Target name"] if sign < 0 else first["Source name"],
-            "bank_reference": rid, "bank_category": first["Category"], "fee": round(fee, 2) or None,
-            "posted_date": first["Finished on"][:10]}
-    if tgt_ccy != "AUD":
-        line["original_amount"] = round(sign * tgt_amt, 2)
-        line["original_currency"] = tgt_ccy
-        line["exchange_rate"] = round(aud and tgt_amt / aud, 6)
-    if first["Note"]:
-        notes.append("Wise note: " + first["Note"])
-    line["notes"] = " ".join(notes) or None
-    line["estimated"] = est
-    lines.append(line)
-    if rid in BANK_FUNDED:
-        src = sum(f(r["Source amount (after fees)"]) + f(r["Source fee amount"]) for r in rows)
-        pay = {"date": line["date"], "amount": -line["amount"],
-               "description": "Money added from bank for transfer to " + first["Target name"],
-               "merchant": first["Source name"], "bank_reference": rid + "-PAYIN", "bank_category": "General",
-               "fee": None, "posted_date": line["date"], "estimated": est,
-               "notes": (f"Paid straight from a bank account: the export has no money-added row for {rid}; "
-                         f"added so the lines add up to the Wise balance. Paid in {src:.2f} {first['Source currency']}.")}
-        if first["Source currency"] != "AUD":
-            pay["original_amount"] = round(src, 2)
-            pay["original_currency"] = first["Source currency"]
-            pay["exchange_rate"] = round(src / pay["amount"], 6)
-        lines.append(pay)
+        parts.setdefault(r["Source currency"], []).append(r)
+    for ccy, rs in parts.items():
+        src = sum(f(r["Source amount (after fees)"]) + f(r["Source fee amount"]) for r in rs)
+        fee = sum(f(r["Source fee amount"]) for r in rs)
+        tgt = sum(f(r["Target amount (after fees)"]) for r in rs)
+        tgt_ccy = rs[0]["Target currency"]
+        notes = []
+        if len(parts) > 1:
+            notes.append(f"Split payment from {len(parts)} balances: " + ", ".join(
+                f"{sum(f(r['Source amount (after fees)']) + f(r['Source fee amount']) for r in v):.2f} {c}"
+                for c, v in parts.items()) + ".")
+        if first["Note"]:
+            notes.append("Wise note: " + first["Note"])
+        line = dict(base, amount=-round(src, 2), description=first["Target name"], merchant=first["Target name"],
+                    fee=round(fee, 2) or None, notes=" ".join(notes))
+        if tgt_ccy != ccy:
+            line["original_amount"], line["original_currency"] = -round(tgt, 2), tgt_ccy
+        add(ccy, line, when)
+        if rid in BANK_FUNDED:   # paid straight from a bank: the money came in for this transfer only
+            add(ccy, dict(base, amount=round(src, 2), bank_reference=rid + "-PAYIN", bank_category="General",
+                          description="Money added from bank for transfer to " + first["Target name"],
+                          merchant=first["Source name"], fee=None,
+                          notes=f"Paid straight from a bank account: the export has no money-added row for {rid}."),
+                when)
 
-# Exchange difference: foreign spends are valued at estimated rates, so the AUD of a foreign balance's lines does not
-# net to the AUD converted into it. One line a year closes the gap: the year ends at the real Wise balance.
 year = R[0]["Created on"][:4]
-last = max(r["Created on"] for r in R)
-end = f"{year}-12-31 23:59:59" if any(r["Created on"][:4] > year for r in ALL) else last
-v_end, why_end = value_at(end)
-v_start, _ = value_at(f"{int(year) - 1}-12-31 23:59:59")
-fx = round(v_end - v_start - sum(l["amount"] for l in lines), 2)
-if fx: lines.append({"date": end[:10], "amount": fx, "description": "Exchange difference on foreign balances",
-              "merchant": "Wise", "bank_reference": f"FX-{year}", "bank_category": "General", "fee": None,
-              "posted_date": end[:10], "estimated": True, "recalculated": True,
-              "notes": (f"Balance on {end[:10]}: {why_end} = {v_end:.2f} AUD; start of year {v_start:.2f} AUD. This "
-                        "line makes the year's lines add up to that, since spends from foreign balances are valued "
-                        "at estimated rates. Recalculated by each import of this year's export.")})
-print(f"exchange difference FX-{year}: {fx:.2f} (balance {v_start:.2f} -> {v_end:.2f})")
-
-json.dump(lines, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-print(f"rows {len(R)}, skipped {dict(skipped)}, lines {len(lines)} ({sum(l['estimated'] for l in lines)} estimated), "
-      f"split merged {sum(1 for v in groups.values() if len(v) > 1)}")
-print("range", lines[0]["date"], "..", lines[-1]["date"], " net AUD", round(sum(l["amount"] for l in lines), 2))
-print("money in", round(sum(l["amount"] for l in lines if l["amount"] > 0), 2),
-      " out", round(sum(l["amount"] for l in lines if l["amount"] < 0), 2))
-for l in lines:
-    if l["estimated"]:
-        print("  EST", l["date"], f"{l['amount']:>9.2f}", l["description"][:28], "|", l["notes"][:150])
-print("bank-funded transfers in this file:", sum(1 for l in lines if l["bank_reference"].endswith("-PAYIN")),
+for ccy, lines in sorted(out.items()):
+    path = OUT if ccy == "AUD" else OUT.replace("Wise", "Wise" + ccy, 1)
+    json.dump(lines, open(path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print(f"{ccy}: {len(lines):4} lines -> {path.rsplit('/', 1)[-1]}  net {sum(l['amount'] for l in lines):.2f} {ccy}")
+print(f"rows {len(R)}, skipped {dict(skipped)}, split across balances "
+      f"{sum(1 for v in groups.values() if len({r['Source currency'] for r in v}) > 1)}")
+print("bank-funded transfers in this file:", sum(1 for v in out.values() for l in v if l["bank_reference"].endswith("-PAYIN")),
       " balances after all exports:", END_BAL)
 print("PROBLEMS:", problems or "none")

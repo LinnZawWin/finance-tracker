@@ -137,16 +137,26 @@ def names_account(desc, account_id):
     return any(k in name and any(w in d for w in ws) for k, ws in ALIASES.items())
 
 
+def aud_cents(l):
+    """A line's AUD for pairing transfers: its amount, or on a line in another currency (Wise <CCY>, ANZ NZ Go) the
+    Original Amount when that is AUD (money sent in from an AUD bank account); otherwise it pairs with nothing."""
+    if l["_transactioncurrencyid_value"] in (None, AUD):
+        return l["rem"]
+    if l["_lzw_originalcurrency_value"] == AUD and l["lzw_originalamount"] is not None:
+        return (1 if l["rem"] > 0 else -1) * abs(cents(l["lzw_originalamount"]))
+    return None
+
+
 tl = [l for l in lines if l["rem"] == cents(l["lzw_amount"]) and TRANSFER_RE.search(l["lzw_name"] or "")
-      and not rule_for(l)]
+      and not rule_for(l) and aud_cents(l) is not None]
 by_amt = defaultdict(list)
 for l in tl:
-    by_amt[l["rem"]].append(l)
+    by_amt[aud_cents(l)].append(l)
 cands = []
 for a in tl:
-    if a["rem"] >= 0:
+    if aud_cents(a) >= 0:
         continue
-    for b in by_amt[-a["rem"]]:
+    for b in by_amt[-aud_cents(a)]:
         if b["_lzw_bankaccount_value"] == a["_lzw_bankaccount_value"] or abs((a["day"] - b["day"]).days) > 3:
             continue
         ref = bool(a["lzw_bankreference"]) and a["lzw_bankreference"] == b["lzw_bankreference"]
@@ -192,6 +202,11 @@ for t in fts:
         if days > 4:
             continue
         same_sign = (l["rem"] > 0) == (t["want"] > 0)
+        foreign = l["_transactioncurrencyid_value"] not in (None, AUD)   # ANZ NZ Go, Wise <CCY>: the line is not AUD
+        if foreign and not (t["fx"] and l["_lzw_originalcurrency_value"] == t["_lzw_originalcurrency_value"]
+                            and l["lzw_originalamount"] is not None and (l["rem"] > 0) == (t["dir"] > 0)
+                            and abs(cents(l["lzw_originalamount"])) == cents(t["lzw_originalamount"])):
+            continue   # only the foreign amount can pair a transaction (in AUD) with a line in another currency
         if l["rem"] == t["want"]:
             reason, score = "same amount", 1.0
         elif (t["fx"] and l["_lzw_originalcurrency_value"] == t["_lzw_originalcurrency_value"]
@@ -283,7 +298,9 @@ for c in confirm:
          f" eq {l['lzw_bankstatementlineid']} and _lzw_financetransaction_value eq {t['lzw_financetransactionid']}")
     dv.post("lzw_reconciliationmatchs", body, done=lambda q=q: bool(dv.get(q)["value"]))
     dv.patch(f"lzw_bankstatementlines({l['lzw_bankstatementlineid']})", {"lzw_status": MATCHED})
-    if t["est"]:
+    if l["_transactioncurrencyid_value"] not in (None, AUD):
+        fb = {"lzw_reconciliationstatus": RECONCILED}      # a foreign line: the FT keeps its AUD (platform rate)
+    elif t["est"]:
         fb = {"lzw_reconciliationstatus": RECONCILED, "lzw_needsdetails": False, "lzw_amount": abs(l["rem"]) / 100}
     elif c["reason"] == "same foreign amount":
         fb = {"lzw_reconciliationstatus": RECONCILED, "lzw_amount": abs(l["rem"]) / 100}   # the bank's AUD replaces the estimate

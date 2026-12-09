@@ -35,8 +35,12 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
    owner (payee differs); link them by hand with `split_match.py` when amount and date agree.
 5. For **Wise**, match on Original Amount in the original currency, not AUD. A Finance Transaction entered with a foreign
    Original Amount and Currency (its Amount an estimate, from the web page) pairs with a line of the same foreign amount
-   and currency ("same foreign amount", `reconcile.py` and the web page); when confirmed, its Amount becomes the line's
-   AUD. When no line has the AUD amount, look for the original amount by hand the same way.
+   and currency ("same foreign amount", `reconcile.py` and the web page); when confirmed on a "Wise" (AUD) line, its Amount
+   becomes the line's AUD. On a foreign account (Wise <CCY>, ANZ NZ Go) the line is in that currency: `reconcile.py`
+   pairs it only on the foreign amount and the FT keeps its AUD Amount (platform rate); Actual Amount converts the match
+   at the platform rate, so a few cents can differ: set Reconciled (as `reconcile.py` does). A payment split across the
+   AUD and a foreign balance is two lines (one per account), both linked to the FT (`split_match.py`, then Reconciled by
+   hand). When no line has the AUD amount, look for the original amount by hand the same way.
    **Payslips and super**: run `payslip_link.py --apply` after importing payslips (before `reconcile.py`). The bank
    salary line of a payslip is a Transfer from the employer account, not a match to the Salary FT (see "AustralianSuper
    and payslips" in `statement-import.md`). The Salary FT is the net (earnings and tax lines); the payslip's super line

@@ -3,7 +3,7 @@
     python scripts/statement_parse.py "<inbox folder>" <out folder>
 
 Handles ANZ Plus PDFs (statements and "Transaction List" exports), ANZ New Zealand PDFs ("<account number>_Statement_<date>.pdf",
-NZD), Kogan Money PDFs, the Kogan app's mid-cycle "Transactions.csv" export (saved as
+NZD), Kogan Money PDFs (the Citi layout to Feb 2025 too), the Kogan app's mid-cycle "Transactions.csv" export (saved as
 "KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv"; its period and opening balance follow the last final Kogan
 statement in Dataverse, read-only) and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
 and HSBC Everyday Global PDFs ("HSBC <yyyy mm dd>.pdf" as downloaded, read with pdfplumber)
@@ -174,10 +174,62 @@ def anz_nz(path):
                 opening=opening, closing=closing, lines=lines)
 
 
+FX = {"U.S. Dollar": "USD", "New Zealand Dollar": "NZD", "Euro": "EUR", "Pound Sterling": "GBP", "Yen": "JPY",
+      "Japanese Yen": "JPY", "Singapore Dollar": "SGD", "Baht": "THB", "Thai Baht": "THB", "Canadian Dollar": "CAD",
+      "Yuan Renminbi": "CNY", "Rupiah": "IDR"}
+
+
+def kogan_old(path, t):
+    """Kogan PDFs issued by Citi to Feb 2025: "Statement Period dd/mm/yy - dd/mm/yy", one date per line ("Mon dd",
+    no year; the transaction date), a Reference Number, amounts "$x cr|dr", balances owed printed positive, and only
+    Opening and Closing Balance in the summary. A foreign line is followed by "Foreign Amount <currency> <amount>" and
+    "AUD x includes International Transaction fee AUD y"."""
+    f = os.path.basename(path)
+    m = re.search(r"Statement Period\s+(\d\d)/(\d\d)/(\d\d)\W+(\d\d)/(\d\d)/(\d\d)", t)
+    ps = dt.date(2000 + int(m[3]), int(m[2]), int(m[1]))
+    pe = dt.date(2000 + int(m[6]), int(m[5]), int(m[4]))
+    fm = re.search(r"_(\d{8})", f)
+    if fm[1] != pe.strftime("%Y%m%d"):
+        issue(f, f"filename date != period end {pe}")
+    opening = -money(re.search(r"Opening Balance\s+(\$[\d,.]+)", t)[1]) + 0.0  # + 0.0: no -0.0
+    closing = 0.0 - money(re.search(r"STATEMENT SUMMARY.*?Closing Balance\D+?(\$[\d,.]+)", t, re.S)[1])
+    lines = []
+    for mm in re.finditer(r"^\s*(\w{3}) (\d\d)\s{2,}(.+?)\s{2,}(\S+)\s{2,}\$([\d,.]+) (cr|dr)\s*$"
+                          r"((?:\n\s*Foreign Amount .*\n\s*AUD .*)?)", t, re.M):
+        d = dt.date(pe.year, MON[mm[1]], int(mm[2]))
+        if d > pe:
+            d = d.replace(year=pe.year - 1)
+        a = money(mm[5])
+        a = a if mm[6] == "cr" else -a
+        desc = re.sub(r"\s+", " ", mm[3].replace("\xad", "-")).strip()
+        l = {"date": d.isoformat(), "description": desc, "amount": a, "bank_reference": mm[4],
+             "line_number": len(lines) + 1}
+        if mm[7].strip():
+            fa = re.search(r"Foreign Amount (.+?) ([\d,.]+)\s*$", mm[7], re.M)
+            fee = re.search(r"Transaction fee AUD ([\d,.]+)", mm[7])
+            cur = FX.get(fa[1].strip())
+            if not cur:
+                issue(f, f"unknown foreign currency {fa[1]!r}")
+            else:
+                l["original_amount"], l["original_currency"] = -money(fa[2]) if a < 0 else money(fa[2]), cur
+            if fee:
+                l["fee"] = money(fee[1])
+            l["notes"] = " ".join(x.strip() for x in mm[7].strip().splitlines())
+        lines.append(l)
+        if d > pe or (ps - d).days > 45:
+            issue(f, f"date {d} outside period: {desc}")
+    if abs(opening + sum(l["amount"] for l in lines) - closing) > .005:
+        issue(f, f"opening {opening} + lines {round(sum(l['amount'] for l in lines), 2)} != closing {closing}")
+    return dict(file=f, account="Kogan", kind="PDF", start=ps.isoformat(), end=pe.isoformat(),
+                opening=opening, closing=closing, lines=lines)
+
+
 def kogan(path):
     f = os.path.basename(path)
     t = pdf_text(path)
     m = re.search(r"Statement Period\s+(\d+) (\w{3}) (\d\d) to (\d+) (\w{3}) (\d\d)", t)
+    if not m:
+        return kogan_old(path, t)
     ps = dt.date(2000 + int(m[3]), MON[m[2]], int(m[1]))
     pe = dt.date(2000 + int(m[6]), MON[m[5]], int(m[4]))
     fm = re.search(r"_(\d{8})", f)

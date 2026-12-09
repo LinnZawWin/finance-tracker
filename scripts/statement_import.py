@@ -75,11 +75,7 @@ for s in stmts:
         placeholder = bool(found)
         if found:
             print(f"    updates the placeholder \"{found[0]['lzw_name']}\"")
-    if not lines and not found:  # a statement with no transactions is still created, so the periods have no gap
-        print("    no lines: creates the statement only")
-    elif not APPLY or not (res["new"] or res["update"] or placeholder):
-        continue
-    if not APPLY:
+    if not APPLY or not (res["new"] or res["update"] or placeholder or not found):  # a statement without lines too
         continue
     body = {"lzw_name": name, "lzw_periodstart": s["start"], "lzw_periodend": s["end"],
             "lzw_sourcetype": sc.O + SRC[s["kind"]], "lzw_BankAccount@odata.bind": f"/lzw_bankaccounts({aid})",

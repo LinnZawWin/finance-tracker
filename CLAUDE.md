@@ -162,7 +162,7 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 ## Sign convention
 
 - Bank Statement Line **Amount** and Reconciliation Match **Allocated Amount** are signed like the bank:
-  negative = money out (also on AustralianSuper and the employer clearing account Delta Insights). They are AUD except on "ANZ NZ Go", which is NZD (row currency NZD).
+  negative = money out (also on AustralianSuper and the employer clearing account Delta Insights). They are AUD except on "ANZ NZ Go" (NZD) and the Wise balance accounts "Wise <CCY>" (that currency), whose row currency is the account's.
 - Finance Transaction **Estimated Amount** is positive.
 - Finance Transaction **Actual Amount** (rollup of confirmed matches) is signed like the bank. **Actual Cost**
   flips the sign for expenses.
@@ -189,7 +189,7 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 | `build_appointments.py`, `build_recurring_flow.py` | Planned / Recurring Transactions: columns, rename, forms, views, app and the scheduled flow (created off; an existing flow that is on is left untouched unless `--update-on` is passed). The flow converts a non-AUD appointment to an AUD Finance Transaction |
 | `verify.py [--write-docs]` | Checks everything exists in the solution, regenerates `docs/schema.md` |
 | `statement_parse.py <inbox> <out>` | Parse and check ANZ, ANZ Platinum, ANZ Access Advantage, ANZ New Zealand, Kogan (both PDF layouts and the app's CSV export), AMEX and HSBC files into lines files (no writes; for a Kogan CSV it reads the last Kogan statement from Dataverse) |
-| `wise_lines.py <csv> <out json> [--rates <csv> ...]` | Convert the Wise export into AUD lines by the Wise rules in `docs/statement-import.md` (`--rates`: every other year's export, for rates and the balance replay that adds bank-funded pay-ins and the yearly exchange difference line) |
+| `wise_lines.py <csv> <out>/Wise<year>.json --rates <csv> ...` | Convert the Wise export into lines per balance (Wise = AUD, Wise <CCY> in that currency) by the Wise rules in `docs/statement-import.md` (`--rates`: every other year's export, for AUD estimates and the balance replay that adds bank-funded pay-ins) |
 | `super_lines.py <out> <csv> ...`, `payslip_lines.py <out> <pdf> ...` | AustralianSuper CSV exports and payslip PDFs (Delta Insights `DeltaInsights_<yyyy-mm>.pdf`, Paxus `Paxus_<payment date>.pdf` plus its monthly `Paxus_Super_<yyyy-mm>` statements) into a lines folder for `statement_import.py` (no writes to Dataverse; see "AustralianSuper and payslips" and "Paxus pay advices" in `docs/statement-import.md`) |
 | `contract_lines.py <out> <csv> <payments json>`, `contract_link.py <payments json> [--apply]` | Contract invoices from the Fiscal Planner "Salary" sheet into Delta Insights statements, then their net Salary FTs (no GST or tax FTs), the ATO payment transfer pairs and Transfer Planned Transactions for what is owed (see "Contract invoices" in `docs/statement-import.md`; link holds the lock, dry run by default) |
 | `payslip_link.py [--apply]` | Link imported payslips: the net Salary FT (earnings and tax lines; no tax or super FTs, the super line Ignored), and the transfer pairs net pay <-> bank salary line and super paid <-> super contribution; holds the lock (dry run by default) |

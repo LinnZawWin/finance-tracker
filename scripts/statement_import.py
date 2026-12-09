@@ -17,7 +17,7 @@ with "Interim". The next export or the final statement whose period overlaps it 
 name, period, balances, source type and notes. Its lines stay and only the missing ones are added.
 """
 import glob
-import sys, json, os, datetime as dt
+import sys, json, os, re, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dv
 import statement_compare as sc
@@ -34,10 +34,17 @@ INTERIM = ("Interim: placeholder from a mid-cycle export ({file}), covering {sta
            "next export or the statement arrives; balances are those of the export.")
 sp = os.path.join(LINES, "_statements.json")
 stmts = json.load(open(sp)) if os.path.exists(sp) else []
+WISE_CCY = ("NZD", "SGD", "THB", "USD", "CAD", "CNY", "EUR", "JPY", "GBP")  # a Wise balance = account "Wise <CCY>"
+for c in WISE_CCY:
+    ACCOUNTS["Wise" + c], CURRENCY["Wise" + c] = "Wise " + c, c
 for w in sorted(glob.glob(os.path.join(LINES, "Wise*.json"))):
-    year = min(l["date"] for l in json.load(open(w, encoding="utf-8")))[:4]
-    stmts.append(dict(file=os.path.basename(w)[:-5], account="Wise", kind="CSV", start=f"{year}-01-01",
-                      end=f"{year}-12-31", opening=None, closing=None, wise_year=year))
+    m = re.fullmatch(r"Wise([A-Z]{3})?(\d{4})\.json", os.path.basename(w))
+    if not m:
+        raise SystemExit(f"Unexpected Wise lines file: {w}")
+    ccy, year = m.group(1), m.group(2)
+    stmts.append(dict(file=os.path.basename(w)[:-5], account="Wise" + (ccy or ""), kind="CSV",
+                      start=f"{year}-01-01", end=f"{year}-12-31", opening=None, closing=None,
+                      wise_year=f"{ccy} {year}" if ccy else year))
 acc_id = {a["lzw_name"]: a["lzw_bankaccountid"] for a in dv.get_all("lzw_bankaccounts?$select=lzw_name")}
 tot = {"new": 0, "existing": 0, "update": 0, "possible": 0}
 written = []
@@ -49,7 +56,7 @@ for s in stmts:
     for l in lines:
         if s["account"] == "AMEX":
             l.pop("bank_category", None)
-    name = f"Wise {s['wise_year']}" if s["account"] == "Wise" else os.path.splitext(s["file"])[0]
+    name = f"Wise {s['wise_year']}" if s.get("wise_year") else os.path.splitext(s["file"])[0]
     dates = sorted(l["date"] for l in lines)
     existing = sc.load_existing(aid, min(dates[0], s["start"]), max(dates[-1], s["end"])) if lines else []
     res = sc.compare(lines, existing, s["kind"] == "PDF", s["kind"] == "CSV")
@@ -93,11 +100,12 @@ for s in stmts:
                              "employer super in, tax, super paid and net pay out, so every payslip nets to 0.")
     if s.get("notes"):  # contract_lines.py writes its own
         body["lzw_notes"] = s["notes"]
-    if s["account"] == "Wise":
-        body["lzw_notes"] = ("Wise transaction export (CSV). Refunded rows (except card refunds), cancelled rows and conversions between balances are "
-                             "not imported. Amounts are AUD; lines paid from a foreign balance have an estimated AUD "
-                             "amount, explained in the line Notes. Period set to the full year; the file is replaced "
-                             "by a newer export each month.")
+    if s.get("wise_year"):
+        body["lzw_notes"] = ("Wise transaction export (CSV), one balance (currency) of the year, in that currency. "
+                             "Refunded rows (except card refunds) and cancelled rows are not imported; conversions "
+                             "between balances are transfer pairs; transfers paid straight from a bank have a "
+                             "-PAYIN line. Period set to the full year; the current year is topped up from each "
+                             "newer export.")
     if found:
         sid = found[0]["lzw_bankstatementid"]
         if placeholder or s.get("interim"):

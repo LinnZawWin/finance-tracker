@@ -11,7 +11,6 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 8 | Notes waiting for bank lines | Owner, then Claude | Notes before 9 Oct are entered. New rows are reconciled at the end of the next session once their lines are imported |
 | 14 | Bank Rules for unmatched lines | Owner, later | Supermarket Slayer 8979 lines created from the rules 2026-11-28; the Mar 2026 AMEX and Wise lines are left for later (low priority) |
 | 15 | Card payment pairing | Claude | `reconcile.py` could pair a card payment when the description names the card even with a same-amount rival |
-| 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
 2026-12-09: **Old ANZ Plus Everyday statements** (owner): 28 statements, 13 Dec 2023 (account opened, opening 0) to
@@ -940,3 +939,20 @@ by processed date) or for another amount (a hold, a tip) was created again. `sta
 pending row to its posted line within -1 to +7 days (same amount first, then same description), closest date first,
 and `statement_import.py` updates it (date, amount, Is Pending = No, statement). Seven days covers the posting delays
 seen so far; a pending row older than that stays in "Pending Lines" for a manual check rather than risk a wrong pair.
+
+## 2026-12-09: Wise 2021 to 2025 imported
+
+- The owner uploaded full-year Wise exports for 2021 to 2025 (account opened 14 Oct 2021); 858 lines, no FTs, not
+  reconciled (owner: old statements).
+- 2021 and 2022 were NZD only, so the file had no AUD rate: `wise_lines.py --rates` takes one from the other years'
+  exports instead of failing, but only where the year's own file has none, so a year's figures do not depend on
+  later uploads when it has its own rates.
+- A payment in AUD from a foreign balance (16 NZD-funded spends in Australia in Oct to Dec 2023, a 2022 transfer, a
+  2025 SGD payment) was estimated at another payment's rate, although the CSV gives the AUD exactly. It is now the
+  target amount plus the fee at the payment's own rate, and such payments also count as rates for that currency
+  (closer in time than the old fallbacks: 2025 SGD rows use 0.8616 from 31 Dec 2025 instead of a cross rate of 0.8102).
+  No "Wise 2026" line is affected (none paid in AUD from a foreign balance), so it was not re-parsed.
+- Four original currencies were missing (FJD, VND, CZK, TWD), so the import stopped; they were added with the Wise rate
+  of the last row in each, rather than leaving Original Currency empty.
+- A per-currency balance replay of all exports goes negative from the first row: transfers paid straight from a bank
+  have no "money added" row. So the Wise statements have no balances and completeness is checked by Wise ID only.

@@ -6,6 +6,7 @@ Handles ANZ Plus PDFs (statements and "Transaction List" exports), ANZ New Zeala
 NZD), Kogan Money PDFs, the Kogan app's mid-cycle "Transactions.csv" export (saved as
 "KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv"; its period and opening balance follow the last final Kogan
 statement in Dataverse, read-only) and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
+and HSBC Everyday Global PDFs ("HSBC <yyyy mm dd>.pdf" as downloaded, read with pdfplumber)
 (Wise: scripts/wise_lines.py). For each file it writes
 <out>/<file name>.json (the lines, in the format statement_compare.py reads) and <out>/_statements.json
 (account, period, balances), and prints the checks: ANZ running balance line by line, Kogan and AMEX summary
@@ -318,6 +319,140 @@ def amex(path):
                 opening=opening, closing=closing, lines=lines, interim=interim)
 
 
+HSBC_COLS = (("debit", 365, 390), ("credit", 460, 485), ("balance", 535, 560))  # right edge of each amount column
+
+
+def hsbc(path):
+    """HSBC Everyday Global (AUD) PDF statement, read with pdfplumber by column position.
+
+    The period is printed "from <start> to <end>", and the start is the previous statement's end day (HSBC periods
+    share that day); the first statement prints only "to <end>", so its start is the first line's date.
+    A line starts at a row with an amount in the Debits or Credits column; rows without one continue its details.
+    The date column carries over until the next date; the balance is printed only on a day's last line.
+    Checks: the running balance at every printed balance, the "Transaction Total" and "Transaction Number" rows.
+    Transaction Date = the date in the details (RTP "19MAY2025 09:34:56", cashback "20MAY25 <code> ..."); an EFTPOS
+    purchase takes the date of the cashback line with its 6-digit code; else the statement date. Posted Date = the
+    statement date. Bank Reference = the RTP end-to-end id (ANZBAU3L..., HKBAAU2S...)."""
+    import pdfplumber
+    f = os.path.basename(path)
+    rows, totals, ccy = [], {}, None
+    with pdfplumber.open(path) as pdf:
+        text = "\n".join(pg.extract_text() or "" for pg in pdf.pages)
+        for pg in pdf.pages:
+            words = pg.extract_words(keep_blank_chars=False)
+            words.sort(key=lambda w: (round(w["top"]), w["x0"]))
+            on = False
+            for top, grp in groupby(words, key=lambda w: round(w["top"])):
+                ws = list(grp)
+                t = " ".join(w["text"] for w in ws)
+                cm = re.match(r"EVERYDAY GLOBAL A/C .*Currency (\w{3}) Balance", t)
+                if cm:
+                    ccy = cm[1]
+                tt = re.match(r"Transaction (Total|Number) ([\d,.]+) ([\d,.]+)$", t)
+                if tt:
+                    totals.setdefault(ccy, {})[tt[1]] = (money(tt[2]), money(tt[3]))
+                if t.startswith("Date Transaction Details"):
+                    on = ccy == "AUD"
+                    continue
+                if not on:
+                    continue
+                if t.startswith("Important Information") or t.startswith("Transaction Total"):
+                    on = False
+                    continue
+                amts, desc = {}, []
+                for w in ws:
+                    col = next((c for c, lo, hi in HSBC_COLS if lo <= w["x1"] <= hi
+                                and re.fullmatch(r"[\d,]+\.\d\d", w["text"])), None)
+                    if col:
+                        amts[col] = money(w["text"])
+                    else:
+                        desc.append(w)
+                date = None
+                if desc and desc[0]["x0"] < 60 and len(desc) > 1 and re.fullmatch(r"\d\d", desc[0]["text"]) \
+                        and desc[1]["text"] in MON:
+                    date, desc = f"{desc[0]['text']} {desc[1]['text']}", desc[2:]
+                rows.append((date, " ".join(w["text"] for w in desc if not re.fullmatch(r"A[OL]T\d+_\d+|(i/)?\d+/\d+/\d+_\w+", w["text"])),
+                             amts))
+    m = re.search(r"Statement period (?:from (\d+) (\w{3}) (\d{4}) )?to (\d+) (\w{3}) (\d{4})", text, re.I)
+    pe = dt.date(int(m[6]), MON[m[5]], int(m[4]))
+    acct = re.search(r"Account (\d{9}) Currency AUD", text)[1]
+    for c, tot in totals.items():  # the foreign currency sub-accounts (from Sep 2025) are not imported
+        if c != "AUD" and any(tot.get("Number", (0, 0))):
+            issue(f, f"{c} sub-account has transactions {tot}: not imported")
+    tm, nm = totals.get("AUD", {}).get("Total"), totals.get("AUD", {}).get("Number")
+    fm = re.match(r"HSBC (\d{4})[ -](\d\d)[ -](\d\d)", f)
+    if not fm or dt.date(int(fm[1]), int(fm[2]), int(fm[3])) != pe:
+        issue(f, f"filename date != period end {pe}")
+    lines, cur, day, opening, closing = [], None, None, None, None
+    for date, desc, amts in rows:
+        if date:
+            mo = MON[date[3:]]
+            day = dt.date(pe.year if mo <= pe.month else pe.year - 1, mo, int(date[:2]))
+        if desc.startswith("OPENING BALANCE") or desc.startswith("BALANCE BROUGHT FORWARD"):
+            opening = amts.get("balance")
+            continue
+        if desc.startswith("CLOSING BALANCE"):
+            closing = amts.get("balance")
+            continue
+        if "debit" in amts or "credit" in amts:
+            cur = {"date": day.isoformat(), "posted_date": day.isoformat(), "parts": [desc],
+                   "amount": round(amts.get("credit", 0) - amts.get("debit", 0), 2), "balance": amts.get("balance")}
+            lines.append(cur)
+        elif cur is not None and desc:
+            cur["parts"].append(desc)
+            if "balance" in amts:
+                cur["balance"] = amts["balance"]
+    if opening is None or closing is None:
+        issue(f, "opening or closing balance not found")
+        return None
+    codes = {}
+    for l in lines:
+        d = " ".join(l.pop("parts"))
+        rm = re.search(r"\b((?:ANZBAU3L|HKBAAU2S)\w{20,})\b", d)
+        if rm:
+            l["bank_reference"] = rm[1]
+            d = re.sub(r"\s+", " ", d.replace(rm[1], "")).strip()
+        l["description"] = d
+        rtp = re.search(r"\b(\d\d)([A-Z]{3})(\d{4}) \d\d:\d\d:\d\d\b", d)
+        cb = re.match(r"(\d\d)([A-Z]{3})(\d\d) (\S+) \d\d:\d\d:\d\d .*Cashback", d)
+        when = None
+        if rtp:
+            when = dt.date(int(rtp[3]), MON[rtp[2].title()], int(rtp[1]))
+        elif cb:
+            when = dt.date(2000 + int(cb[3]), MON[cb[2].title()], int(cb[1]))
+            if re.fullmatch(r"\d{6}", cb[4]) and cb[4] != "999999":
+                codes.setdefault(cb[4], []).append(when)
+        if when and dt.timedelta(0) <= dt.date.fromisoformat(l["posted_date"]) - when <= dt.timedelta(days=10):
+            l["date"] = when.isoformat()
+    for l in lines:
+        em = re.match(r"EFTPOS .*?\b(\d{6})(?![\d.])", l["description"])
+        if em and len(codes.get(em[1], [])) == 1:
+            when = codes[em[1]][0]
+            if dt.timedelta(0) <= dt.date.fromisoformat(l["posted_date"]) - when <= dt.timedelta(days=10):
+                l["date"] = when.isoformat()
+    bal = opening
+    for i, l in enumerate(lines, 1):
+        l["line_number"] = i
+        bal = round(bal + l["amount"], 2)
+        if l["balance"] is not None and abs(l["balance"] - bal) > .005:
+            issue(f, f"balance chain break at line {i} {l['posted_date']} {l['description'][:40]}: {bal} vs {l['balance']}")
+            bal = l["balance"]
+        if l["balance"] is None:
+            del l["balance"]
+    if abs(bal - closing) > .005:
+        issue(f, f"opening {opening} + lines = {bal} != closing {closing}")
+    dr = round(-sum(l["amount"] for l in lines if l["amount"] < 0), 2)
+    cr = round(sum(l["amount"] for l in lines if l["amount"] > 0), 2)
+    ndr, ncr = sum(l["amount"] < 0 for l in lines), sum(l["amount"] > 0 for l in lines)
+    if not tm or abs(tm[0] - dr) > .005 or abs(tm[1] - cr) > .005:
+        issue(f, f"debits {dr} / credits {cr} != Transaction Total {tm}")
+    if not nm or nm != (ndr, ncr):
+        issue(f, f"counts {ndr} / {ncr} != Transaction Number {nm}")
+    ps = dt.date(int(m[3]), MON[m[2]], int(m[1])) if m[1] else min(dt.date.fromisoformat(l["posted_date"]) for l in lines)
+    return dict(file=f, account="HSBC", kind="PDF", start=ps.isoformat(), end=pe.isoformat(), opening=opening, closing=closing,
+                lines=lines, account_number=acct)
+
+
 def wb_rows(path, sheet):
     import openpyxl
     return openpyxl.load_workbook(path, data_only=True)[sheet].iter_rows(values_only=True)
@@ -336,10 +471,13 @@ for p in sorted(glob.glob(INBOX + "*")):
         stmts.append(kogan_csv(p))
     elif b.startswith("AMEX") and b.endswith(".xlsx"):
         stmts.append(amex(p))
+    elif b.startswith("HSBC") and b.endswith(".pdf"):
+        stmts.append(hsbc(p))
+stmts = [s for s in stmts if s]
 for acc, grp in groupby(sorted(stmts, key=lambda s: (s["account"], s["start"])), key=lambda s: s["account"]):
     g = list(grp)
     for a, b in zip(g, g[1:]):
-        if (dt.date.fromisoformat(b["start"]) - dt.date.fromisoformat(a["end"])).days != 1:
+        if (dt.date.fromisoformat(b["start"]) - dt.date.fromisoformat(a["end"])).days != (0 if acc == "HSBC" else 1):
             issue(b["file"], f"gap/overlap: previous ends {a['end']}, this starts {b['start']}")
         if a["closing"] is not None and abs(a["closing"] - b["opening"]) > .005:
             issue(b["file"], f"opening {b['opening']} != previous closing {a['closing']}")

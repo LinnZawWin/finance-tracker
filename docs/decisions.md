@@ -14,6 +14,13 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
+2026-12-09: **HSBC Everyday Global imported** (owner asked for all 18 statements, no reconciliation: old statements with
+no FTs). New Bank Account and bank "HSBC" (the bank was not in Dataverse). The parser reads columns by x position with
+pdfplumber rather than pypdf text, because HSBC prints a day's balance only on its last line, wraps details over several
+rows and puts the cashback credit for each purchase on its own line; the column position is the only reliable sign. The
+foreign currency sub-accounts are all empty and are not imported. `statement_import.py` now creates a statement that has
+no lines (Apr to Nov 2026), so the account's periods join without a gap.
+
 2026-12-07: **Guessed categories confirmed** (owner): all the guesses from the note batches stand as entered, so no data changed. Café "Drinks" and the Lawson "Drink" are Food and Soft Drinks and bar "Drinks" Alcohol; the 31 Aug airport taxi is on Japan Tokyo Trip and its vapes on Payee "Just Vapes"; Washing Machine and Compact Freezer are Home and Hardware; dog hotel deposit Pets; Joy-cons, sleeping bags and Mask Wolf Shopping; Card Game Gambling; the gloves Clothing; Intercom App Access Rent; the BNE to Canberra flight on Canberra Ski Trip; Park Use Fee Travel; Bag for A Gifts; the July flight Flights.
 
 2026-12-06: **Grocery as the description** (owner): "Grocery" was already the note word mapped to the Groceries category

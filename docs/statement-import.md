@@ -147,8 +147,8 @@ renamed to the usual name by the period end printed on them (not always the mont
 ANZ Plus Growth Saver ("ANZ Save") statements imported: every one from the first (account opened 13 Dec 2023, opening 0)
 to 30 Nov 2026, 36 statements, 250 lines, with no period or balance gap (checked 2026-12-09). The first line is 8 Oct 2024
 (Dec 2023 to Sep 2024 have no lines and are created empty). The 151 lines of Oct 2024 to Mar 2026 (imported 2026-12-09)
-have no FTs (none for their 30 interest credits either: rule 11 is for new statements) and were left unreconciled
-(owner: old statements). The statements to
+have no FTs apart from their 30 interest credits (Interest FTs created and linked 2026-12-09, owner) and were left
+unreconciled (owner: old statements). The statements to
 Dec 2024 were downloaded as `ANZ Save <yyyy-mm>.pdf` and renamed by the period end printed on them.
 ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
 Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
@@ -162,8 +162,8 @@ pypdf cannot read; `pdf_text()` skips it. `ANZ Platinum Credit Card 2026 01 06.c
 ANZ Plus Flex Saver statements imported: every one from the first (account opened 6 Nov 2024, opening 0) to 30 Nov 2026,
 25 statements, plus the 1 to 9 Dec 2026 Interim placeholder, with no period or balance gap (checked 2026-12-09: opening =
 previous closing, periods join, every line's running balance chains; 297 lines, no Bank Reference twice). The 67 lines of
-Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements); their 17
-"CREDIT INTEREST PAID" lines have no Interest FTs either (rule 11 is for new statements). A mid-cycle Transaction List
+Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements), except their 17
+"CREDIT INTEREST PAID" lines: Interest FTs created and linked 2026-12-09 (owner; rule 11 applies to old statements too). A mid-cycle Transaction List
 keeps its own line numbers and running balances (posted-date order) when the final statement finds its rows as existing:
 9 rows of the 30 Nov 2026 statement were corrected to the PDF's by hand on 2026-12-09. Check the chain after a final
 statement replaces a placeholder.
@@ -347,14 +347,16 @@ ATO**:
   quarter's GST rounding on its last month), matched to those lines, so Actual Amount = Amount. GST and income tax have
   no FTs; their totals come from the lines (Bank Category "GST", "Income tax"; gross from "Gross income"). The ATO
   payments are Transfers into the account. "GST paid" and "Income tax paid" lines before the bank history (to Feb 2026
-  GST, FY2025 tax) have no bank line and stay Unmatched until those bank statements are imported (owner, 2026-11-28);
-  then rerun `contract_link.py <payments> --apply`, which pairs each with its bank payment.
+  GST, FY2025 tax) were paid by BPAY from **ANZ Plus Everyday** ("BPAY TO TAX OFFICE PAYMENTS", same amounts; found
+  2026-12-09). They stay Unmatched (owner: no reconciliation of old statements). `contract_link.py` only looks at Flex
+  Saver and AMEX within 3 days, and two lines are dated before their payment (6 Jan 2025 paid 11 Feb, 1 Apr 2025 paid
+  8 May), so pairing them needs a manual Transfer Counterpart (outstanding item 14).
 - **Estimated tax** (Jun to Sep 2026): those four Salary FTs are net of the sheet's Est. Tax (33,575.00); their Notes
   and the `Income Tax - 2026-0x` lines say so. When the FY2027 assessment arrives, replace the four lines with the
   assessed amount split by Net Amount (cents on the last month), set each Salary FT's Amount to the new net (Invoice +
   GST + tax lines) and its Notes to final, and recalculate the rollups. No new FT.
 - A year's tax is split over its months by Net Amount (cents on the last month): FY2025 = Sep 2024 to Jun 2025,
-  77,415.45 paid 12 Nov 2025 (no bank line: the Flex Saver statements, imported from Nov 2024, have no ATO payment before Apr 2026); FY2026 = Jul 2025 to May 2026, 82,434.30
+  77,415.45 paid 12 Nov 2025 from ANZ Plus Everyday; FY2026 = Jul 2025 to May 2026, 82,434.30
   paid 24 Nov 2026 on AMEX. Jun to Sep 2026 use the sheet's Est. Tax (33,575.00) and are owed.
 - GST quarters follow the sheet's Total GST column (Sep 2024; Oct to Dec 2024; Jan to Mar, Apr to Jun, Jul to Aug,
   Sep to Nov 2025; Dec 2025 to Feb, Mar to May, Jun to Aug 2026). The six payments before the bank history are FTs

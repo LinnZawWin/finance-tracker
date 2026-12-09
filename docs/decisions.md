@@ -987,3 +987,16 @@ seen so far; a pending row older than that stays in "Pending Lines" for a manual
   advices before 13 Dec 2023 are here. Its own transfers out went to the joint account 014010 654872334.
 - No ATO or tax payment in these statements (the pre-Apr 2026 ones were found on ANZ Plus Everyday, outstanding item 14).
 
+## 2026-12-10: the Wise lines add up to the Wise balance
+
+- The owner asked whether the lines tallied with the app (13.97 AUD) and then for the Wise account to show the real
+  balance. A per-currency replay of all exports found three gaps: card refunds into foreign balances (USD 50, 21.64,
+  2.75; CNY 44; CAD 77.70; AUD 21.33) were skipped as REFUNDED, though they are money in (Wise marks the refund row
+  REFUNDED, not the payment); 21 transfers were paid straight from a bank, with no money-added row; and spends from
+  foreign balances at estimated rates leave an exchange difference (122 AUD over five years, mostly the 2023 NZD trip).
+- Fixes: card refunds imported; a `-PAYIN` line per bank-funded transfer (owner approved); a yearly `FX-<year>` line
+  (proposed to the owner on a decision card and applied as recommended; delete the four FX lines if declined). The bank-funded test uses a 2-day window because a top-up often lands just
+  after the transfer it pays for (5 Mar 2024: transfer 04:36, money added 04:38); with 1 or 2 days the replay ends at
+  13.91, with 4 days a later top-up is wrongly taken as the funding.
+- CANCELLED rows (first seen in the Dec 2026 export) are skipped.
+- Remaining 0.06 between the replay (13.91 on 8 Dec) and the app (13.97 on 10 Dec): not found in the exports.

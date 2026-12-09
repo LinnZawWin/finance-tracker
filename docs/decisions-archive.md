@@ -842,3 +842,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   linked); Notes say what is still to come. Outstanding item 19.
 - 2 Apr AMEX Uber -35.58: no receipt in Gmail (every other ride has one); left open for the owner to ask Uber
   (outstanding item 20).
+
+## 2026-12-09: AMEX statements Oct 2025 to Mar 2026
+
+- Five AMEX `.xlsx` statements from the inbox (`activity*.xlsx`): AMEX 2025-11-13 (12 lines), 2025-12-13 (162),
+  2026-01-13 (242), 2026-02-13 (224), 2026-03-13 (220). Balances chain from 0 to -3,011.54, the opening of AMEX 2026-04-13.
+  860 new lines, no existing or possible duplicates. Copied to `Processed` under their new names (cloud session).
+- Not reconciled (owner): no FTs exist for that period.

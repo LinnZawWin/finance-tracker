@@ -121,6 +121,8 @@ Columns: **Transaction Date** is the purchase date ("Effective Date" on ANZ, "Tr
 (a name other than the owner's = supplementary card; those lines are imported like the others).
 **Fee Amount** and **Bank Category** come from Wise. **Bank Reference**: the ANZ receipt number (`#123456`),
 the AMEX Reference, the Wise ID. **Line Number** is the order in the statement, oldest first.
+AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
+Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &
 Adjustments, Statement Balance); Opening / Closing Balance are stored signed like the bank (owed = negative).
 

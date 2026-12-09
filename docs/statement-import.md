@@ -219,7 +219,20 @@ Wise (owner's rules, 2026-11-20). Wise is one Bank Account; its export is a tran
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 - One Bank Statement "Wise <year>", period 1 Jan to 31 Dec, no balances. Each month the owner uploads a
   newer full-year export; compare it against the existing lines and create only the new ones.
-- Skip REFUNDED rows and conversions between balances (Direction NEUTRAL). They are not imported.
+- Skip REFUNDED rows, CANCELLED rows and conversions between balances (Direction NEUTRAL). They are not imported.
+  Except **card refunds** (ID `CARD_TRANSACTION-...`, Direction IN, Status REFUNDED; 2026-12-10): money a merchant paid
+  back into a balance, often a foreign one (the original payment stays COMPLETED). They are lines "Refund from <merchant>".
+- **Transfers paid straight from a bank** (2026-12-10, owner): the export has the transfer but no "money added" row. The
+  script replays every balance over all the exports; a TRANSFER out that takes its balance below zero, with no money in
+  within 2 days, was bank-funded and gets a pay-in line `<ID>-PAYIN` "Money added from bank for transfer to <name>"
+  for the same AUD amount (21 so far: NZD and SGD in 2021 to 2024, AUD from Mar to Nov 2024).
+- **Exchange difference** (2026-12-10, owner): spends from a foreign balance use estimated rates, so they never net to the
+  AUD converted into it. Each year gets one line `FX-<year>` "Exchange difference on foreign balances" on 31 Dec (the
+  current year: the export's last date) = the replayed Wise balance in AUD (foreign balances at their last rate) less
+  the year's opening value and the year's other lines. Each import of the current year's export recalculates it
+  (`statement_compare.compare()` updates a line marked `recalculated` by its reference, whatever its amount). So the
+  Wise lines add up to the Wise balance: 13.91 AUD on 8 Dec 2026 (the app showed 13.97 on 10 Dec, 0.06 not found).
+- Always pass every other year's export with `--rates` (the replay needs the whole history).
 - Amount is AUD. AUD-funded rows: source amount plus fee. Original Amount and Original Currency are the
   target (merchant) amount and currency; Fee Amount is the Wise fee.
 - Rows paid from a foreign balance: AUD = foreign amount / the rate of the last AUD-to-that-currency
@@ -233,18 +246,18 @@ Wise (owner's rules, 2026-11-20). Wise is one Bank Account; its export is a tran
 - A year's export with no rate for a currency (2021 and 2022 were NZD only) takes it from the other years' exports:
   `wise_lines.py <csv> <out> --rates <other csv> ...`, used only where the file itself has none; Notes say "from
   another year's export". Pass the other Processed Wise exports when parsing.
-- Statements imported: "Wise 2021" to "Wise 2025" (858 lines, 2026-12-09, from `Wise <year>.csv`, a full-year export
-  named after the year only) and "Wise 2026". The account opened with the first row, 14 Oct 2021. Those lines have no
-  FTs and were left unreconciled (owner: old statements). The export has no balances, and transfers funded straight
-  from a bank are not in it as money added, so the lines do not add up to the Wise balance: completeness is checked by
-  Wise ID (every non-refunded, non-conversion row of every export is a line, none twice).
+- Statements imported: "Wise 2021" to "Wise 2025" (2026-12-09, from `Wise <year>.csv` in Processed, a full-year export
+  named after the year only) and "Wise 2026" (to 8 Dec 2026, `Processed/Mid-cycle/Wise 2026 (until Dec).csv`; the app
+  exports it as `transaction-history.csv`). The account opened with the first row, 14 Oct 2021; no rows from 29 Aug 2022
+  to 23 Aug 2023 (no travel in COVID lockdown, owner). The 2021 to 2025 lines have no FTs and were left unreconciled
+  (owner: old statements). Completeness is checked by Wise ID (every imported row of every export is a line, none twice).
 - Original currencies FJD, VND, CZK and TWD were added to Dataverse for these lines (rate = the Wise rate of the last
   row in that currency); see "Environment" in `CLAUDE.md` for the currency list.
 - A payment split across two balances (the CSV repeats its ID) is one line; Notes list the parts.
 - A transaction hidden in the Wise app is missing from the export: enter it by hand with Bank Reference
   `TRANSFER-<transaction number>` (or the ID the CSV would give), so the next export finds it and does not
-  create it again. 28 Oct 2026 "Money added" +100 (TRANSFER-2457903123) was entered this way; check it
-  matches when the next export arrives.
+  create it again. 28 Oct 2026 "Money added" +100 (TRANSFER-2457903123) was entered this way; the Dec 2026 export
+  has it and matched it.
 
 ## AustralianSuper and payslips (2026-11-27)
 

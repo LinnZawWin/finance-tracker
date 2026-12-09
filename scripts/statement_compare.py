@@ -112,6 +112,11 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
     for line in incoming:  # 0. same bank reference and amount: the same line, even if its date was corrected by hand
         ref = line.get("bank_reference")
         row = ref and take(lambda r: r.get("ref") == ref and cents(r["amount"]) == cents(line["amount"]))
+        if not row and ref and line.get("recalculated"):  # a computed line (Wise "FX-<year>"): same reference, new amount
+            row = take(lambda r: r.get("ref") == ref)
+            if row:
+                out["update"].append((line, row))
+                continue
         if row and is_pdf and row["date"] == line.get("posted_date") != line["date"]:
             out["update"].append((line, row))  # stored under its posted date by a mid-cycle export: redate it
         else:

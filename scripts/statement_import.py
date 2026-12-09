@@ -94,7 +94,7 @@ for s in stmts:
     if s.get("notes"):  # contract_lines.py writes its own
         body["lzw_notes"] = s["notes"]
     if s["account"] == "Wise":
-        body["lzw_notes"] = ("Wise transaction export (CSV). Refunded rows and conversions between balances are "
+        body["lzw_notes"] = ("Wise transaction export (CSV). Refunded rows (except card refunds), cancelled rows and conversions between balances are "
                              "not imported. Amounts are AUD; lines paid from a foreign balance have an estimated AUD "
                              "amount, explained in the line Notes. Period set to the full year; the file is replaced "
                              "by a newer export each month.")
@@ -113,6 +113,8 @@ for s in stmts:
                "lzw_BankStatement@odata.bind": f"/lzw_bankstatements({sid})"}
         if sc.cents(line["amount"]) != sc.cents(row["amount"]):  # a pending amount that changed when it posted
             upd["lzw_amount"] = line["amount"]
+        if line.get("recalculated"):
+            upd["lzw_notes"] = line.get("notes")
         for k, col in (("posted_date", "lzw_posteddate"), ("balance", "lzw_runningbalance"),
                        ("line_number", "lzw_linenumber")):
             if line.get(k) is not None:

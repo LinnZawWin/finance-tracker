@@ -1,35 +1,62 @@
-"""python scripts/wise_lines.py "<Wise csv>" <out lines json>
+"""python scripts/wise_lines.py "<Wise csv>" <out lines json> [--rates "<other Wise csv>" ...]
 
 Convert the Wise CSV export into statement lines (AUD), following the owner's rules:
 - skip REFUNDED rows and currency conversions (NEUTRAL)
 - AUD-funded rows: Amount = AUD incl. fee, Original = target amount/currency
 - foreign-balance rows: AUD = foreign / rate of the last AUD->currency conversion before the row
   (effective rate incl. fee); fallback: nearest AUD-funded card payment in that currency
+- foreign-balance rows paid in AUD (target AUD): AUD = the row's own amount, (source + fee) x target / source
 - split payments (same ID, two balances) become one line
+- --rates: other years' exports, used for a rate only when this file has none for that currency
 """
 import csv, json, sys, collections
 from datetime import date
 
-SRC, OUT = sys.argv[1], sys.argv[2]
-R = list(csv.DictReader(open(SRC, encoding="utf-8-sig")))
-R.sort(key=lambda r: r["Created on"])
+args = sys.argv[1:]
+EXTRA = args[args.index("--rates") + 1:] if "--rates" in args else []
+SRC, OUT = args[0], args[1]
+read = lambda p: sorted(csv.DictReader(open(p, encoding="utf-8-sig")), key=lambda r: r["Created on"])
+R = read(SRC)
 f = lambda x: float(x) if x not in ("", None) else 0.0
 
-# rates: foreign units per 1 AUD, effective (fee included)
-conv = collections.defaultdict(list)   # ccy -> [(datetime, rate, desc)]
-card = collections.defaultdict(list)
-for r in R:
-    if r["Status"] != "COMPLETED" or r["Source currency"] != "AUD" or r["Target currency"] == "AUD":
-        continue
-    aud = f(r["Source amount (after fees)"]) + f(r["Source fee amount"])
-    rate = f(r["Target amount (after fees)"]) / aud if aud else None
-    if not rate:
-        continue
-    tgt = conv if r["Direction"] in ("NEUTRAL", "IN") else card
-    tgt[r["Target currency"]].append((r["Created on"], rate, f"{r['Created on'][:10]} {r['ID']}"))
+
+def rate_tables(rows):
+    """rates: foreign units per 1 AUD, effective (fee included)"""
+    conv = collections.defaultdict(list)   # ccy -> [(datetime, rate, desc)]
+    card = collections.defaultdict(list)
+    for r in rows:
+        if (r["Status"] == "COMPLETED" and r["Direction"] == "OUT" and r["Target currency"] == "AUD"
+                and r["Source currency"] != "AUD" and f(r["Target amount (after fees)"])):
+            # a payment in AUD from a foreign balance gives that currency's rate too
+            rate = (f(r["Source amount (after fees)"]) + f(r["Source fee amount"])) / f(r["Target amount (after fees)"])
+            card[r["Source currency"]].append((r["Created on"], rate, f"{r['Created on'][:10]} {r['ID']}"))
+            continue
+        if r["Status"] != "COMPLETED" or r["Source currency"] != "AUD" or r["Target currency"] == "AUD":
+            continue
+        aud = f(r["Source amount (after fees)"]) + f(r["Source fee amount"])
+        rate = f(r["Target amount (after fees)"]) / aud if aud else None
+        if not rate:
+            continue
+        tgt = conv if r["Direction"] in ("NEUTRAL", "IN") else card
+        tgt[r["Target currency"]].append((r["Created on"], rate, f"{r['Created on'][:10]} {r['ID']}"))
+    return conv, card
 
 
-def rate_for(ccy, when):
+conv, card = rate_tables(R)
+ALL = sorted(R + [r for p in EXTRA for r in read(p)], key=lambda r: r["Created on"])
+conv_all, card_all = rate_tables(ALL)
+
+
+def rate_for(ccy, when, wide=False):
+    r1, why = rate_in(ccy, when, conv, card, R)
+    if r1 is None and EXTRA and not wide:
+        r1, why = rate_in(ccy, when, conv_all, card_all, ALL)
+        if r1 is not None:
+            why += " (from another year's export)"
+    return r1, why
+
+
+def rate_in(ccy, when, conv, card, R):
     before = [c for c in conv[ccy] if c[0] <= when]
     if before:
         return before[-1][1], f"last AUD->{ccy} conversion on {before[-1][2][:10]}"
@@ -38,11 +65,11 @@ def rate_for(ccy, when):
         return c[1], f"first AUD->{ccy} conversion on {c[2][:10]} (none before this row)"
     if card[ccy]:
         c = min(card[ccy], key=lambda c: abs(date.fromisoformat(c[0][:10]) - date.fromisoformat(when[:10])))
-        return c[1], f"no AUD->{ccy} conversion in file; rate of AUD-funded card payment on {c[2][:10]}"
+        return c[1], f"no AUD->{ccy} conversion in file; rate of card payment between AUD and {ccy} on {c[2][:10]}"
     for r in R:  # cross rate: a ccy->X conversion chained with X's AUD rate
         if r["Direction"] == "NEUTRAL" and r["Source currency"] == ccy and r["Target currency"] != ccy:
             x = r["Target currency"]
-            xr, xwhy = rate_for(x, r["Created on"])
+            xr, xwhy = rate_in(x, r["Created on"], conv, card, R)
             if xr:
                 per_x = (f(r["Source amount (after fees)"]) + f(r["Source fee amount"])) / f(r["Target amount (after fees)"])
                 return xr * per_x, (f"no AUD->{ccy} rate in file; cross rate from {ccy}->{x} conversion on "
@@ -75,7 +102,13 @@ for rid, rows in groups.items():
         tgt_amt += f(r["Target amount (after fees)"]) if r["Target currency"] == tgt_ccy else 0
         if r["Target currency"] != tgt_ccy:
             problems.append(f"{rid}: mixed target currencies")
-        if src_ccy == "AUD":
+        if src_ccy != "AUD" and r["Target currency"] == "AUD" and src:
+            a = round((src + sfee) * f(r["Target amount (after fees)"]) / src, 2)
+            aud += a
+            fee += round(sfee * a / (src + sfee), 2)
+            notes.append(f"Paid from {src_ccy} balance: {src + sfee:.2f} {src_ccy} for "
+                         f"{f(r['Target amount (after fees)']):.2f} AUD (AUD from this payment's own rate).")
+        elif src_ccy == "AUD":
             aud += src + sfee
             fee += sfee
             if tgt_ccy != "AUD":

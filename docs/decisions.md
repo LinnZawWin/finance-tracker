@@ -14,6 +14,15 @@ and the rules in [../CLAUDE.md](../CLAUDE.md).
 | 16 | Airbnb Phuket links | Owner, then Claude | 16 Feb 2026 FT "Airbnb Choeng Thale Phuket 17 to 22 Dec" (568.48): link the 16 Feb 568.51 AMEX line (imported 2026-12-09), the 2 Dec 568.47 line, and the friend's 568.50 repayment, with `split_match.py`. |
 | 12 | FY2027 income tax assessment | Owner, then Claude | When it arrives, replace the four estimated `Income Tax - 2026-06..09` lines and the net of their Salary FTs ("Estimated tax" in `statement-import.md`) |
 
+2026-12-09: **HSBC Everyday Global imported** (owner asked for all 18 statements, no reconciliation: old statements with
+no FTs). New Bank Account and bank "HSBC" (the bank was not in Dataverse). The parser reads columns by x position with
+pdfplumber rather than pypdf text, because HSBC prints a day's balance only on its last line, wraps details over several
+rows and puts the cashback credit for each purchase on its own line; the column position is the only reliable sign. The
+foreign currency sub-accounts are all empty and are not imported. The empty Apr to Nov 2026 statements are created
+(the same `statement_import.py` change as for Kogan below), so the account's periods join without a gap. The lines are
+written with `dv.batch` now: one request per line took about 10 seconds through the proxy (1,125 lines would have taken
+about 3 hours; batched they took 4 minutes).
+
 2026-12-09: **Old Kogan statements** (owner): 13 statements, 17 Feb 2024 to 19 Sep 2025, 106 lines, imported without
 reconciling (no FTs that far back). The Citi-era PDFs (to Feb 2025) have another layout, so `statement_parse.py` got a
 second Kogan parser (`kogan_old`) rather than a separate script; it checks opening + lines = closing, the only totals

@@ -18,6 +18,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | AMEX | `AMEX <period end>.xlsx` |
 | Kogan | `KoganMoneyBlackCard_<yyyymmdd of period end>.pdf` |
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
+| HSBC Everyday Global | `HSBC <period end> - Everyday Global Statement.pdf` |
 | Wise | `Wise <year> (until <Mon>).csv` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
 | Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
@@ -25,6 +26,8 @@ parser reads these names, and the Bank Statement is named after the file (withou
 **Recognising the inbox files** (owner, 2026-12-06): the banks' download names say little, so:
 - `Transactions*.csv` (for example `Transactions.csv`) is the **Kogan** mid-cycle (interim) export from the Kogan app.
 - `activity*.xlsx` (for example `activity (2).xlsx`) is the **AMEX** current-cycle (interim) export.
+- `HSBC <yyyy mm dd>.pdf` (for example `HSBC 2026 11 19.pdf`) is the **HSBC** Everyday Global monthly statement,
+  dated its period end.
 - `<date> - Flex Saver x5149 Transaction List.pdf` (and the same for the other ANZ Plus accounts) is the ANZ Plus
   "Transaction List" mid-cycle export; name it after its period (`Commencing` to the day before `generated on`).
 
@@ -152,6 +155,22 @@ in NZD (row currency NZD, Allocated Amount = the line amount) and the rollup con
 so the difference is 0. `reconcile.py` finds no candidate for these (AUD Amount against an NZD line): link them
 by hand (Method Manual) and check the difference after the rollup. `split_match.py` compares the NZD line with the AUD
 Amount, so it reports a false difference and sets Partly Reconciled: set Reconciled by hand when the rollup gives 0.
+
+HSBC (2026-12-09): Bank Account **HSBC Everyday Global** (short name `HSBC`, bank "HSBC", Everyday, AUD), opened
+19 May 2025 (first statement opening 0). `statement_parse.py` reads the PDF with pdfplumber by column position
+(Debits / Credits / Balance) and checks the running balance at every printed balance, the "Transaction Total" and the
+"Transaction Number" rows; it needs no Dataverse sign-in. Periods are printed "from <start> to <end>" and share the
+boundary day with the previous statement (19 Jun to 18 Jul, 18 Jul to 19 Aug), so a 0-day step is not a gap for HSBC; the
+first statement prints only its end, so its start is its first line (19 May 2025). From Sep 2025 the statement also lists
+empty sub-accounts in CAD, CNY, EUR, GBP, HKD, JPY, NZD, SGD and USD: only the AUD section is imported, and the parser
+reports a foreign section with transactions. Lines: every purchase earns a separate **2% cashback** credit line
+("<ddMONyy> <code> <time> <merchant> 2% Cashback - Enjoy ..."); "RTP" lines are PayID / Osko transfers, with Bank
+Reference = the end-to-end id (`ANZBAU3L...`, `HKBAAU2S...`). Transaction Date = the date in the details (RTP
+`19MAY2025 09:34:56`, cashback `20MAY25`); an EFTPOS purchase takes the date of the cashback line with the same 6-digit
+code; else the statement date. Posted Date = the statement date. A statement with no lines is still created, so the
+periods have no gap. Statements imported: 19 May 2025 to 19 Nov 2026 (18, 1,125 lines). The balance was emptied on
+6 Mar 2026 (closing 0 from the 19 Mar 2026 statement on) and Apr to Nov 2026 have no lines. The lines have no FTs and were
+left unreconciled (owner: old statements).
 
 Wise (owner's rules, 2026-11-20). Wise is one Bank Account; its export is a transaction list, not a statement:
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance

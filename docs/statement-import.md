@@ -138,6 +138,11 @@ Reference Number (stored as Bank Reference), amounts "$x cr|dr", and only Openin
 without "Dr"); a foreign line is followed by "Foreign Amount <currency> <amount>" and "AUD x includes International
 Transaction fee AUD y" (Original Amount and Currency, Fee Amount, Notes). `statement_parse.py` reads both; rate-change
 notices without an amount are skipped. A statement without lines (20 Aug to 19 Sep 2025) is still created.
+ANZ Plus Everyday statements imported: every one from the first (account opened 13 Dec 2023, opening 0) to 30 Nov 2026,
+36 statements, with no period or balance gap (checked 2026-12-09: opening = previous closing, periods join, every line's
+running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
+unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
+renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &
@@ -265,7 +270,7 @@ and `payslip_link.py --apply`.
 | `Paxus_<payment date>` (one per pay advice, dated the Payment Date, period = the week to the item date) | `Salary & Wages - Brisbane City Council Standard <hours> x <rate>`, Bank Category "Gross income" | + | FT "Salary" (**net**, as for Delta Insights) |
 | | `Tax - PAYG`, Bank Category "Income tax" | - | the same Salary FT |
 | | `Superannuation - Australian Super`, Bank Category "Employer super" | + | none: Status Ignored |
-| | `Net pay - bank` | - | the bank salary line: none (bank history starts 2026), stays Unmatched |
+| | `Net pay - bank` | - | the Everyday "PAY/SALARY FROM PAXUS AUSTRALIA" line (imported 2026-12-09, 35 lines from 22 Dec 2023); not paired yet (outstanding item 20) |
 | `Paxus_Super_<yyyy-mm>` (dated the AustralianSuper contribution) | `Superannuation paid - Australian Super <yyyy-mm>` | - | Transfer Counterpart: the AustralianSuper "Contribution - Employer - PAXUS AUSTRALIA PTY LIMITED" line whose Notes give that payment period |
 
 - Paxus paid super **monthly**: one contribution for the pay advices paid in a calendar month (the advice's "Period TD"

@@ -20,6 +20,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | ANZ Platinum credit card | `ANZ Platinum <period end>.pdf` (the bank's download is `ANZ Platinum Credit Card <yyyy mm dd>.pdf`, which can be a day or two off the period end) |
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
 | HSBC Everyday Global | `HSBC <period end> - Everyday Global Statement.pdf` |
+| ANZ Access Advantage (personal, classic ANZ) | `ANZ Access Advantage Personal <period end>.pdf` (downloaded as `ANZ Access Advantage Personal <yyyy mm dd>.pdf`) |
 | Wise | `Wise <year> (until <Mon>).csv` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
 | Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
@@ -150,6 +151,18 @@ to 30 Nov 2026, 36 statements, 250 lines, with no period or balance gap (checked
 have no FTs (none for their 30 interest credits either: rule 11 is for new statements) and were left unreconciled
 (owner: old statements). The statements to
 Dec 2024 were downloaded as `ANZ Save <yyyy-mm>.pdf` and renamed by the period end printed on them.
+ANZ Access Advantage Personal statements imported (2026-12-09): Bank Account "ANZ Access Advantage Personal" (short
+name `AccessPersonal`, Everyday, 014274-653423393), the classic ANZ account the Paxus salary was paid into before ANZ
+Plus. All 3 statements from the first (8 Nov 2023, account opened, opening 0) to 28 Mar 2024 (closing 0), 70 lines, no
+period or balance gap; nothing after 28 Mar 2024 has a statement yet. No FTs; left unreconciled (owner: old statements).
+`anz_access()` in `statement_parse.py` reads the layout with pdfplumber: the empty column is printed as the word "blank",
+a zero balance is not printed, year rows ("2024 blank") sit between the lines, consecutive periods share their boundary
+day (0-day step, like HSBC), "EFFECTIVE DATE" gives Transaction Date (the row date is Posted Date), "<amount> NZD INC O/S
+FEE $x" gives Original Amount, Currency and Fee, and the 6-digit payment or transfer number is the Bank Reference. It
+checks every running balance, the closing balance and the header's Total Deposits and Total Withdrawals.
+The Everyday "PAYMENT TO ANZ ACCESS ADVANTAGE" lines go to either this account or the joint account 014010 654872334:
+the six of 2 Jan to 5 Feb 2024 (2,000, 14, 20, 26.20, 2,736.80, 2,000) are transfers to this one ("PAYMENT FROM LINN
+ZAW WIN" here); the rest go to the joint account. When reconciled, pair those six as Transfers, not Support Payments.
 ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
 Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
 (closing 0), 1,006 lines, no period or balance gap. No FTs; left unreconciled (owner: old statements). The PDF prints a

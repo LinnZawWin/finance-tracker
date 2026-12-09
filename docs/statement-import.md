@@ -144,6 +144,12 @@ ANZ Plus Everyday statements imported: every one from the first (account opened 
 running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
 unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
 renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
+ANZ Plus Growth Saver ("ANZ Save") statements imported: every one from the first (account opened 13 Dec 2023, opening 0)
+to 30 Nov 2026, 36 statements, 250 lines, with no period or balance gap (checked 2026-12-09). The first line is 8 Oct 2024
+(Dec 2023 to Sep 2024 have no lines and are created empty). The 151 lines of Oct 2024 to Mar 2026 (imported 2026-12-09)
+have no FTs (none for their 30 interest credits either: rule 11 is for new statements) and were left unreconciled
+(owner: old statements). The statements to
+Dec 2024 were downloaded as `ANZ Save <yyyy-mm>.pdf` and renamed by the period end printed on them.
 ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
 Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
 (closing 0), 1,006 lines, no period or balance gap. No FTs; left unreconciled (owner: old statements). The PDF prints a

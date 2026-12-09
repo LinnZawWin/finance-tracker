@@ -956,3 +956,14 @@ seen so far; a pending row older than that stays in "Pending Lines" for a manual
   of the last row in each, rather than leaving Original Currency empty.
 - A per-currency balance replay of all exports goes negative from the first row: transfers paid straight from a bank
   have no "money added" row. So the Wise statements have no balances and completeness is checked by Wise ID only.
+
+## 2026-12-09: ANZ Plus Flex Saver Nov 2024 to Mar 2026 imported
+
+- 17 statements from the Inbox (account opened 6 Nov 2024), 67 lines, no FTs, not reconciled (owner: old statements).
+  Interest FTs (rule 11) were not created for them either, as for the other old imports; the owner can ask for them.
+- The gap check over all Flex Saver statements found the 30 Nov 2026 statement's running balances did not chain: 9 rows
+  first created from the mid-cycle Transaction List kept its line numbers and balances (posted-date order), because the
+  final import found them as existing and did not refresh those fields. They were patched to the PDF's values (no links
+  touched). The importer was not changed: a later final statement should be followed by the same chain check.
+- Outstanding item 14 assumed the pre-Apr 2026 ATO payments came from Flex Saver; these statements show none.
+

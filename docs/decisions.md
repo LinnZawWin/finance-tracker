@@ -23,8 +23,8 @@ folder on the owner's PC (staged into the cloud session) and moved to Processed 
 
 2026-12-09: **ANZ Plus Growth Saver ("ANZ Save") Dec 2023 to Mar 2026 imported** (owner asked for all 28 statements, no
 reconciliation: old statements with no FTs). 151 lines; the account's 36 statements now join from opening (13 Dec 2023, 0)
-to 30 Nov 2026 with every running balance chaining. Import rule 11 (an FT for every interest credit) was not applied to
-these old lines, as for the other old imports: the owner wants no FTs for them yet. Files read through the Drive connector
+to 30 Nov 2026 with every running balance chaining. Their 30 interest credits got Interest FTs on 2026-12-09 (owner
+asked, after first leaving them out). Files read through the Drive connector
 in the cloud session and moved to Processed by Remote Control on the owner's PC.
 
 2026-12-09: **HSBC Everyday Global imported** (owner asked for all 18 statements, no reconciliation: old statements with
@@ -966,10 +966,13 @@ seen so far; a pending row older than that stays in "Pending Lines" for a manual
 ## 2026-12-09: ANZ Plus Flex Saver Nov 2024 to Mar 2026 imported
 
 - 17 statements from the Inbox (account opened 6 Nov 2024), 67 lines, no FTs, not reconciled (owner: old statements).
-  Interest FTs (rule 11) were not created for them either, as for the other old imports; the owner can ask for them.
+  The owner then asked for Interest FTs: 47 created (Flex Saver 17, Growth Saver 30, "Credit Interest" / "Bonus Credit
+  Interest", Payee ANZ) and linked with `split_match.py --batch`, difference 0. Rule 11 applies to old statements too.
 - The gap check over all Flex Saver statements found the 30 Nov 2026 statement's running balances did not chain: 9 rows
   first created from the mid-cycle Transaction List kept its line numbers and balances (posted-date order), because the
   final import found them as existing and did not refresh those fields. They were patched to the PDF's values (no links
   touched). The importer was not changed: a later final statement should be followed by the same chain check.
-- Outstanding item 14 assumed the pre-Apr 2026 ATO payments came from Flex Saver; these statements show none.
+- Outstanding item 14 assumed the pre-Apr 2026 ATO payments came from Flex Saver; these statements show none. A search of
+  every imported account found all 7 on ANZ Plus Everyday (BPAY TO TAX OFFICE PAYMENTS, same amounts). The AMEX and HSBC
+  "TAX OFFICE GPO" lines in Fortitude Valley are a venue, not the ATO. Left unpaired (no reconciliation of old statements).
 

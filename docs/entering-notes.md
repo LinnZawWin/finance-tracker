@@ -30,7 +30,8 @@ row needs checking.
 ## Foreign cash
 
 - One cash Bank Account per currency, reused across trips: "CNY Cash" (short name `CNYCash`, Account Type
-  Other, Account Currency CNY, no statements) and "JPY Cash" (`JPYCash`, added 2026-11-23). Add others the same way.
+  Other, Account Currency CNY, no statements), "JPY Cash" (`JPYCash`, added 2026-11-23), and "USD Cash", "IDR Cash",
+  "CZK Cash", "CAD Cash" (added 2026-12-10, Last Rate = the ECB reference rate of 9 Dec 2026). Add others the same way.
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
   **Last Rate Date**. A cash spend: Amount (AUD) = foreign amount / Last Rate, rounded to cents; Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account, Notes
@@ -38,7 +39,8 @@ row needs checking.
   CNY Cash: 4.666043 from 30 Oct 2026. Cash a friend pays back is valued at Last Rate, not at the bill.
   Cash left over from an earlier trip: Income (Other Income) Paid From the cash account, valued at Last Rate
   (23 Oct 2026 "Leftover CNY from Previous China Trip", CNY 200 = AUD 42.86, project China Yunnan Trip, changed
-  from a Transfer on 2026-11-23; 22 Aug "Leftover JPY from Previous Japan Trip"). Its cash line is matched and
+  from a Transfer on 2026-11-23; 22 Aug "Leftover JPY from Previous Japan Trip"; 10 Dec 2026 "Leftover <CCY> from
+  Previous Trips", no project, the opening balances of USD 3.30, IDR 1,000, CZK 1,450 and CAD 20 Cash). Its cash line is matched and
   the transaction is Reconciled.
 - Finance Transaction **Original Amount** (positive) and **Original Currency**: the foreign amount. Fill them
   for Wise rows too (the CSV / Keep columns Currency and Original Amount). Amount is always AUD and the row

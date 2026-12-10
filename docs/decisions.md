@@ -471,6 +471,12 @@ the other scripts still write one request at a time.
   Reconciliation Difference treats Transfer like Expense (money out of Paid From); My Cost is 0 for a
   Transfer. Both formulas were updated in place (`build_formulas.py` now PUTs a changed formula).
 - Cash accounts have no statements, so cash spends stay Unreconciled, like the AUD Cash account.
+- **More foreign cash accounts (2026-12-10)**: the owner counted the notes left from earlier trips: USD 3.30, JPY 2,200,
+  IDR 1,000, CZK 1,450, CNY 270, CAD 20. CNY Cash and JPY Cash already held exactly that, so they were left alone.
+  USD, IDR, CZK and CAD Cash were added (Account Type Other, Statements Imported No). With no known purchase rate,
+  Last Rate is the ECB reference rate of 9 Dec 2026 (USD 0.65911, IDR 12111, CZK 14.8137, CAD 0.93845 per AUD,
+  via api.frankfurter.dev), Last Rate Date 2026-12-09. Each opening balance is an Other Income "Leftover <CCY> from
+  Previous Trips" on 10 Dec, like the leftover CNY and JPY; its generated cash line reconciled it.
 - **China Yunnan Trip, 24 Oct to 1 Nov 2026** (entered 2026-11-21), with the owner's other notes of those
   days: all reconciled except the cash Tour Guide Tips and "Taxi from station to hotel" (no amount, Needs
   Details). The 2 Nov Health Insurance had been matched to the 26 Oct AHM line; the match was moved to the

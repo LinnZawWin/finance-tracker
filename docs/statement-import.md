@@ -221,7 +221,7 @@ statement, covering every balance:
   "Wise JPY", "Wise GBP" (short names `Wise<CCY>`, Account Currency set; add one with that pattern when a new balance
   appears, and the currency to `WISE_CCY` in `statement_import.py`). Lines and statements there are in that currency;
   no AUD is estimated on the line. Each account's lines add up to its balance (8 Dec 2026: Wise 13.91 AUD, every
-  foreign balance 0; the app showed 13.97 on 10 Dec, 0.06 not found).
+  foreign balance 0; the app showed 13.97 on 10 Dec: the 0.06 was Interest returns, see below).
 - One Bank Statement per account and year: "Wise <year>" and "Wise <CCY> <year>", period 1 Jan to 31 Dec, no
   balances. Each month the owner uploads a newer full-year export; compare it against the existing lines and create
   only the new ones.
@@ -261,6 +261,17 @@ statement, covering every balance:
   `TRANSFER-<transaction number>` (or the ID the CSV would give), so the next export finds it and does not
   create it again. 28 Oct 2026 "Money added" +100 (TRANSFER-2457903123) was entered this way; the Dec 2026 export
   has it and matched it.
+- **Interest** (owner, 2026-12-10): the AUD balance is held in Wise Interest (a cash fund). Returns are added to the
+  balance every working day but **never appear in the export**. One line per month on the **1st of the next month**:
+  "Wise Interest <Month>", Merchant Wise, Bank Category Interest, typed as a Screenshot entry into "Wise <year>"
+  (`_statements.json` kind Screenshot with `wise_year`; the lines file name must not start with `Wise`), plus an Income
+  FT (Payee Wise, Category Interest, Mine, Paid From Wise, same date and description) linked with `split_match.py`.
+  **Every time a Wise export is uploaded, ask the owner for the latest AUD balance and a screenshot of the app's
+  Interest overview (Monthly, and Total returns)** and check: sum of the Wise lines (pending ones included) + any
+  interest not yet entered = the app balance. Entered so far: Oct 2026 0.02 (1 Nov; worked out from total 0.06 on
+  10 Dec), Nov 2026 0.03 (1 Dec). Total returns to 10 Dec 2026: 0.06.
+- Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
+  10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them.
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 

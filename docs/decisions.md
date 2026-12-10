@@ -477,6 +477,11 @@ the other scripts still write one request at a time.
   Last Rate is the ECB reference rate of 9 Dec 2026 (USD 0.65911, IDR 12111, CZK 14.8137, CAD 0.93845 per AUD,
   via api.frankfurter.dev), Last Rate Date 2026-12-09. Each opening balance is an Other Income "Leftover <CCY> from
   Previous Trips" on 10 Dec, like the leftover CNY and JPY; its generated cash line reconciled it.
+- **AUD Cash adjustment (2026-12-10)**: the owner counted AUD 1,271.30 after a 1,000 ATM withdrawal from Everyday;
+  the cash lines (to 15 Nov 2026) came to 1,854.70. Untracked cash spending, so an Expense (Other Expense), not Income
+  as the leftover foreign cash: "Cash Balance Adjustment" 1,583.40 on 10 Dec, sized to allow for the withdrawal's cash
+  line that the next Everyday import generates (no partial interim statement was made for it: the rest of the December
+  Everyday lines are unknown). Kept current by hand: see "AUD Cash balance check" in reconciliation.md.
 - **China Yunnan Trip, 24 Oct to 1 Nov 2026** (entered 2026-11-21), with the owner's other notes of those
   days: all reconciled except the cash Tour Guide Tips and "Taxi from station to hotel" (no amount, Needs
   Details). The 2 Nov Health Insurance had been matched to the 26 Oct AHM line; the match was moved to the

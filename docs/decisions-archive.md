@@ -862,3 +862,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   imported yet). `reconcile.py --apply` not run here: other sessions were importing at the same time and its dry run
   would also have written 335 transfer pairs from their old statements.
 
+
+## 2026-12-10: queried Uber charge
+
+- AMEX 2 Apr 2026 "UBER TRIP HELP.UBER.COM" -35.58: the owner does not recognise it and wants it in "Owed to me" until
+  sorted out. Created "Uber trip (queried)" (2 Apr, Amount 0, Payee Uber, Taxi, Mine, AMEX) and linked it to the line with
+  `split_match.py` (Manual, Confirmed): Partly Reconciled, difference -35.58, like the 26 Jun ticket sale row. Outstanding item 21.

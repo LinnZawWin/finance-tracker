@@ -1019,3 +1019,10 @@ seen so far; a pending row older than that stays in "Pending Lines" for a manual
 - `statement_compare.compare()` keeps support for a `recalculated` line (update by reference whatever the amount), made
   for the FX lines; nothing uses it now.
 
+
+## 2026-12-10: Wise Interest returns entered by hand
+
+Wise adds Interest returns to the AUD balance daily but leaves them out of the transaction export, which explained the
+0.06 gap between Dataverse and the app. Owner's choice: one "Wise Interest <Month>" line and Income FT per month,
+dated the 1st of the next month, and at every Wise import ask for the balance and the Interest overview screenshot to
+tally (rule in the Wise section of `docs/statement-import.md`).

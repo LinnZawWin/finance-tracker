@@ -868,3 +868,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - AMEX 2 Apr 2026 "UBER TRIP HELP.UBER.COM" -35.58: the owner does not recognise it and wants it in "Owed to me" until
   sorted out. Created "Uber trip (queried)" (2 Apr, Amount 0, Payee Uber, Taxi, Mine, AMEX) and linked it to the line with
   `split_match.py` (Manual, Confirmed): Partly Reconciled, difference -35.58, like the 26 Jun ticket sale row. Outstanding item 21.
+
+## 2026-12-11: expected Agoda refund, Bali hotel
+
+- Wise 8 Dec 2026 Agoda -683.94 (Rp 8,237,079, booking 2074739172 Swarga Suites Bali Berawa, 5 nights). Check-out moved
+  from 17 to 16 Dec; Agoda to refund one night (about Rp 1,647,416). FT "Hotel Booking Bali" Amount 683.94 -> 547.15
+  (4/5), Reconciliation Status Partly Reconciled, difference -136.79, so it shows in "Owed to me" (owner). The charge
+  line stays matched in full. Notes record the booking. Outstanding item 23 (AUD Cash item renumbered 22: 21 was used twice).

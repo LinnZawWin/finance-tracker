@@ -7,6 +7,7 @@ NZD), Kogan Money PDFs (the Citi layout to Feb 2025 too), the Kogan app's mid-cy
 "KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv"; its period and opening balance follow the last final Kogan
 statement in Dataverse, read-only) and AMEX .xlsx (statements, or the current cycle's export named "AMEX <export date>.xlsx")
 and HSBC Everyday Global PDFs ("HSBC <yyyy mm dd>.pdf" as downloaded, read with pdfplumber)
+and ING PDFs (Orange Everyday, Savings Maximiser, Savings Booster; "ING <account> <period end> - Statement.pdf", pdfplumber)
 (Wise: scripts/wise_lines.py). For each file it writes
 <out>/<file name>.json (the lines, in the format statement_compare.py reads) and <out>/_statements.json
 (account, period, balances), and prints the checks: ANZ running balance line by line, Kogan and AMEX summary
@@ -660,6 +661,86 @@ def hsbc(path):
                 lines=lines, account_number=acct)
 
 
+ING_ACCOUNTS = {"Orange Everyday": "Orange", "Savings Maximiser": "Maximiser", "Savings Booster": "Booster"}
+
+
+def ing(path):
+    """ING (Orange Everyday, Savings Maximiser, Savings Booster) PDF statement, read with pdfplumber's text.
+
+    A line starts with "dd/mm/yyyy <type> - Receipt <n> <amount> <balance>" (money out printed negative); the rows
+    under it until the next date are its details. A row without an amount ("Int. Rate Changed To ...") is skipped.
+    Description = "<type> - Receipt <n>" plus the details; Bank Reference = the receipt number. A card purchase's
+    "Date dd/mm/yy Card nnnn" gives Transaction Date (the row date is Posted Date) and "Foreign currency amount <CCY>
+    <amount>" the Original Amount. Checks: every running balance, the closing balance and the header's totals."""
+    import pdfplumber
+    f = os.path.basename(path)
+    with pdfplumber.open(path) as pdf:
+        text = "\n".join(pg.extract_text() or "" for pg in pdf.pages)
+    rows = text.splitlines()
+    acct = next((v for k, v in ING_ACCOUNTS.items() if rows and rows[0].strip() == k), None)
+    if not acct:
+        issue(f, f"unknown ING account: {rows[:1]}")
+        return None
+    pm = re.search(r"Statement from: (\d\d)/(\d\d)/(\d{4}) to (\d\d)/(\d\d)/(\d{4})", text)
+    ps, pe = dt.date(int(pm[3]), int(pm[2]), int(pm[1])), dt.date(int(pm[6]), int(pm[5]), int(pm[4]))
+    i = next(k for k, r in enumerate(rows) if r.startswith("Opening balance Total money in"))
+    opening, tin, tout, closing = (money(x) for x in rows[i + 1].split())
+    stop = ("Page ", "Transactions (continued)", "Date Details", "Total ", "Interest rate", "Tax File", "Please check",
+            "Account name", "We recommend", "*All Round")
+    lines, cur = [], None
+    for r in rows[i + 2:]:
+        m = re.match(r"(\d\d)/(\d\d)/(\d{4}) (.+?)(?: (-?[\d,]+\.\d\d) (-?[\d,]+\.\d\d))?$", r)
+        if m:
+            cur = None
+            if m[5] is None:
+                continue
+            d = dt.date(int(m[3]), int(m[2]), int(m[1])).isoformat()
+            ref = re.search(r"Receipt (\d+)", m[4])
+            cur = dict(date=d, posted_date=d, head=m[4], details=[], amount=money(m[5]), balance=money(m[6]),
+                       bank_reference=ref[1] if ref else None)
+            lines.append(cur)
+        elif cur and not r.startswith(stop) and not re.fullmatch(r"\d-[ISE]", r):
+            cur["details"].append(r.strip())
+        else:
+            cur = None
+    for n, l in enumerate(lines, 1):
+        det = " ".join(l.pop("details"))
+        dm = re.search(r"\s*Date (\d\d)/(\d\d)/(\d\d) Card \d+", det)
+        if dm:
+            l["date"] = dt.date(2000 + int(dm[3]), int(dm[2]), int(dm[1])).isoformat()
+            det = det[:dm.start()] + det[dm.end():]
+        fx = re.search(r"\s*Foreign currency amount ([A-Z]{3}) ([\d,]+\.\d\d)", det)
+        if fx:
+            l["original_currency"], l["original_amount"] = fx[1], money(fx[2])
+            det = det[:fx.start()] + det[fx.end():]
+        det = det.strip()
+        if l["head"].startswith("Visa Purchase") or l["head"].startswith("Intl"):
+            l["merchant"] = det or None
+        l["description"] = (l.pop("head") + " " + det).strip()
+        l["line_number"] = n
+        if not l["bank_reference"]:
+            del l["bank_reference"]
+    bal = opening
+    for l in lines:
+        bal = round(bal + l["amount"], 2)
+        if abs(bal - l["balance"]) > .005:
+            issue(f, f"balance chain break at line {l['line_number']} {l['posted_date']}: {bal} vs {l['balance']}")
+            bal = l["balance"]
+    if abs(bal - closing) > .005:
+        issue(f, f"opening {opening} + lines = {bal} != closing {closing}")
+    # the header's money in leaves out interest on the savings accounts
+    intr = round(sum(l["amount"] for l in lines if "Interest" in l["description"] and l["amount"] > 0), 2)
+    cr = round(sum(l["amount"] for l in lines if l["amount"] > 0), 2)
+    dr = round(sum(l["amount"] for l in lines if l["amount"] < 0), 2)
+    if abs(cr - tin) > .005 and abs(cr - intr - tin) > .005 or abs(dr - tout) > .005:
+        issue(f, f"money in {cr} / out {dr} != header {tin} / {tout}")
+    name = f"ING {next(k for k, v in ING_ACCOUNTS.items() if v == acct)} {pe.isoformat()} - Statement.pdf"
+    if f != name:
+        issue(f, f"save it as \"{name}\"")
+    return dict(file=f, account=acct, kind="PDF", start=ps.isoformat(), end=pe.isoformat(), opening=opening,
+                closing=closing, lines=lines)
+
+
 def wb_rows(path, sheet):
     import openpyxl
     return openpyxl.load_workbook(path, data_only=True)[sheet].iter_rows(values_only=True)
@@ -684,6 +765,8 @@ for p in sorted(glob.glob(INBOX + "*")):
         stmts.append(amex(p))
     elif b.startswith("HSBC") and b.endswith(".pdf"):
         stmts.append(hsbc(p))
+    elif re.match(r"(ING |Orange_Everyday_|Savings_Maximiser_|Savings_Booster_).*\.pdf$", b):
+        stmts.append(ing(p))
 stmts = [s for s in stmts if s]
 for acc, grp in groupby(sorted(stmts, key=lambda s: (s["account"], s["start"])), key=lambda s: s["account"]):
     g = list(grp)

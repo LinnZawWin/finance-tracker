@@ -21,6 +21,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | ANZ NZ Go | `ANZ NZ Go <period end> - Statement.pdf` |
 | HSBC Everyday Global | `HSBC <period end> - Everyday Global Statement.pdf` |
 | ANZ Access Advantage (personal, classic ANZ) | `ANZ Access Advantage Personal <period end>.pdf` (downloaded as `ANZ Access Advantage Personal <yyyy mm dd>.pdf`) |
+| ING Orange Everyday, Savings Maximiser, Savings Booster | `ING <account> <period end> - Statement.pdf`, for example `ING Orange Everyday 2025-06-30 - Statement.pdf` (downloaded as `Orange_Everyday_<account number>_<start>_<end>.pdf`, `Savings_Maximiser_<account number>_<start>_<end>.pdf`) |
 | Wise | `Wise <year> (until <Mon>).csv` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
 | Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
@@ -180,6 +181,16 @@ Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconcile
 keeps its own line numbers and running balances (posted-date order) when the final statement finds its rows as existing:
 9 rows of the 30 Nov 2026 statement were corrected to the PDF's by hand on 2026-12-09. Check the chain after a final
 statement replaces a placeholder.
+ING statements imported (2026-12-11): `ing()` in `statement_parse.py` reads them with pdfplumber (description =
+"<type> - Receipt <n>" plus the detail rows, Bank Reference = the receipt number, a card purchase's "Date dd/mm/yy" =
+Transaction Date and the row date = Posted Date, "Foreign currency amount" = Original Amount; checks every running
+balance, the closing balance and the header totals, whose "money in" leaves out savings interest). Orange Everyday: every
+statement from the first (account opened 8 Apr 2025, opening 0) to 30 Sep 2026 plus the 1 Oct to 21 Nov 2026 Interim, no
+period or balance gap (Jan to Sep 2026 have no lines). Savings Maximiser: from the first (opened 14 Apr 2025, opening 0) to
+30 Jun 2026; **Jul to Dec 2026 has no statement yet**. Savings Booster: opened 8 Oct 2026 (owner), the Interim from then to
+21 Nov 2026 (its period start was corrected from 1 Jul to 8 Oct). The 34 lines of Apr to Dec 2025 have no FTs and were
+left unreconciled (owner: old statements), except the 2 Maximiser "Credit Bonus Interest" lines: Interest FTs (Payee
+ING) created and linked.
 AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &

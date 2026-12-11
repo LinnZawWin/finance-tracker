@@ -200,8 +200,13 @@ ANZ New Zealand (2026-11-21): Bank Account "ANZ NZ Go" (`NZGo`, bank "ANZ New Ze
 NZD). PDF named `<account number>_Statement_<date>.pdf` by the bank (`ANZ NZ Go <period end> - Statement.pdf` once processed; the parser reads both); pypdf gives no text, so the parser uses pdfplumber.
 The account stays in NZD: statements and lines have row currency NZD, Amount and balances in NZD as printed,
 Original Amount / Currency = the same NZD amount. Transaction Date = "Orig date" under Visa lines, else the
-statement date. `statement_import.py` sets the currency per account (`CURRENCY`). Statements imported: May to Oct 2026
-(the parser checks a renamed `ANZ NZ Go ...` file before the ANZ Plus prefix).
+statement date. `statement_import.py` sets the currency per account (`CURRENCY`). Statements imported: 19 Aug 2022 (the account's
+first, opening 0) to Nov 2026, 52 in all; the balances chain with no break (checked 2026-12-11). The 45 statements to
+30 Apr 2026 (526 lines, imported 2026-12-11) have no FTs and were left unreconciled (owner: old statements); the account
+has no interest lines. (The parser checks a renamed `ANZ NZ Go ...` file before the ANZ Plus prefix.)
+The first statement prints "Statementperiod START - 19 Aug 2022": the parser takes its start from its first line.
+ANZ NZ ends a period on the month's last business day (a weekend, Good Friday 2024-03-29, Matariki 2024-06-28) and
+starts the next on the 1st, so the parser does not report that as a gap when the balances chain.
 A Finance Transaction paid from ANZ NZ Go stays AUD like every other: Amount = NZD / the platform NZD rate
 (1.2273), rounded to cents, Original Amount / Currency = the NZD amount, Notes say the rate. The match is written
 in NZD (row currency NZD, Allocated Amount = the line amount) and the rollup converts it back at the same rate,

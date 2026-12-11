@@ -1026,3 +1026,11 @@ Wise adds Interest returns to the AUD balance daily but leaves them out of the t
 0.06 gap between Dataverse and the app. Owner's choice: one "Wise Interest <Month>" line and Income FT per month,
 dated the 1st of the next month, and at every Wise import ask for the balance and the Interest overview screenshot to
 tally (rule in the Wise section of `docs/statement-import.md`).
+
+
+## 2026-12-11: Old ANZ NZ Go statements
+
+The 45 ANZ NZ Go statements from 19 Aug 2022 to 30 Apr 2026 were imported as old statements (no FTs, left
+unreconciled), so the account now chains from opening 0. Two parser changes: the first statement's "START" period, and
+no gap report when a period ends on the month's last business day and the next starts on the 1st with the same balance
+(a period ending before a public holiday, such as Matariki, is otherwise flagged although nothing is missing).

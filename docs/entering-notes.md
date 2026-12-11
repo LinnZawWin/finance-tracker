@@ -54,8 +54,9 @@ row needs checking.
   5.42 on the bill; the AMEX line is split -15.00 / +5.42.
 - Since 2026-12-07 the web page takes foreign amounts (`THB100`, or a date line `8 Dec THB Thailand EDC Trip`; see
   "Foreign amounts" in `web-page.md`): it saves Original Amount / Currency and an AUD Amount estimated from the
-  currency's exchange rate, which the bank line replaces on reconciliation. Transfers and foreign cash spends still go
-  through Claude Code.
+  currency's exchange rate, which the bank line replaces on reconciliation. Since 2026-12-12 it also takes foreign cash
+  spends (`Water IDR10000 Cash` = IDR Cash at its Last Rate, see "Foreign cash in bulk entry" in `web-page.md`). Transfers
+  still go through Claude Code.
   Note lines: `Description Amount [A|AA] [Account] [Project]` or `Description|Merchant|AUD|Share|Account|
   Project|Currency|Original Amount`; `CNY100` = a foreign amount; a date line may end with the project
   ("Yunnan Trip" = "China Yunnan Trip"). Fill Payee, Paid From and Original Amount from the matching Wise

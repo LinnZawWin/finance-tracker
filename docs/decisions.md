@@ -471,6 +471,11 @@ the other scripts still write one request at a time.
   Reconciliation Difference treats Transfer like Expense (money out of Paid From); My Cost is 0 for a
   Transfer. Both formulas were updated in place (`build_formulas.py` now PUTs a changed formula).
 - Cash accounts have no statements, so cash spends stay Unreconciled, like the AUD Cash account.
+- **Foreign cash on the web page (2026-12-12)**: the owner asked bulk entry to take `Water IDR10 Mine Cash` under a date
+  line `12 Dec A Wise Thailand EDC Trip` and to use the currency's cash account. `Cash` + a foreign amount maps to
+  "<CCY> Cash" and is valued at that account's Last Rate (the rule above), not at the currency's exchange rate, because no
+  bank line will replace the estimate. The date line also takes a share flag now, and `Mine` was added as the explicit
+  flag to override it (blank still means Mine when the date line has no flag).
 - **More foreign cash accounts (2026-12-10)**: the owner counted the notes left from earlier trips: USD 3.30, JPY 2,200,
   IDR 1,000, CZK 1,450, CNY 270, CAD 20. CNY Cash and JPY Cash already held exactly that, so they were left alone.
   USD, IDR, CZK and CAD Cash were added (Account Type Other, Statements Imported No). With no known purchase rate,

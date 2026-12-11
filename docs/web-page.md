@@ -118,10 +118,20 @@ Finance Transactions. It has no build step and no dependencies.
   entry the amount takes a currency code glued in front (`THB4839.06`, `AUD124`); the preview shows an Original column,
   the AUD with `~`, and the rate used in the info line. The row currency stays AUD. Reconciling on the same foreign
   amount replaces the estimate with the bank's AUD (Reconciliation rule 5).
-- **Date line defaults** (owner, 2026-12-07): a date line can go on with `[currency] [account] [project]`
-  (`8 Dec THB Thailand EDC Trip`, `9 Dec THB Wise`); the lines below take them unless they give their own (`AUD124`, an
-  account word, a project), and `NoProject` (or `No project`) clears the project. The next date line, or a line with a
-  leading date, starts again without defaults. `parseHeader` in `web/index.html`.
+- **Date line defaults** (owner, 2026-12-07; share flag 2026-12-12): a date line can go on with
+  `[currency] [A|AA|Mine] [account] [project]`, the first three in any order (`8 Dec THB Thailand EDC Trip`, `9 Dec THB Wise`,
+  `12 Dec A Wise Thailand EDC Trip`); the lines below take them unless they give their own (`AUD124`, `Mine`, `AA`, an
+  account word, a project), and `NoProject` (or `No project`) clears the project. `Mine` is the explicit "not shared" flag
+  that overrides an `A` on the date line. The next date line, or a line with a leading date, starts again without defaults.
+  `parseHeader` in `web/index.html`.
+- **Foreign cash in bulk entry** (owner, 2026-12-12): the plain `Cash` account with a foreign amount (the line's, the date
+  line's) is saved Paid From that currency's cash account (`Water IDR10000 Mine Cash` = IDR Cash; matched by Account
+  Currency and a name ending in Cash, or the name `<CCY> Cash`, or the short name `<CCY>Cash`). A foreign cash account is
+  valued at its Bank Account **Last Rate** (not the currency's exchange rate), and Notes get `rate <Last Rate> (<short
+  name> Last Rate)`, as in "Foreign cash" in `entering-notes.md`; the info line shows the rate used. A foreign account
+  named on a line without a currency code gives the currency (`Snack 20000 IDRCash`, `Taxi 300 WiseTHB`). No cash
+  account for the currency (THB Cash does not exist yet) is a Check problem and the row stays on plain Cash; an AUD
+  estimate that rounds to 0.00 is flagged too.
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
   text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
   share flag), matched exactly to one of its Short Names; the words after it are the project

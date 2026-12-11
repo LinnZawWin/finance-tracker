@@ -155,8 +155,10 @@
           An instruction for Claude Code goes in the brackets, starting with <code>CC:</code>, for example
           <code>Fuel at Arco 63.62 Flex (CC: when linked, set the date to 8 Apr 2026)</code>.<br>
           A line with only a date (<code>19 Nov</code>, <code>19/11</code>, <code>2026-11-19</code>) sets the date for the lines below it.
-          It can also set their currency, account and project: <code>8 Dec THB Wise Thailand EDC Trip</code>.
-          A line's own value wins: <code>Parking Fines AUD124 A AMEX NoProject</code> (<code>NoProject</code> = no project).<br>
+          It can also set their currency, share flag, account and project: <code>8 Dec THB Wise Thailand EDC Trip</code>, <code>12 Dec A Wise Thailand EDC Trip</code>.
+          A line's own value wins: <code>Parking Fines AUD124 A AMEX NoProject</code> (<code>NoProject</code> = no project), <code>Water IDR10000 Mine Cash</code>
+          (<code>Mine</code> = not shared).<br>
+          <code>Cash</code> with a foreign amount is that currency's cash account (<code>IDR10000 Cash</code> = IDR Cash), valued at its Last Rate.<br>
           A foreign amount has its currency code in front: <code>BKK Hotel at Rompo Mansion THB4839.06 A Wise</code>. It is saved as the
           Original Amount, with the AUD estimated from the currency's exchange rate; reconciling on the same foreign amount replaces the estimate with the bank's AUD.
           Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
@@ -432,14 +434,16 @@ const FV = "@OData.Community.Display.V1.FormattedValue";
 const ref = { accounts: [], categories: [], keywords: [], projects: [], currencies: [], aud: null };
 async function loadReference() {
   const [a, c, p, cur, me] = await Promise.all([
-    api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname&$filter=statecode eq 0&$orderby=lzw_name"),
+    api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname,_lzw_accountcurrency_value,lzw_lastrate,lzw_lastratedate&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financecategories?$select=lzw_name,lzw_categorytype,lzw_budgetgroup,lzw_keywords,_lzw_parentcategory_value&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financeprojects?$select=lzw_name&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "transactioncurrencies?$select=isocurrencycode,exchangerate,modifiedon&$filter=statecode eq 0&$orderby=isocurrencycode"),
     api("GET", "WhoAmI"),
   ]);
   ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name,
-    label: (x.lzw_shortname || "").split(";")[0].trim() || x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean) }));
+    label: (x.lzw_shortname || "").split(";")[0].trim() || x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean),
+    // A foreign cash or balance account (IDR Cash): its currency and Last Rate (units per 1 AUD), for bulk entry.
+    cur: x._lzw_accountcurrency_value || null, rate: Number(x.lzw_lastrate) || 0, rateOn: x.lzw_lastratedate || "" }));
   const byId = Object.fromEntries(c.value.map(x => [x.lzw_financecategoryid, x.lzw_name]));
   ref.categories = c.value.map(x => ({ id: x.lzw_financecategoryid,
     name: x._lzw_parentcategory_value ? `${byId[x._lzw_parentcategory_value] || ""} / ${x.lzw_name}` : x.lzw_name,
@@ -788,10 +792,12 @@ function splitMerchant(text) {
 // [A|AA] [Account] [Project]: the account is the single word after the amount (and the flag), matched to a Short Name;
 // the rest is the project. Without such a number the last number is the amount, as before.
 const findShort = w => ref.accounts.find(a => a.short.includes(w.toLowerCase()));
+// Share flag: A = shared, AA = all for Partner, Mine = mine (needed to override an A or AA on the date line).
+const isFlag = w => /^(a{1,2}|mine)$/i.test(w || "");
 function readTail(rest, near) {
   const r = { flag: "", account: "", project: "" };
   rest = rest.slice();
-  if (rest.length && /^a{1,2}$/i.test(rest[0])) r.flag = rest.shift();
+  if (rest.length && isFlag(rest[0])) r.flag = rest.shift();
   if (!rest.length) return r;
   if (findShort(rest[0])) { r.account = rest[0]; r.project = rest.slice(1).join(" "); return r; }
   const tail = rest.join(" ");
@@ -814,13 +820,14 @@ function parseFreeText(line) {
   }
   if (!tail) {                                   // nothing fits: the last number, the rest is the account
     const rest = words.slice(i + 1);
-    tail = { flag: rest.length && /^a{1,2}$/i.test(rest[0]) ? rest.shift() : "", account: rest.join(" "), project: "" };
+    tail = { flag: rest.length && isFlag(rest[0]) ? rest.shift() : "", account: rest.join(" "), project: "" };
   }
   return { ...splitMerchant(words.slice(0, i).join(" ")), amountText: words[i], ...tail, notes };
 }
-// A date line may set defaults for the lines below it (owner, 2026-12-07): "8 Dec THB Thailand EDC Trip" =
-// date [currency] [account] [project]. A line's own currency (AUD124), account or project wins; NoProject clears the
-// project. The next date line starts again without defaults. Null when the line is not a date line.
+// A date line may set defaults for the lines below it (owner, 2026-12-07; share flag 2026-12-12): "8 Dec THB Thailand
+// EDC Trip", "12 Dec A Wise Thailand EDC Trip" = date [currency] [A|AA|Mine] [account] [project] (the first three in any
+// order). A line's own currency (AUD124), flag (Mine), account or project wins; NoProject clears the project. The next
+// date line starts again without defaults. Null when the line is not a date line.
 function parseHeader(line) {
   const w = line.split(/\s+/);
   for (let k = Math.min(3, w.length); k >= 1; k--) {
@@ -828,16 +835,25 @@ function parseHeader(line) {
     if (!date) continue;
     const rest = w.slice(k);
     if (rest.some(x => parseMoney(x) !== null && !/^\d{4}$/.test(x))) return null;   // an amount: a dated transaction line
-    const h = { date, cur: null, acct: null, projText: "" };
-    if (rest.length && /^[A-Za-z]{3}$/.test(rest[0]) && curByCode(rest[0])) h.cur = curByCode(rest.shift());
-    if (rest.length && findShort(rest[0])) h.acct = findShort(rest.shift());
+    const h = { date, cur: null, flag: "", acct: null, projText: "" };
+    for (let more = true; more && rest.length;) {
+      more = false;
+      if (!h.cur && /^[A-Za-z]{3}$/.test(rest[0]) && curByCode(rest[0])) { h.cur = curByCode(rest.shift()); more = true; }
+      else if (!h.flag && isFlag(rest[0])) { h.flag = rest.shift(); more = true; }
+      else if (!h.acct && findShort(rest[0])) { h.acct = findShort(rest.shift()); more = true; }
+    }
     h.projText = isNoProject(rest.join(" ")) ? "" : rest.join(" ");
     return h;
   }
   return null;
 }
+const NO_HEAD = { cur: null, flag: "", acct: null, projText: "" };
+// Foreign cash (owner, 2026-12-12): the plain Cash account with a foreign amount is that currency's cash account
+// ("IDR Cash", short name IDRCash). Null when there is none.
+const cashFor = cur => ref.accounts.find(a => (a.cur === cur.id && /cash$/i.test(a.name)) || a.name.toLowerCase() === `${cur.code.toLowerCase()} cash` || a.short.includes(`${cur.code.toLowerCase()}cash`));
+const isPlainCash = a => !!a && (!a.cur || a.cur === ref.aud) && a.short.includes("cash");
 function parseBulk() {
-  let current = $("bDate").value || ymd(new Date()), head = { cur: null, acct: null, projText: "" };
+  let current = $("bDate").value || ymd(new Date()), head = NO_HEAD;
   const out = [];
   for (const raw of $("bText").value.split(/\r?\n/)) {
     const line = raw.trim();
@@ -856,31 +872,45 @@ function parseBulk() {
     } else {
       let text = line;
       const m = /^(\S+)\s+(.*)$/.exec(line);          // a leading 2026-11-15 or 15/11
-      if (m && parseDate(m[1])) { current = parseDate(m[1]); text = m[2]; head = { cur: null, acct: null, projText: "" }; }   // a new date: no defaults
+      if (m && parseDate(m[1])) { current = parseDate(m[1]); text = m[2]; head = NO_HEAD; }   // a new date: no defaults
       f = { merchant: "", notes: "", ...parseFreeText(text) };
     }
     const problems = [];
     if (!f.desc) problems.push("no description");
     const money_ = parseMoney(f.amountText), signed = money_ ? money_.value : null;
-    const cur = money_?.cur || head.cur, foreign = signed !== null && cur && cur.code !== "AUD";
-    const orig = foreign ? Math.abs(signed) : null;
-    let amount = signed === null ? null : Math.abs(signed);
-    const income = signed !== null && signed < 0;
-    if (foreign) { amount = toAud(orig, cur); if (amount === null) problems.push(`no exchange rate for ${cur.code}`); }
-    if (signed === null) problems.push("no amount (needs details)");
     if (!f.account && head.acct) f.account = head.acct.name;
+    let acct = f.account ? findAccount(f.account) : null;
+    if (f.account && !acct) problems.push(`account "${f.account}" not found`);
+    // The currency: the line's (IDR10), else the date line's, else a foreign account's own (IDRCash with 10).
+    const acctCur = acct?.cur ? curById(acct.cur) : null;
+    const cur = money_?.cur || head.cur || (acctCur && acctCur.code !== "AUD" ? acctCur : null), foreign = signed !== null && cur && cur.code !== "AUD";
+    if (foreign && isPlainCash(acct)) {            // Cash with IDR10: IDR Cash
+      const c = cashFor(cur);
+      if (c) acct = c; else problems.push(`no ${cur.code} Cash account`);
+    }
+    const orig = foreign ? Math.abs(signed) : null;
+    let amount = signed === null ? null : Math.abs(signed), notes = f.notes, rateUsed = null;
+    const income = signed !== null && signed < 0;
+    if (foreign) {
+      // A foreign cash account is valued at its Last Rate (Foreign cash), anything else at the currency's exchange rate.
+      const own = acct && acct.cur === cur.id && acct.rate > 0;
+      rateUsed = own ? { code: cur.code, rate: acct.rate, on: acct.rateOn, from: acct.label } : { code: cur.code, rate: cur.rate, on: cur.on, from: "" };
+      amount = toAud(orig, rateUsed);
+      if (amount === null) problems.push(`no exchange rate for ${cur.code}`);
+      else if (amount === 0) problems.push("rounds to AUD 0.00");
+      if (amount !== null && own) notes = [notes, `rate ${acct.rate} (${acct.label} Last Rate)`].filter(Boolean).join("; ");
+    }
+    if (signed === null) problems.push("no amount (needs details)");
     if (isNoProject(f.project)) f.project = "";
     else if (!f.project && head.projText) f.project = head.projText;
-    const fl = f.flag.toUpperCase();
-    const share = fl === "" ? 0 : fl === "A" ? 1 : fl === "AA" ? 2 : null;
+    const fl = (f.flag || head.flag).toUpperCase();
+    const share = fl === "" || fl === "MINE" ? 0 : fl === "A" ? 1 : fl === "AA" ? 2 : null;
     if (share === null) problems.push(`unknown share flag "${f.flag}"`);
-    const acct = f.account ? findAccount(f.account) : null;
-    if (f.account && !acct) problems.push(`account "${f.account}" not found`);
     const exact = f.project ? findProject(f.project) : null, proj = exact || (f.project ? closeProject(f.project) : null);
     if (f.project && !proj) problems.push(`project "${f.project}" not found: pick one`);
     if (proj && !exact) problems.push(`project "${f.project}" read as "${proj.name}"`);
-    out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, projText: f.project, notes: f.notes,
-      orig, origCur: foreign ? cur : null,
+    out.push({ date: current, desc: f.desc, merchant: f.merchant, amount, income, share: share ?? 0, acct, proj, projText: f.project, notes,
+      orig, origCur: foreign ? cur : null, rateUsed,
       cat: guessCategory(f.desc),
       problems, skip: !f.desc });
   }
@@ -923,7 +953,8 @@ $("btnPreview").onclick = () => {
   const missing = () => bulk.filter(b => !b.skip && !b.cat).length;
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
     const np = bulk.filter(b => !b.skip && b.projText && !b.proj).length;
-    const rates = [...new Set(bulk.filter(b => b.origCur).map(b => b.origCur))].map(c => `${c.code} ${c.rate} per AUD (set ${localDate(c.on).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })})`);
+    const rates = [...new Set(bulk.filter(b => b.rateUsed).map(b => { const c = b.rateUsed;
+      return `${c.code} ${c.rate} per AUD${c.from ? ` (${c.from} Last Rate` : " (set"}${c.on ? ` ${localDate(c.on.slice(0, 10)).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}` : ""})`; }))];
     $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : "") + (np ? `, ${np} without their project` : "") +
       (rates.length ? `. AUD estimated at ${rates.join(", ")}` : ""); };
   for (const b of bulk) {

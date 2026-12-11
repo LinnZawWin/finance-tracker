@@ -133,9 +133,10 @@ def anz_nz(path):
         import pdfplumber
         with pdfplumber.open(path) as pdf:
             t = "\n".join(pg.extract_text(layout=True) or "" for pg in pdf.pages)
-    m = re.search(r"Statement ?period\s*(\d+) (\w{3}) (\d{4}) - (\d+) (\w{3}) (\d{4})", t)
-    ps = dt.date(int(m[3]), MON[m[2]], int(m[1]))
+    # The account's first statement prints "START - <end>": its start is its first line (set below).
+    m = re.search(r"Statement ?period\s*(?:(\d+) (\w{3}) (\d{4})|START) - (\d+) (\w{3}) (\d{4})", t)
     pe = dt.date(int(m[6]), MON[m[5]], int(m[4]))
+    ps = dt.date(int(m[3]), MON[m[2]], int(m[1])) if m[1] else None
     acct = re.search(r"Account ?number\s*(\d\d-\d{4}-\d{7}-\d\d)", t)[1]
     if not f.startswith(acct) and not f.startswith("ANZ NZ Go "):
         issue(f, f"filename != account {acct}")
@@ -156,6 +157,8 @@ def anz_nz(path):
         if om and cur:
             cur["orig"] = om[1]
         cur = None if not om else cur
+    if ps is None:
+        ps = dt.date.fromisoformat(lines[0]["date"]) if lines else pe
     prev = opening
     for i, l in enumerate(lines, 1):
         l["line_number"] = i
@@ -771,7 +774,12 @@ stmts = [s for s in stmts if s]
 for acc, grp in groupby(sorted(stmts, key=lambda s: (s["account"], s["start"])), key=lambda s: s["account"]):
     g = list(grp)
     for a, b in zip(g, g[1:]):
-        if (dt.date.fromisoformat(b["start"]) - dt.date.fromisoformat(a["end"])).days != (0 if acc in ("HSBC", "AccessPersonal") else 1):
+        ae, bs = dt.date.fromisoformat(a["end"]), dt.date.fromisoformat(b["start"])
+        # ANZ NZ ends a period on the month's last business day (weekend, Good Friday, Matariki) and starts the next
+        # on the 1st: not a gap when the balances chain
+        if acc == "NZGo" and bs.day == 1 and (bs - ae).days <= 4 and abs(a["closing"] - b["opening"]) < .005:
+            continue
+        if (bs - ae).days != (0 if acc in ("HSBC", "AccessPersonal") else 1):
             issue(b["file"], f"gap/overlap: previous ends {a['end']}, this starts {b['start']}")
         if a["closing"] is not None and abs(a["closing"] - b["opening"]) > .005:
             issue(b["file"], f"opening {b['opening']} != previous closing {a['closing']}")

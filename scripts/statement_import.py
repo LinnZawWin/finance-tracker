@@ -35,7 +35,7 @@ INTERIM = ("Interim: placeholder from a mid-cycle export ({file}), covering {sta
            "next export or the statement arrives; balances are those of the export.")
 sp = os.path.join(LINES, "_statements.json")
 stmts = json.load(open(sp)) if os.path.exists(sp) else []
-WISE_CCY = ("NZD", "SGD", "THB", "USD", "CAD", "CNY", "EUR", "JPY", "GBP")  # a Wise balance = account "Wise <CCY>"
+WISE_CCY = ("NZD", "SGD", "THB", "USD", "CAD", "CNY", "EUR", "JPY", "GBP", "IDR")  # a Wise balance = account "Wise <CCY>"
 for c in WISE_CCY:
     ACCOUNTS["Wise" + c], CURRENCY["Wise" + c] = "Wise " + c, c
 for w in sorted(glob.glob(os.path.join(LINES, "Wise*.json"))):

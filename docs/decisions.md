@@ -1050,3 +1050,7 @@ no gap report when a period ends on the month's last business day and the next s
   The monthly 60/20/20 is unchanged. The week before a trip now passes what it leaves to the trip budget from the trip's
   first day, read as "the trip's first date" rather than the Monday of its first trip week, so the trip row shows its full
   budget once the trip starts (owner's request: "Once that is the first date of the trip, roll over the budget from the last week").
+- **Forecast in another time zone (2026-12-12)**: in Thailand (UTC+7) the page showed this week's allowance as 0.00. The
+  Allowances are dated midnight Brisbane (14:00 UTC the day before), so in a browser behind Brisbane each one fell on the
+  Sunday of the week before: 7 Dec got the 14 Dec Allowance of 0 and was taken for a trip week. Planned Transactions are
+  now placed by their calendar date in Brisbane; FTs still use the browser's local time.

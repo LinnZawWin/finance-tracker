@@ -75,12 +75,13 @@ time `reconcile.py` runs (with each import). Cash accounts are those named "Cash
 - **Withdrawals and deposits** on bank lines ("ANZ ATM", "NON-ANZ ATM", "... WITHDRAWAL", "CASH DEPOSIT"):
   a Cash line with the opposite amount, Bank Reference `BL-<bank line id>`, both lines Status Transfer and
   each other's counterpart. "VISA DEBIT DEPOSIT" is a card refund, not cash.
-- **AUD Cash balance check** (owner, 2026-12-10): counted AUD 1,271.30 on 10 Dec 2026. The Expense "Cash Balance
-  Adjustment" (Other Expense, Cash, 10 Dec, 1,583.40) brings the cash lines to that once the ANZ Plus Everyday import
-  brings the 1,000.00 ATM withdrawal of about 10 Dec (Everyday lines end 26 Nov). Until then AUD Cash shows 271.30.
-  **Whenever a cash transaction dated on or before 10 Dec 2026 is entered, or the Everyday import brings another cash
-  withdrawal or deposit up to 10 Dec, change the adjustment's Amount** so AUD Cash is 1,271.30 at the end of 10 Dec,
-  and tell the owner.
+- **AUD Cash balance check** (owner, 2026-12-10): counted AUD 1,271.30 after a 1,000.00 ATM withdrawal from Everyday.
+  The Expense "Cash Balance Adjustment" (Other Expense, Cash, 10 Dec, 1,583.40) brings the cash lines to that. The
+  withdrawal came in with the Everyday Transaction List of 1 to 11 Dec (imported 2026-12-12), dated 11 Dec ("NON-ANZ
+  ATM ... FORTITUDE VAL"): AUD Cash was then exactly 1,271.30 (75 lines), so the adjustment was left as it is.
+  **Whenever a cash transaction dated on or before 11 Dec 2026 is entered, or an Everyday import brings another cash
+  withdrawal or deposit up to 11 Dec, change the adjustment's Amount** so AUD Cash is 1,271.30 after the 11 Dec
+  withdrawal, and tell the owner.
 - Editing a cash transaction (including its Type) updates its line and match on the next run; deleting or deactivating it removes
   the line. Never edit generated lines by hand.
 

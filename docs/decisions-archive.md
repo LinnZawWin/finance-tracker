@@ -879,3 +879,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   more). Transfer FT "Exchange AUD 150 to IDR Cash" (Cash -> IDR Cash, 150.00, Original IDR 1,714,000, project Thailand
   EDC Trip as the Bali hotel); cash_lines generated Cash -150.00 and IDR Cash +150.00 (statement "IDR Cash - Thailand EDC
   Trip"), both Status Transfer. IDR Cash Last Rate 11426.666667 from 12 Dec.
+- 12 Dec 2026 Bali, Wise IDR spends at 12043.569611 (owner): "Taxi from Airport to Hotel" (Gojek) changed to IDR 157,500 =
+  13.08 (was IDR 145,000 = 12.04); "Lunch Airport" (High Tide Bar, IDR 717,009 = 59.53) was already at that rate; new
+  "Beer x3" (IDR 86,000 = 7.14, Alcohol) and "Vape" (IDR 280,000 = 23.25, Smoking), M Mart CG54, A, Wise, Thailand EDC Trip.

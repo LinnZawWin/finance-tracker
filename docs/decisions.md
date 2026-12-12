@@ -1039,3 +1039,12 @@ The 45 ANZ NZ Go statements from 19 Aug 2022 to 30 Apr 2026 were imported as old
 unreconciled), so the account now chains from opening 0. Two parser changes: the first statement's "START" period, and
 no gap report when a period ends on the month's last business day and the next starts on the 1st with the same balance
 (a period ending before a public holiday, such as Matariki, is otherwise flagged although nothing is missing).
+
+## 2026-12-12: Forecast adjustments and the trip roll over
+
+"Balance Adjustment" and "Leftover ... from
+  Previous" FTs are not spending, so the weekly budget, its average and the trip budgets leave them out (matched by name,
+  since the AUD cash adjustment is an Other Expense and the leftovers are Other Income with no category of their own).
+  The monthly 60/20/20 is unchanged. The week before a trip now passes what it leaves to the trip budget from the trip's
+  first day, read as "the trip's first date" rather than the Monday of its first trip week, so the trip row shows its full
+  budget once the trip starts (owner's request: "Once that is the first date of the trip, roll over the budget from the last week").

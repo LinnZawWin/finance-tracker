@@ -1280,8 +1280,11 @@ async function getAll(url) {
   }
   return out;
 }
+// Balance adjustments and leftover cash from earlier trips (owner, 2026-12-12) are not spending: no week or trip counts them.
+const isAdjust = t => /balance adjustment|^leftover .+ from previous/i.test(t.lzw_name || "");
 function fcKind(t) {
   if (t.lzw_type === OPT + 2) return "transfer";
+  if (isAdjust(t)) return "adjustment";
   if (t.lzw_type === OPT + 1) return "income";
   const cat = catName(t._lzw_category_value);
   if (t._lzw_project_value) return "trip";
@@ -1357,6 +1360,8 @@ async function fcLoad() {
         cell(bills + xfer, xfer ? `bills incl. ${money(xfer)} transfers` : "bills"), dailyCell));
     const body = el("div", { class: "body" });
     if (rolled && i <= 0) body.append(el("p", { class: "muted", text: rolled }));
+    const nx = roll[ymd(wEnd)];
+    if (!r.trip && nx && nx.trip && nx.passed) body.append(el("p", { class: "muted", text: `What this week leaves (or overspends), ${money(nx.carry)}, has rolled into the ${nx.trip} budget.` }));
     const wpOpen = wp.filter(a => isBudget(a) || a.statecode !== 1); // done ones already have their FT below
     body.append(el("h4", { text: `Planned Transactions (${wpOpen.length})` }));
     if (!wpOpen.length) body.append(el("p", { class: "muted", text: "None." }));
@@ -1370,7 +1375,7 @@ async function fcLoad() {
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wf.map(t => el("tr", {},
       el("td", { text: shortDay(t.when) }),
       el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV], t["_lzw_project_value" + FV]].filter(Boolean).join(" · ") })),
-      el("td", {}, el("span", { class: "tag" + (t.kind === "daily" ? " daily" : ""), text: t.kind === "daily" ? "day-to-day" : t.kind })),
+      el("td", {}, el("span", { class: "tag" + (t.kind === "daily" ? " daily" : ""), text: t.kind === "daily" ? "day-to-day" : t.kind === "adjustment" ? "adjustment, not counted" : t.kind })),
       el("td", { class: "n" + (t.kind === "income" ? " pos" : ""), text: (t.kind === "income" ? "+" : "") + money(t.lzw_amount) }))))));
     det.append(body);
     box.append(det);
@@ -1419,10 +1424,10 @@ async function fcRoll(cur, fts, average, isBudget, isBuffer) {
     getAll(`appointments?$select=subject,scheduledstart,lzw_amount,lzw_paymenttype&$filter=${encodeURIComponent(`lzw_paymenttype eq ${FC.budget} and statecode ne 2 and scheduledstart ge ${from.toISOString()} and scheduledstart lt ${end.toISOString()}`)}`),
     getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_budgetamount ne null and lzw_enddate ge ${FC.rollFrom} and lzw_startdate le ${ymd(end)}`)}`),
     // day-to-day FTs older than the ones fcLoad read
-    getAll(`lzw_financetransactions?$select=lzw_transactiondate,lzw_type,lzw_amount,lzw_source,_lzw_category_value,_lzw_project_value&$filter=${encodeURIComponent(`statecode eq 0 and lzw_transactiondate ge ${from.toISOString()} and lzw_transactiondate lt ${addDays(cur, -7 * FC.weeksBack).toISOString()}`)}`),
+    getAll(`lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_type,lzw_amount,lzw_source,_lzw_category_value,_lzw_project_value&$filter=${encodeURIComponent(`statecode eq 0 and lzw_transactiondate ge ${from.toISOString()} and lzw_transactiondate lt ${addDays(cur, -7 * FC.weeksBack).toISOString()}`)}`),
   ]);
   for (const p of pjs) {
-    const ex = await getAll(`lzw_financetransactions?$select=lzw_amount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq ${p.lzw_financeprojectid}`)}`);
+    const ex = (await getAll(`lzw_financetransactions?$select=lzw_name,lzw_amount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_type eq ${OPT} and _lzw_project_value eq ${p.lzw_financeprojectid}`)}`)).filter(t => !isAdjust(t));
     FC.tripSpent[p.lzw_financeprojectid] = ex.reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
     FC.tripRoll[p.lzw_financeprojectid] = 0;
   }
@@ -1430,6 +1435,7 @@ async function fcRoll(cur, fts, average, isBudget, isBuffer) {
   for (const t of [...old.map(t => ({ ...t, when: new Date(t.lzw_transactiondate), kind: fcKind(t) })), ...fts])
     if (t.kind === "daily" && t.when >= from) daily[ymd(mondayOf(t.when))] = (daily[ymd(mondayOf(t.when))] || 0) + Number(t.lzw_amount || 0);
   let carry = 0, pending = null;   // pending: the trip whose left goes to the next normal week
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (let w = from; w < end; w = addDays(w, 7)) {
     const k = ymd(w), wEnd = addDays(w, 7);
     const bs = aps.filter(a => isBudget(a) && !isBuffer(a) && new Date(a.scheduledstart) >= w && new Date(a.scheduledstart) < wEnd);
@@ -1438,8 +1444,10 @@ async function fcRoll(cur, fts, average, isBudget, isBuffer) {
     const past = w <= cur;
     if (trip) {
       const id = trip.lzw_financeprojectid;
-      out[k] = { carry, trip: trip.lzw_name };
-      if (past) FC.tripRoll[id] += carry - (daily[k] || 0);
+      const passed = past || dateOnly(trip.lzw_startdate) <= today;
+      out[k] = { carry, trip: trip.lzw_name, passed };
+      // From the trip's first day (owner, 2026-12-12), not only from its first trip week, the week before passes on its roll over.
+      if (passed) FC.tripRoll[id] += carry - (daily[k] || 0);
       carry = 0; pending = id;
       continue;
     }
@@ -1502,7 +1510,7 @@ async function fcTrips(cur) {
   const cell = (v, label, cls) => el("span", {}, v, el("small", { class: cls || "", text: label }));
   for (const p of pjs) {
     const fts = await getAll(`lzw_financetransactions?$select=${sel}&$filter=${encodeURIComponent(`statecode eq 0 and _lzw_project_value eq ${p.lzw_financeprojectid}`)}&$orderby=lzw_transactiondate`);
-    const spent = fts.filter(t => t.lzw_type === OPT).reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
+    const spent = fts.filter(t => t.lzw_type === OPT && !isAdjust(t)).reduce((a, t) => a + Number(t.lzw_amount || 0), 0);
     const rolled = Math.round((FC.tripRoll[p.lzw_financeprojectid] || 0) * 100) / 100;
     const budget = Number(p.lzw_budgetamount) + rolled, left = budget - spent;
     const start = dateOnly(p.lzw_startdate), end = dateOnly(p.lzw_enddate);
@@ -1519,7 +1527,7 @@ async function fcTrips(cur) {
     body.append(el("h4", { text: `Finance Transactions (${fts.length})` }));
     if (!fts.length) body.append(el("p", { class: "muted", text: "None." }));
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...fts.map(t => {
-      const kind = t.lzw_type === OPT + 2 ? "transfer" : t.lzw_type === OPT + 1 ? "income" : "expense";
+      const kind = t.lzw_type === OPT + 2 ? "transfer" : t.lzw_type === OPT + 1 ? "income" : isAdjust(t) ? "adjustment" : "expense";
       return el("tr", {},
         el("td", { text: shortDay(new Date(t.lzw_transactiondate)) }),
         el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),

@@ -875,3 +875,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   from 17 to 16 Dec; Agoda to refund one night (about Rp 1,647,416). FT "Hotel Booking Bali" Amount 683.94 -> 547.15
   (4/5), Reconciliation Status Partly Reconciled, difference -136.79, so it shows in "Owed to me" (owner). The charge
   line stays matched in full. Notes record the booking. Outstanding item 23 (AUD Cash item renumbered 22: 21 was used twice).
+- 12 Dec 2026 money changer in Canggu (receipt 2312): AUD 150 at 11,425 = IDR 1,713,750, IDR 1,714,000 received (IDR 250
+  more). Transfer FT "Exchange AUD 150 to IDR Cash" (Cash -> IDR Cash, 150.00, Original IDR 1,714,000, project Thailand
+  EDC Trip as the Bali hotel); cash_lines generated Cash -150.00 and IDR Cash +150.00 (statement "IDR Cash - Thailand EDC
+  Trip"), both Status Transfer. IDR Cash Last Rate 11426.666667 from 12 Dec.

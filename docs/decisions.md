@@ -487,6 +487,8 @@ the other scripts still write one request at a time.
   as the leftover foreign cash: "Cash Balance Adjustment" 1,583.40 on 10 Dec, sized to allow for the withdrawal's cash
   line that the next Everyday import generates (no partial interim statement was made for it: the rest of the December
   Everyday lines are unknown). Kept current by hand: see "AUD Cash balance check" in reconciliation.md.
+  2026-12-12: the Everyday Transaction List (1 to 11 Dec) brought the withdrawal, dated 11 Dec; AUD Cash came to
+  exactly 1,271.30, so the adjustment needed no change (outstanding item 22 closed).
 - **China Yunnan Trip, 24 Oct to 1 Nov 2026** (entered 2026-11-21), with the owner's other notes of those
   days: all reconciled except the cash Tour Guide Tips and "Taxi from station to hotel" (no amount, Needs
   Details). The 2 Nov Health Insurance had been matched to the 26 Oct AHM line; the match was moved to the

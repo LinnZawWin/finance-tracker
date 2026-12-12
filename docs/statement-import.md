@@ -174,7 +174,7 @@ TXN FEE x AUD" row with no amount (Fee Amount, Notes), which can start the next 
 pypdf cannot read; `pdf_text()` skips it. `ANZ Platinum Credit Card 2026 01 06.csv` was an app export of 8 Dec 2025 to
 2 Jan 2026 whose 7 rows are all on the PDFs: not imported, moved to `Processed/Mid-cycle`.
 ANZ Plus Flex Saver statements imported: every one from the first (account opened 6 Nov 2024, opening 0) to 30 Nov 2026,
-25 statements, plus the 1 to 9 Dec 2026 Interim placeholder, with no period or balance gap (checked 2026-12-09: opening =
+25 statements, plus the 1 to 11 Dec 2026 Interim placeholder, with no period or balance gap (checked 2026-12-09: opening =
 previous closing, periods join, every line's running balance chains; 297 lines, no Bank Reference twice). The 67 lines of
 Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements), except their 17
 "CREDIT INTEREST PAID" lines: Interest FTs created and linked 2026-12-09 (owner; rule 11 applies to old statements too). A mid-cycle Transaction List

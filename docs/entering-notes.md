@@ -40,8 +40,9 @@ row needs checking.
   to IDR 1,714,000 cash at a Canggu money changer; before that 12043.569611 from the Bali hotel charge on Wise, still the
   IDR exchange rate). Buying foreign cash with AUD cash: a Transfer Paid From "Cash", Transfer To "<CCY> Cash", Amount =
   the AUD paid, Original Amount = the notes actually received (12 Dec 2026 "Exchange AUD 150 to IDR Cash"). Convert by the account used (owner,
-  2026-12-12): an IDR spend Paid From IDR Cash at its Last Rate (11426.666667), one paid by Wise at the Wise IDR rate
-  12043.569611 (the Bali hotel charge), until the Wise line replaces the estimate. Cash a friend pays back is valued at Last Rate, not at the bill.
+  2026-12-12): an IDR spend Paid From IDR Cash at its Last Rate (11426.666667), one paid from the Wise IDR balance (Paid From
+  "Wise IDR", holding the Bali hotel refund) at the Wise IDR rate 12043.569611 (the Bali hotel charge); its Wise line is in
+  IDR, so the AUD stays at that rate. Cash a friend pays back is valued at Last Rate, not at the bill.
   Cash left over from an earlier trip: Income (Other Income) Paid From the cash account, valued at Last Rate
   (23 Oct 2026 "Leftover CNY from Previous China Trip", CNY 200 = AUD 42.86, project China Yunnan Trip, changed
   from a Transfer on 2026-11-23; 22 Aug "Leftover JPY from Previous Japan Trip"; 10 Dec 2026 "Leftover <CCY> from

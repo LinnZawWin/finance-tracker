@@ -234,7 +234,7 @@ Wise (owner's rules, 2026-11-20; one account per balance since 2026-12-10). The 
 statement, covering every balance:
 - **Accounts** (owner, 2026-12-10): "Wise" is the AUD balance; each foreign balance has its own Bank Account in that
   currency, like ANZ NZ Go: "Wise NZD", "Wise SGD", "Wise THB", "Wise USD", "Wise CAD", "Wise CNY", "Wise EUR",
-  "Wise JPY", "Wise GBP" (short names `Wise<CCY>`, Account Currency set; add one with that pattern when a new balance
+  "Wise JPY", "Wise GBP", "Wise IDR" (added 2026-12-12 for the Bali hotel refund) (short names `Wise<CCY>`, Account Currency set; add one with that pattern when a new balance
   appears, and the currency to `WISE_CCY` in `statement_import.py`). Lines and statements there are in that currency;
   no AUD is estimated on the line. Each account's lines add up to its balance (8 Dec 2026: Wise 13.91 AUD, every
   foreign balance 0; the app showed 13.97 on 10 Dec: the 0.06 was Interest returns, see below).

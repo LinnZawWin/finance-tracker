@@ -882,3 +882,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 12 Dec 2026 Bali, Wise IDR spends at 12043.569611 (owner): "Taxi from Airport to Hotel" (Gojek) changed to IDR 157,500 =
   13.08 (was IDR 145,000 = 12.04); "Lunch Airport" (High Tide Bar, IDR 717,009 = 59.53) was already at that rate; new
   "Beer x3" (IDR 86,000 = 7.14, Alcohol) and "Vape" (IDR 280,000 = 23.25, Smoking), M Mart CG54, A, Wise, Thailand EDC Trip.
+- 12 Dec 2026 (owner): those four Wise spends (Lunch Airport, Taxi from Airport to Hotel, Beer x3, Vape; IDR 1,240,509 in
+  all) were paid from the Wise IDR balance holding the one-night Agoda refund, so they are Paid From the new Bank Account
+  "Wise IDR" (`WiseIDR`, IDR added to `WISE_CCY`) and keep their AUD at 12043.569611. "Hotel Booking Bali" Notes say the
+  refund line goes to Wise IDR.

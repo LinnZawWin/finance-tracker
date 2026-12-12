@@ -1268,6 +1268,9 @@ const FC = { weeksBack: 13, budget: OPT + 3, loaded: false, recurring: OPT + 3,
   // Roll over (owner, 2026-12-01): what is left (or overspent) of a week moves to the next week, from this Monday on.
   rollFrom: "2026-11-23", tripRoll: {}, tripSpent: {} };
 const ACCT = { super: OPT + 5, employer: OPT + 6 };
+// Planned Transactions are dated midnight Brisbane (the Allowances on the Monday). Read their calendar date there, so a
+// browser in another time zone (Thailand, 2026-12-12) does not move an Allowance into the week before.
+const apDate = a => dateOnly(new Date(a.scheduledstart).toLocaleDateString("en-CA", { timeZone: "Australia/Brisbane" }));
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const shortDay = d => d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
 const catName = id => ref.categories.find(c => c.id === id)?.plain || "";
@@ -1298,7 +1301,7 @@ async function fcLoad() {
   const ftSel = "lzw_name,lzw_transactiondate,lzw_type,lzw_payee,lzw_amount,lzw_source,_lzw_category_value,_lzw_project_value,_lzw_paidfrom_value";
   const ftFlt = `statecode eq 0 and lzw_transactiondate ge ${start.toISOString()} and lzw_transactiondate lt ${end.toISOString()}`;
   const apSel = "subject,scheduledstart,lzw_amount,lzw_paymenttype,statecode,lzw_payee,_lzw_transferto_value,_lzw_paidfrom_value,_lzw_financecategory_value,_transactioncurrencyid_value";
-  const apFlt = `lzw_amount ne null and statecode ne 2 and scheduledstart ge ${addDays(cur, -7).toISOString()} and scheduledstart lt ${end.toISOString()}`;
+  const apFlt = `lzw_amount ne null and statecode ne 2 and scheduledstart ge ${addDays(cur, -8).toISOString()} and scheduledstart lt ${addDays(end, 1).toISOString()}`;
   const [fts, aps, sts, accs] = await Promise.all([
     getAll(`lzw_financetransactions?$select=${ftSel}&$filter=${encodeURIComponent(ftFlt)}&$orderby=lzw_transactiondate`),
     getAll(`appointments?$select=${apSel}&$filter=${encodeURIComponent(apFlt)}&$orderby=scheduledstart`),
@@ -1334,7 +1337,7 @@ async function fcLoad() {
   for (let i = -1; i <= 2; i++) {
     const w = addDays(cur, 7 * i), wEnd = addDays(w, 7);
     const wf = fts.filter(t => t.when >= w && t.when < wEnd);
-    const wp = aps.filter(a => { const d = new Date(a.scheduledstart); return d >= w && d < wEnd; });
+    const wp = aps.filter(a => { const d = apDate(a); return d >= w && d < wEnd; });
     const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
     const amt = x => Number(x.lzw_amount || 0);
     const budgets = wp.filter(a => isBudget(a) && !isBuffer(a));
@@ -1366,7 +1369,7 @@ async function fcLoad() {
     body.append(el("h4", { text: `Planned Transactions (${wpOpen.length})` }));
     if (!wpOpen.length) body.append(el("p", { class: "muted", text: "None." }));
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wpOpen.map(a => el("tr", {},
-      el("td", { text: shortDay(new Date(a.scheduledstart)) }),
+      el("td", { text: shortDay(apDate(a)) }),
       el("td", {}, el("b", { text: a.subject || "" }), el("div", { class: "muted", text: [a.lzw_payee, a["_lzw_financecategory_value" + FV], a["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
       el("td", {}, el("span", { class: "tag" + (isBudget(a) ? " daily" : ""), text: isBuffer(a) ? "one-off buffer" : isBudget(a) ? "allowance" : a._lzw_transferto_value ? "transfer" : amt(a) < 0 ? "income" : "bill" })),
       el("td", { class: "n", text: `${money(Math.abs(amt(a)))}${a["_transactioncurrencyid_value" + FV] && !/AUD|Australian/.test(a["_transactioncurrencyid_value" + FV]) ? " " + a["_transactioncurrencyid_value" + FV] : ""}` }))))));
@@ -1421,7 +1424,7 @@ async function fcRoll(cur, fts, average, isBudget, isBuffer) {
   FC.tripRoll = {}; FC.tripSpent = {};
   if (from > cur) return out;
   const [aps, pjs, old] = await Promise.all([
-    getAll(`appointments?$select=subject,scheduledstart,lzw_amount,lzw_paymenttype&$filter=${encodeURIComponent(`lzw_paymenttype eq ${FC.budget} and statecode ne 2 and scheduledstart ge ${from.toISOString()} and scheduledstart lt ${end.toISOString()}`)}`),
+    getAll(`appointments?$select=subject,scheduledstart,lzw_amount,lzw_paymenttype&$filter=${encodeURIComponent(`lzw_paymenttype eq ${FC.budget} and statecode ne 2 and scheduledstart ge ${addDays(from, -1).toISOString()} and scheduledstart lt ${addDays(end, 1).toISOString()}`)}`),
     getAll(`lzw_financeprojects?$select=lzw_name,lzw_startdate,lzw_enddate,lzw_budgetamount&$filter=${encodeURIComponent(`statecode eq 0 and lzw_budgetamount ne null and lzw_enddate ge ${FC.rollFrom} and lzw_startdate le ${ymd(end)}`)}`),
     // day-to-day FTs older than the ones fcLoad read
     getAll(`lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_type,lzw_amount,lzw_source,_lzw_category_value,_lzw_project_value&$filter=${encodeURIComponent(`statecode eq 0 and lzw_transactiondate ge ${from.toISOString()} and lzw_transactiondate lt ${addDays(cur, -7 * FC.weeksBack).toISOString()}`)}`),
@@ -1438,7 +1441,7 @@ async function fcRoll(cur, fts, average, isBudget, isBuffer) {
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (let w = from; w < end; w = addDays(w, 7)) {
     const k = ymd(w), wEnd = addDays(w, 7);
-    const bs = aps.filter(a => isBudget(a) && !isBuffer(a) && new Date(a.scheduledstart) >= w && new Date(a.scheduledstart) < wEnd);
+    const bs = aps.filter(a => isBudget(a) && !isBuffer(a) && apDate(a) >= w && apDate(a) < wEnd);
     const allowance = bs.length ? bs.reduce((a, x) => a + Number(x.lzw_amount || 0), 0) : average;
     const trip = bs.length && allowance === 0 && pjs.find(p => dateOnly(p.lzw_startdate) < wEnd && dateOnly(p.lzw_enddate) >= w);
     const past = w <= cur;

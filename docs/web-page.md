@@ -28,7 +28,7 @@ Finance Transactions. It has no build step and no dependencies.
   Reconciled (difference 0, or "fully reconciled" ticked) or Partly Reconciled; an estimated transaction
   that is reconciled gets Needs Details = No.
 
-- Third tab **Forecast** (owner, 2026-11-28; read only): one line per week, Monday to Sunday (browser local time), for
+- Third tab **Forecast** (owner, 2026-11-28; read only): one line per week, Monday to Sunday (browser local time; a Planned Transaction is placed by its date in Brisbane, `apDate`, so travelling does not move an Allowance into the week before, 2026-12-12), for
   the previous, current and next two weeks (columns: week, bills, day-to-day), with bills and day-to-day spending (no income or net:
   the owner finds them not useful weekly, 2026-11-28). Click a
   line to see that week's open Planned Transactions (done ones are left out, owner 2026-12-04: their FT is listed) and

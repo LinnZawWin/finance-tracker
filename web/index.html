@@ -1375,7 +1375,7 @@ async function fcLoad() {
     else body.append(el("div", { class: "tablewrap" }, el("table", {}, ...wf.map(t => el("tr", {},
       el("td", { text: shortDay(t.when) }),
       el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV], t["_lzw_project_value" + FV]].filter(Boolean).join(" · ") })),
-      el("td", {}, el("span", { class: "tag" + (t.kind === "daily" ? " daily" : ""), text: t.kind === "daily" ? "day-to-day" : t.kind === "adjustment" ? "adjustment, not counted" : t.kind })),
+      el("td", {}, el("span", { class: "tag" + (t.kind === "daily" ? " daily" : ""), text: t.kind === "daily" ? "day-to-day" : t.kind })),
       el("td", { class: "n" + (t.kind === "income" ? " pos" : ""), text: (t.kind === "income" ? "+" : "") + money(t.lzw_amount) }))))));
     det.append(body);
     box.append(det);
@@ -1531,7 +1531,7 @@ async function fcTrips(cur) {
       return el("tr", {},
         el("td", { text: shortDay(new Date(t.lzw_transactiondate)) }),
         el("td", {}, el("b", { text: t.lzw_name || "" }), el("div", { class: "muted", text: [t.lzw_payee, t["_lzw_category_value" + FV], t["_lzw_paidfrom_value" + FV]].filter(Boolean).join(" · ") })),
-        el("td", {}, kind === "expense" ? null : el("span", { class: "tag", text: `${kind}, not counted` })),
+        el("td", {}, kind === "expense" ? null : el("span", { class: "tag", text: kind === "adjustment" ? kind : `${kind}, not counted` })),
         el("td", { class: "n" + (kind === "income" ? " pos" : ""), text: (kind === "income" ? "+" : "") + money(t.lzw_amount) }));
     }))));
     det.append(body);

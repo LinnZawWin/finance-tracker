@@ -50,7 +50,7 @@ Finance Transactions. It has no build step and no dependencies.
     trip's first day (owner, 2026-12-12) the week before the trip passes its roll over into the trip budget at once (Sat
     12 Dec for the Thailand EDC Trip, not Mon 14 Dec); that week's details say how much went to the trip. `fcRoll` in `web/index.html`.
   - **Not counted** (owner, 2026-12-12): Finance Transactions named "... Balance Adjustment" (for example "Cash Balance
-    Adjustment") or "Leftover <CCY> from Previous ..." are tagged "adjustment, not counted": they are left out of the
+    Adjustment") or "Leftover <CCY> from Previous ..." are tagged "adjustment" (shortened from "adjustment, not counted", owner 2026-12-12): they are left out of the
     day-to-day spending, the past average, the roll over and the trip budgets (`isAdjust` in `web/index.html`). The monthly
     60/20/20 still counts them.
   - **Bills** = the week's bill FTs plus its open Planned Transactions (a done one already

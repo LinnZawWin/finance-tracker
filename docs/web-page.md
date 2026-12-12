@@ -46,8 +46,13 @@ Finance Transactions. It has no build step and no dependencies.
     (Mon 23 Nov 2026) what a week leaves, or overspends, is added to the next week's allowance (the row shows the totals,
     for example 1,276.37 left; opening the week says how much was rolled over). A **trip week** (its Allowance is 0 while a Finance Project with a Budget Amount runs) passes the
     roll over it receives, and its own day-to-day spending, to that trip's budget instead; the week after the trip gets
-    what is left (or over) of the trip budget. Only weeks up to the current one pass anything on, so the roll over into a
-    trip shows from its first trip week (Mon 14 Dec for the Thailand EDC Trip). `fcRoll` in `web/index.html`.
+    what is left (or over) of the trip budget. Only weeks up to the current one pass anything on, except that from the
+    trip's first day (owner, 2026-12-12) the week before the trip passes its roll over into the trip budget at once (Sat
+    12 Dec for the Thailand EDC Trip, not Mon 14 Dec); that week's details say how much went to the trip. `fcRoll` in `web/index.html`.
+  - **Not counted** (owner, 2026-12-12): Finance Transactions named "... Balance Adjustment" (for example "Cash Balance
+    Adjustment") or "Leftover <CCY> from Previous ..." are tagged "adjustment, not counted": they are left out of the
+    day-to-day spending, the past average, the roll over and the trip budgets (`isAdjust` in `web/index.html`). The monthly
+    60/20/20 still counts them.
   - **Bills** = the week's bill FTs plus its open Planned Transactions (a done one already
     has its FT). Open Planned Transactions with Transfer To (the ATO payments) are added to bills as transfers. FT
     Transfers between own accounts are listed but not counted.

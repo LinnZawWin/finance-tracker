@@ -120,7 +120,8 @@ Finance Transactions. It has no build step and no dependencies.
   is empty or was filled this way: original / the currency's exchange rate in Dataverse (`transactioncurrency.exchangerate`,
   units per 1 AUD, set when the owner gives a rate; THB 22.238945 from AUD 312.54 = THB 6,950.56 on 2026-12-07), rounded
   to cents. A currency without an original amount is not saved; the currency stays chosen for the next row. In bulk
-  entry the amount takes a currency code glued in front (`THB4839.06`, `AUD124`); the preview shows an Original column,
+  entry the amount takes a currency code glued in front (`THB4839.06`, `AUD124`), and a `k` after the number means
+  thousands (`IDR12k` = 12,000, `1.5k` = 1,500; owner, 2026-12-12, also in the form's amount fields); the preview shows an Original column,
   the AUD with `~`, and the rate used in the info line. The row currency stays AUD. Reconciling on the same foreign
   amount replaces the estimate with the bank's AUD (Reconciliation rule 5).
 - **Date line defaults** (owner, 2026-12-07; share flag 2026-12-12): a date line can go on with

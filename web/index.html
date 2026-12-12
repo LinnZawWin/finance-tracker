@@ -159,6 +159,7 @@
           A line's own value wins: <code>Parking Fines AUD124 A AMEX NoProject</code> (<code>NoProject</code> = no project), <code>Water IDR10000 Mine Cash</code>
           (<code>Mine</code> = not shared).<br>
           <code>Cash</code> with a foreign amount is that currency's cash account (<code>IDR10000 Cash</code> = IDR Cash), valued at its Last Rate.<br>
+          A <code>k</code> after an amount means thousands: <code>IDR12k</code> = IDR 12,000, <code>1.5k</code> = 1,500.<br>
           A foreign amount has its currency code in front: <code>BKK Hotel at Rompo Mansion THB4839.06 A Wise</code>. It is saved as the
           Original Amount, with the AUD estimated from the currency's exchange rate; reconciling on the same foreign amount replaces the estimate with the bank's AUD.
           Without a year it is this year, or last year for a month after this one. Share flag: blank = Mine, <code>A</code> = shared,
@@ -749,13 +750,14 @@ function parseDate(text) {
   }
   return null;
 }
-function parseAmount(text) {                   // signed; negative = income
+function parseAmount(text) {                   // signed; negative = income; a k after the number = thousands (12k, 1.5k)
   const cleaned = (text || "").replace(/[$,\s\u2212]/g, m => (m === "\u2212" ? "-" : ""));
-  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(cleaned) ? Number(cleaned) : null;
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))(k?)$/i.exec(cleaned);
+  return m ? Math.round(Number(m[1]) * (m[2] ? 1000 : 1) * 100) / 100 : null;
 }
-// An amount with its currency glued in front: THB4839.06, AUD124 (a known currency code only). cur is null without one.
+// An amount with its currency glued in front: THB4839.06, AUD124, IDR12k (a known currency code only). cur is null without one.
 function parseMoney(text) {
-  const m = /^([A-Za-z]{3})([-+\u2212]?[\d,]*\.?\d+)$/.exec(text || "");
+  const m = /^([A-Za-z]{3})([-+\u2212]?[\d,]*\.?\d+[kK]?)$/.exec(text || "");
   if (m && curByCode(m[1])) { const v = parseAmount(m[2]); return v === null ? null : { value: v, cur: curByCode(m[1]) }; }
   const v = parseAmount(text);
   return v === null ? null : { value: v, cur: null };

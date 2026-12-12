@@ -761,7 +761,9 @@ function parseMoney(text) {
   return v === null ? null : { value: v, cur: null };
 }
 const isNoProject = t => /^no\s*project$/i.test((t || "").trim());
-const findAccount = t => ref.accounts.find(a => a.short.some(s => s.includes(t.toLowerCase())) || a.name.toLowerCase() === t.toLowerCase());
+// Exact short name or name first, so "Cash" is the Cash account and not "CAD Cash" (short name CADCash); then a short name containing it.
+const findAccount = t => { const x = t.toLowerCase();
+  return ref.accounts.find(a => a.short.includes(x)) || ref.accounts.find(a => a.name.toLowerCase() === x) || ref.accounts.find(a => a.short.some(s => s.includes(x))); };
 const findProject = t => ref.projects.find(p => p.name.toLowerCase() === t.toLowerCase());
 // A near miss ("MVP Summit 2006 Trip" for "MVP Summit 2026 Trip"): the one project within a few typed characters
 // (1 per 8, at least 1), and only when no other project is as close.

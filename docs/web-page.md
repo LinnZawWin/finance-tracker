@@ -136,7 +136,8 @@ Finance Transactions. It has no build step and no dependencies.
   name> Last Rate)`, as in "Foreign cash" in `entering-notes.md`; the info line shows the rate used. A foreign account
   named on a line without a currency code gives the currency (`Snack 20000 IDRCash`, `Taxi 300 WiseTHB`). No cash
   account for the currency (THB Cash does not exist yet) is a Check problem and the row stays on plain Cash; an AUD
-  estimate that rounds to 0.00 is flagged too.
+  estimate that rounds to 0.00 is flagged too. An account word is matched to an exact short name, then an exact name, and only then to a short name that contains it,
+  so `Cash` is the Cash account and not CAD Cash (`CADCash`), which it picked from 10 to 12 Dec 2026.
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
   text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
   share flag), matched exactly to one of its Short Names; the words after it are the project

@@ -939,3 +939,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Gojek 8.98 (Taxi), Soft drinks at Alfamart 2.19 (all Wise), Surfboard Hire at Kuta Beach IDR 140,000 = 12.25 (IDR
   Cash, "IDR140" read as 140k). Owner: no exchange rate details in Notes; removed from the 12 and 13 Dec FTs (Wise IDR
   spends, the AUD 150 exchange, Entrance Fees, Car Rental). Wise 1,276.22, IDR Cash IDR 815,000.
+- "Paid from the Wise IDR balance (...)" removed from the notes of 4 FTs of 12 Dec (Lunch Airport, Taxi from Airport to
+  Hotel, Beer x3, Vape). The 12 Dec cash exchange moved to Conversion lines (CONV-2026-12-12-Cash-IDRCash-150).
+  Cash 1,121.30, IDR Cash IDR 815,000 after the change (unchanged).

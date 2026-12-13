@@ -1087,3 +1087,6 @@ no gap report when a period ends on the month's last business day and the next s
   date, merchant, amount) so a wrong match can be flagged. `reconcile.py` prints them uncapped; sessions relay them.
 - Owner, 2026-12-13: no exchange rate details in Finance Transaction Notes (the web page no longer adds
   `rate <Last Rate> (...)`); after entering FTs or importing statements, report the balance of each account involved.
+- Owner, 2026-12-13: cash currency exchanges are recorded like Wise conversions, two paired lines and no FT
+  (`cash_exchange.py`), so the exchange no longer shows as a transfer in a trip's list. The 12 Dec AUD 150 -> IDR
+  1,714,000 Transfer FT was deactivated (not deleted) and replaced. Notes no longer say which balance paid.

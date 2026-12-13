@@ -36,11 +36,17 @@ row needs checking.
   **Last Rate Date**. A cash spend: Amount (AUD) = foreign amount / Last Rate, rounded to cents; Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange
   rate details in Notes** (owner, 2026-12-13: not the rate, the Last Rate, nor how the AUD was worked out; the Original
-  Amount and the account say it). When that currency is bought or received, update Last Rate and Last Rate Date.
+  Amount and the account say it), and no note on which balance paid (owner, 2026-12-13: "Paid from the Wise IDR
+  balance ..." removed; Paid From says it). When that currency is bought or received, update Last Rate and Last Rate Date.
   CNY Cash: 4.666043 from 30 Oct 2026. IDR Cash: 11426.666667 from 12 Dec 2026 (AUD 150 changed
   to IDR 1,714,000 cash at a Canggu money changer; before that 12043.569611 from the Bali hotel charge on Wise, still the
-  IDR exchange rate). Buying foreign cash with AUD cash: a Transfer Paid From "Cash", Transfer To "<CCY> Cash", Amount =
-  the AUD paid, Original Amount = the notes actually received (12 Dec 2026 "Exchange AUD 150 to IDR Cash"). Convert by the account used (owner,
+  IDR exchange rate). Buying foreign cash with AUD cash (owner, 2026-12-13): **no Finance Transaction**, like a Wise
+  conversion. `python scripts/cash_exchange.py <date> Cash <AUD paid> <CCY>Cash <notes received> [--notes "..."] --apply`
+  writes a "Converted to <CCY>" line on Cash and a "Converted from AUD" line on the cash account (statements
+  "<account> - Conversions", Bank Category Conversion, Source Screenshot so `cash_lines.py` leaves them, Status Transfer,
+  each other's counterpart, Bank Reference `CONV-...`; Amount = the AUD, Original Amount = the notes received, signed
+  like Amount) and sets the cash account's Last Rate. The 12 Dec 2026 AUD 150 = IDR 1,714,000 exchange was moved to this
+  form (its Transfer FT deactivated). Convert by the account used (owner,
   2026-12-12): an IDR spend Paid From IDR Cash at its Last Rate (11426.666667), one paid from the Wise IDR balance (Paid From
   "Wise IDR", holding the Bali hotel refund) at the Wise IDR rate 12043.569611 (the Bali hotel charge); its Wise line is in
   IDR, so the AUD stays at that rate. Cash a friend pays back is valued at Last Rate, not at the bill.

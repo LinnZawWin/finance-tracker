@@ -74,7 +74,7 @@ Finance Transactions. It has no build step and no dependencies.
     whose Start and End Date overlap last week to the week after next, laid out like a week (no heading; budget = Budget Amount plus the roll over, see "Roll over"): the project
     name with its dates; left per day with days left below (from today or the start, to the End Date inclusive); spent /
     budget with left (or over) below. Spent = every active Expense FT of the project at Amount, any date. Opening the row
-    lists all the project's active FTs; income and transfers are tagged "not counted". Nothing shows when there is none.
+    lists all the project's active FTs; income, transfers and adjustments are tagged just "income", "transfer" or "adjustment" (owner, 2026-12-13; still not counted). Nothing shows when there is none.
     Project FTs stay out of the weekly allowance. A week's trip and one-off FTs are only listed (tagged) when the week is
     opened: the trip and buffer rows count them (owner, 2026-11-29).
   - **Balances**: the closing balance of each account's latest statement that has one (employer accounts and zero

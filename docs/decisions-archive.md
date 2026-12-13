@@ -931,3 +931,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
     new exact-amount rule (owner). The Inbox original `activity (3).xlsx` is left for the owner to delete (PC offline).
 - FT Entrance Fees x2 (Uluwatu Temple, IDR 120,000 from IDR Cash at 11426.666667 = 10.50, A, Thailand EDC Trip,
   Activities/Attractions). IDR Cash = IDR 1,595,000, as counted by the owner.
+- More 13 Dec FTs (A, Thailand EDC Trip): Alcoholic Drinks x4 at Malini Uluwatu 47.78 (Wise), Lunch Balinese at Jendela
+  Bali The Panoramic Resto 28.82 (Wise), Car Rental to Uluwatu at Widi Bali Hire Driver IDR 640,000 = 56.01 (IDR Cash,
+  Transport). IDR Cash = IDR 955,000 as the owner expected.

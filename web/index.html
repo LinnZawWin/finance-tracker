@@ -1676,8 +1676,11 @@ async function balLoad() {
       (base.rb && l.lzw_runningbalance == null && l.lzw_bankcategory === "Interest")) : ls;
     let bal = (base ? base.bal : 0) + after.reduce((s, l) => s + lv(l), 0);
     const from = base ? base.date : "", pend = [];
+    const dayAmts = new Set(ls.filter(l => l.lzw_transactiondate === from).map(l => Math.abs(Number(l.lzw_amount || 0)).toFixed(2)));
     for (const t of open) {
-      if (ftDay(t) <= from) continue;
+      // On the day of a running balance (Wise) the day's lines are known: a transaction then counts unless one of them
+      // has its amount (already charged). Before that day, and on a statement's closing day, it is taken as included.
+      if (ftDay(t) < from || (ftDay(t) === from && !(base && base.rb && !dayAmts.has(Math.abs(Number(t.lzw_amount || 0)).toFixed(2))))) continue;
       if (t._lzw_paidfrom_value === id) pend.push({ t, v: (t.lzw_type === OPT + 1 ? 1 : -1) * fv(t) });
       if (t.lzw_type === OPT + 2 && t._lzw_transferto_value === id) pend.push({ t, v: fv(t) });
     }

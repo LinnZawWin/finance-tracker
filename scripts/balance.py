@@ -47,7 +47,7 @@ def balances(names):
                f"statecode eq 0 and _lzw_bankaccount_value eq {aid} and lzw_closingbalance ne null and lzw_periodend ne null")
         base = {"date": st[0]["lzw_periodend"], "bal": float(st[0]["lzw_closingbalance"])} if st else None
         flt = f"statecode eq 0 and _lzw_bankaccount_value eq {aid}" + (f" and lzw_transactiondate gt {base['date']}" if base else "")
-        ls = q("lzw_bankstatementlines?$select=lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,"
+        ls = q("lzw_bankstatementlines?$select=lzw_name,lzw_status,lzw_bankcategory,lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,"
                "lzw_runningbalance,lzw_linenumber,lzw_bankreference,createdon", flt)
 
         def lv(l):
@@ -73,8 +73,10 @@ def balances(names):
                     starts = {f"{float(l['lzw_runningbalance']) - lv(l):.2f}" for l in day}
                     ends = [l for l in day if f"{float(l['lzw_runningbalance']):.2f}" not in starts]
                     end = ends[0] if ends else max(day, key=lambda l: l["createdon"])
-                base = {"date": last, "bal": float(end["lzw_runningbalance"])}
-        after = [l for l in ls if not base or l["lzw_transactiondate"] > base["date"]]
+                base = {"date": last, "bal": float(end["lzw_runningbalance"]), "rb": True}
+        # Wise interest returns (Bank Category Interest, no running balance) are left out of Wise's running balance.
+        after = [l for l in ls if not base or l["lzw_transactiondate"] > base["date"]
+                 or (base.get("rb") and l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest")]
         bal = (base["bal"] if base else 0) + sum(lv(l) for l in after)
         has_line = {m.group(1).lower() for l in ls if (m := re.match(r"FT-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-in|-out)?$", l["lzw_bankreference"] or "", re.I))}
         frm, pend = base["date"] if base else "", []
@@ -88,7 +90,20 @@ def balances(names):
         bal = round(bal + sum(v for _, v in pend), 2)
         as_of = base["date"] if base else max((l["lzw_transactiondate"] for l in ls), default="")
         out.append({"acc": a, "code": curs[cur]["isocurrencycode"] if foreign else "AUD", "rate": rate,
-                    "bal": bal, "as_of": as_of, "pend": pend})
+                    "bal": bal, "as_of": as_of, "pend": pend, "from": frm, "lines": ls})
+    # Wise top-ups come from Flex (owner, 2026-12-13): an Unmatched Wise "Money added" line dated after Flex's starting
+    # balance has no Flex line yet, so it is taken off Flex. Needs both accounts in the list.
+    short = lambda r: {x.strip().lower() for x in (r["acc"]["lzw_shortname"] or "").split(";")}
+    flex = next((r for r in out if "flex" in short(r)), None)
+    wise = next((r for r in out if "wise" in short(r)), None)
+    if flex and wise:
+        for l in wise["lines"]:
+            if (l["lzw_status"] == OPT and float(l["lzw_amount"] or 0) > 0 and (l["lzw_name"] or "").lower().startswith("money added from")
+                    and l["lzw_transactiondate"] > flex["from"]):
+                v = -float(l["lzw_amount"])
+                flex["pend"].append(({"lzw_name": "Wise top-up (Flex line not imported yet)",
+                                      "lzw_transactiondate": l["lzw_transactiondate"] + "T02:00:00Z"}, v))
+                flex["bal"] = round(flex["bal"] + v, 2)
     return out
 
 

@@ -260,7 +260,15 @@ for c in pc:
     (propose if c["others"] or (c["payee_differs"] and not c["exact_alone"]) else confirm).append(c)
 print(f"2. Transaction to line: {len(confirm)} to confirm, {len(propose)} for the owner "
       f"(another candidate), {len(fts) - len(confirm) - len(propose)} transactions with no candidate")
+# Every pair it links is shown on screen, uncapped, so the owner can flag a wrong match (owner, 2026-12-13): the
+# Finance Transaction (date, description, amount) and the bank line (date, merchant, amount); "payee differs" marks a
+# pair linked only because the amount is exact and nothing else fits.
 for c in confirm:
+    t, l = c["t"], c["l"]
+    merchant = " ".join((l["lzw_merchant"] or l["lzw_name"] or "").split())
+    print(f"   confirm: FT {t['day']} {t['lzw_name']} {abs(t['want']) / 100:.2f} <-> line {l['day']} {merchant} "
+          f"{l['rem'] / 100:.2f} [{c['reason']}{', same merchant' if c['merchant'] else ''}"
+          f"{', payee differs' if c['payee_differs'] else ''}, {c['days']} d]")
     report.detail("   confirm: " + show_t(c["t"]) + " <-> " + show_l(c["l"]) + f" [{c['reason']}{', same merchant' if c['merchant'] else ''}, {c['days']} d]")
 for c in propose:
     report.need("   owner:   " + show_t(c["t"]) + " <-> " + show_l(c["l"]) + f" [{c['reason']}, {c['days']} d, " + (f"+{c['others']} other" if c["others"] else "payee differs") + "]", "owner")

@@ -79,6 +79,8 @@ time `reconcile.py` runs (with each import). Cash accounts are those named "Cash
   Expense and Income lines are matched to their transaction (Manual, Confirmed) and the transaction becomes
   Reconciled when its difference is 0. Transfer lines get Status Transfer (not matched: the other side is
   already a bank line), with Transfer Counterpart when that side has one line.
+- **Currency exchanges** (owner, 2026-12-13) are hand-typed Conversion line pairs from `cash_exchange.py` ("Foreign
+  cash" in the entry file), not transactions: `cash_lines.py` only manages Generated lines, so it keeps them.
 - **Withdrawals and deposits** on bank lines ("ANZ ATM", "NON-ANZ ATM", "... WITHDRAWAL", "CASH DEPOSIT"):
   a Cash line with the opposite amount, Bank Reference `BL-<bank line id>`, both lines Status Transfer and
   each other's counterpart. "VISA DEBIT DEPOSIT" is a card refund, not cash.

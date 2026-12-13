@@ -94,5 +94,25 @@ class CardPayment(unittest.TestCase):
         self.assertFalse([s for s in out if s.lstrip().startswith("transfer:")], out)
 
 
+def ft(i, account, when, amount, name, payee):
+    return {"lzw_financetransactionid": i, "lzw_name": name, "lzw_transactiondate": when, "lzw_type": 859130000,
+            "lzw_payee": payee, "lzw_amount": amount, "lzw_actualamount": 0, "lzw_notes": None,
+            "_lzw_paidfrom_value": account, "lzw_originalamount": None, "_lzw_originalcurrency_value": None}
+
+
+class ExactAlone(unittest.TestCase):
+    """Owner, 2026-12-13: an exact amount on the same account with no other candidate is linked though the payee differs."""
+
+    def test_exact_amount_without_rival_is_confirmed(self):
+        out = run([line("l1", AMEX, "2026-12-11", -25.98, "DESTINATION BRISBANE BRISBANE")],
+                  [ft("t1", AMEX, "2026-12-11T02:00:00Z", 25.98, "Beer x2", "Aloria")])
+        self.assertTrue([s for s in out if s.lstrip().startswith("confirm:")], out)
+
+    def test_exact_amount_with_rival_stays_for_owner(self):
+        out = run([line("l1", AMEX, "2026-12-11", -25.98, "DESTINATION BRISBANE BRISBANE"),
+                   line("l2", AMEX, "2026-12-12", -25.98, "SOME OTHER BAR")],
+                  [ft("t1", AMEX, "2026-12-11T02:00:00Z", 25.98, "Beer x2", "Aloria")])
+        self.assertFalse([s for s in out if s.lstrip().startswith("confirm:")], out)
+
 if __name__ == "__main__":
     unittest.main()

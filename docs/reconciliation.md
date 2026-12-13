@@ -30,9 +30,12 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
    lines with the same account, amount, day and description, are interchangeable and paired one each
    (for example two "Beer jug" transactions and two identical karaoke bar lines on the same day).
    Candidates are within 4 days, so the same weekly payment a week away is never a rival.
-   **EatClub** (owner, 2026-12-06): an AMEX "PAYPAL *EATCLUB" line is a deal bought through the EatClub app, and its FT's
-   Payee is the venue (2 Dec 2026: two "Beer x2" at Jungle Tiki Bar, 16.79 each). `reconcile.py` leaves these for the
-   owner (payee differs); link them by hand with `split_match.py` when amount and date agree.
+   **Exact amount with no rival** (owner, 2026-12-13): the payee rule above does not block a pair with the same amount
+   on the transaction's own account (Paid From) when no other candidate fits either side within the 4 days (here every
+   candidate counts as a rival, payee or not; identical twins excepted). `reconcile.py` confirms it ("exact_alone"):
+   EatClub deals ("PAYPAL *EATCLUB" lines, FT Payee the venue), a venue billed under its operator (OBGA = Suncorp
+   Stadium, DESTINATION BRISBANE = Aloria). A transaction with no Paid From still goes to the owner; link it by hand
+   with `split_match.py` when amount and date agree and nothing else fits, and set its Paid From.
 5. For **Wise**, match on Original Amount in the original currency, not AUD. A Finance Transaction entered with a foreign
    Original Amount and Currency (its Amount an estimate, from the web page) pairs with a line of the same foreign amount
    and currency ("same foreign amount", `reconcile.py` and the web page); when confirmed on a "Wise" (AUD) line, its Amount

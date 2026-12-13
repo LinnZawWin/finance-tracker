@@ -81,8 +81,12 @@ def balances(names):
         bal = (base["bal"] if base else 0) + sum(lv(l) for l in after)
         has_line = {m.group(1).lower() for l in ls if (m := re.match(r"FT-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-in|-out)?$", l["lzw_bankreference"] or "", re.I))}
         frm, pend = base["date"] if base else "", []
+        day_amts = {f"{abs(float(l['lzw_amount'] or 0)):.2f}" for l in ls if l["lzw_transactiondate"] == frm}
         for t in fts:
-            if t["lzw_financetransactionid"].lower() in has_line or ft_day(t) <= frm:
+            if t["lzw_financetransactionid"].lower() in has_line or ft_day(t) < frm:
+                continue
+            # On the day of a running balance (Wise) the day's lines are known: count it unless one has its amount.
+            if ft_day(t) == frm and not (base.get("rb") and f"{abs(float(t['lzw_amount'] or 0)):.2f}" not in day_amts):
                 continue
             if t["_lzw_paidfrom_value"] == aid:
                 pend.append((t, (1 if t["lzw_type"] == OPT + 1 else -1) * fv(t)))

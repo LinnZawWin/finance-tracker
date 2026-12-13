@@ -100,7 +100,9 @@ Finance Transactions. It has no build step and no dependencies.
   "Other accounts" (collapsed; accounts at 0 are left out there). Kept per browser in localStorage `ft_balpins` (account
   ids); default Flex, AMEX, Wise, Cash, IDR Cash (short names). Loaded at start and after Save all, Add/Save and Delete;
   Refresh reloads it. Partly Reconciled transactions are not added, and an unreconciled one dated on or before the
-  starting balance's date is taken as already in it (old unreconciled AMEX rows from April 2026 would otherwise count).
+  starting balance's date is taken as already in it (old unreconciled AMEX rows from April 2026 would otherwise count),
+  except on the day of a running balance (Wise): that day's lines are known, so a transaction of that day counts unless
+  one of them has its amount (2026-12-13: two Wise spends entered after the morning's import).
 
 - **Notes tooltip** (owner, 2026-12-03): an ⓘ next to Notes on the form shows, on hover or on a tap (tap elsewhere or
   Escape closes it), how to write an instruction for Claude Code: start it with `CC:`, one per note, say where the bank

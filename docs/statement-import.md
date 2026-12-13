@@ -23,6 +23,7 @@ parser reads these names, and the Bank Statement is named after the file (withou
 | ANZ Access Advantage (personal, classic ANZ) | `ANZ Access Advantage Personal <period end>.pdf` (downloaded as `ANZ Access Advantage Personal <yyyy mm dd>.pdf`) |
 | ING Orange Everyday, Savings Maximiser, Savings Booster | `ING <account> <period end> - Statement.pdf`, for example `ING Orange Everyday 2025-06-30 - Statement.pdf` (downloaded as `Orange_Everyday_<account number>_<start>_<end>.pdf`, `Savings_Maximiser_<account number>_<start>_<end>.pdf`) |
 | Wise | `Wise <year> (until <Mon>).csv` |
+| Wise app statement, one .xlsx per balance (`statement_<balance id>_<CCY>_<start>_<end>.xlsx`, `Mid-cycle` folder) | `Wise <CCY> <start> to <end>.xlsx`; a second balance in the same currency adds ` (balance <id>)` |
 | Mid-cycle export (`Mid-cycle` folder) | the same pattern with `<start> to <end>` instead of the period end, for example `AMEX 2026-11-14 to 2026-11-21.xlsx`, `ANZ Plus Flex Saver 2026-10-31 to 2026-11-20 - Flex Saver x5149 Transaction List.pdf` |
 | Kogan app CSV export (`Mid-cycle` folder) | `KoganMoneyBlackCard_<yyyymmdd start> to <yyyymmdd end>.csv` |
 
@@ -288,6 +289,21 @@ statement, covering every balance:
   10 Dec), Nov 2026 0.03 (1 Dec). Total returns to 10 Dec 2026: 0.06.
 - Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
   10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them.
+- **Wise app statements** (preferred format since 2026-12-13): the app's Statements export gives one .xlsx per balance
+  (sheet "All transactions", plus a .zip of them all), for any date range. `wise_app_lines.py <out> <xlsx> ...` writes
+  `Wise<year>.json` / `Wise<CCY><year>.json` for `statement_import.py` as above. Better than the CSV: a **Running
+  Balance** on every row (checked row by row, kept on the line), the fee already in Amount, the same IDs (`CARD-<n>` is
+  written `CARD_TRANSACTION-<n>`, so lines from a CSV are found again) and no zero-amount card checks. It lacks the CSV's
+  Category and Wise's cleaned merchant name (the script shortens the terminal name: city and store code dropped, known
+  merchants such as Agoda, AirAsia, Gojek named), and has no conversion pairs or bank-funded transfers to replay (none
+  so far; check the script handles a "Converted" row the first time one appears). Card rows with one ID that net to 0
+  in a balance (card checks of 1,000 IDR, a reversed Gojek charge) are skipped. The running balance excludes Wise
+  Interest returns, so the sum of the Wise lines = the last running balance + the interest lines. A refund paid back at
+  the original charge's rate: `--rate IDR=12043.569611` gives the AUD estimate in Notes.
+  Imported 2026-12-13: 1 to 13 Dec 2026 (7 new AUD lines, the two pending screenshot lines of 10 Dec posted with their
+  IDs, 6 Wise IDR lines incl. the Agoda refund +1,645,871 IDR; balances Wise 1,409.90 + 0.05 interest, Wise IDR 0).
+  Two AUD and two USD balances exist (ids 70028347 and 132415653 AUD, 69796207 and 132414601 USD); the second of each
+  was empty and is not a Bank Account.
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 

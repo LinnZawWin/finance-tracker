@@ -886,3 +886,18 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   all) were paid from the Wise IDR balance holding the one-night Agoda refund, so they are Paid From the new Bank Account
   "Wise IDR" (`WiseIDR`, IDR added to `WISE_CCY`) and keep their AUD at 12043.569611. "Hotel Booking Bali" Notes say the
   refund line goes to Wise IDR.
+
+## 2026-12-13: Wise app statements 1 to 13 Dec, Agoda refund
+
+- First import from the Wise app's per-balance .xlsx statements (new `scripts/wise_app_lines.py`). 13 files (only AUD
+  and IDR had rows) found in a trashed "Inbox" folder in Drive (the live Inbox was empty); copied to
+  `Processed/Mid-cycle` as `Wise <CCY> 2026-12-01 to 2026-12-13.xlsx`.
+- Wise 2026: 7 new lines (Bali card spends 12 and 13 Dec, money added +1,000 on 13 Dec); the 10 Dec screenshot lines
+  (+500, Love Bali -25.58) posted and got their IDs, fee and IDR amount. Wise IDR 2026 created with 6 lines.
+- "Hotel Booking Bali": Agoda refunded Rp 1,645,871 (not the expected 1,647,416) = 136.66 at 12043.569611; refund line
+  linked, Amount 547.15 -> 547.28, Reconciled. Outstanding item 23 closed.
+- Linked on Wise IDR: Lunch Airport (reconcile.py), Taxi from Airport to Hotel (Gopay line), Beer x3 and Vape (M Mart
+  CG54 lines) with split_match.py; all Reconciled.
+- Left open, no FT yet: Bacaro Pizza Rp 414,000 (IDR -405,362 + AUD -0.73), Mm-Cg82 Rp 21,000, Tikibus Rp 255,000,
+  Atlas Superclub Rp 150,000, Atlas Beach Fest Rp 404,800 (12 Dec), Mm-Cg107 Rp 99,000 (13 Dec); the +500 (10 Dec) and
+  +1,000 (13 Dec) money added wait for their ANZ lines.

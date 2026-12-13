@@ -297,13 +297,18 @@ statement, covering every balance:
   Category and Wise's cleaned merchant name (the script shortens the terminal name: city and store code dropped, known
   merchants such as Agoda, AirAsia, Gojek named), and has no conversion pairs or bank-funded transfers to replay (none
   so far; check the script handles a "Converted" row the first time one appears). Card rows with one ID that net to 0
-  in a balance (card checks of 1,000 IDR, a reversed Gojek charge) are skipped. The running balance excludes Wise
+  in a balance (card checks of 1,000 IDR, a reversed Gojek charge), zero rows and jar moves are skipped; a card payment adjusted later (tip, final amount) has several rows with its ID in one balance and becomes one line, as in the CSV. A dry run of the whole history against Dataverse finds every line (0 new). The running balance excludes Wise
   Interest returns, so the sum of the Wise lines = the last running balance + the interest lines. A refund paid back at
   the original charge's rate: `--rate IDR=12043.569611` gives the AUD estimate in Notes.
   Imported 2026-12-13: 1 to 13 Dec 2026 (7 new AUD lines, the two pending screenshot lines of 10 Dec posted with their
   IDs, 6 Wise IDR lines incl. the Agoda refund +1,645,871 IDR; balances Wise 1,409.90 + 0.05 interest, Wise IDR 0).
+  **Full-history check** (2026-12-13, app statements 15 Oct 2021 to 13 Dec 2026 in `Processed/Wise app statements
+  2021-10-15 to 2026-12-13.zip`): every Dataverse Wise line matches an app row by ID and amount, except the 21
+  bank-funded transfers and their -PAYIN lines (the app leaves them out: they never touched a balance; they net to 0)
+  and 11 zero-amount card checks from the CSV. The CSV dated rows in UTC, the app in Sydney time: 315 lines are a day
+  earlier than the app's date.
   Two AUD and two USD balances exist (ids 70028347 and 132415653 AUD, 69796207 and 132414601 USD); the second of each
-  was empty and is not a Bank Account.
+  is a jar (only "Moved ... AUD/USD" rows, skipped like the CSV's moves within one currency) and is not a Bank Account.
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 

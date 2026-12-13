@@ -901,3 +901,12 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - Left open, no FT yet: Bacaro Pizza Rp 414,000 (IDR -405,362 + AUD -0.73), Mm-Cg82 Rp 21,000, Tikibus Rp 255,000,
   Atlas Superclub Rp 150,000, Atlas Beach Fest Rp 404,800 (12 Dec), Mm-Cg107 Rp 99,000 (13 Dec); the +500 (10 Dec) and
   +1,000 (13 Dec) money added wait for their ANZ lines.
+
+## 2026-12-13: Bali FTs of 12 Dec, Wise full-history check
+
+- Six FTs from the owner's notes, Thailand EDC Trip, all Reconciled: Dinner Pizza (Bacaro Pizza, Rp 414,000 = 34.39:
+  IDR 405,362 from Wise IDR at 12043.569611 + AUD 0.73 from Wise, Paid From Wise IDR, both lines linked), Sports Drink
+  1.76 and Water and Drinks 8.27 (Mini Mart), Alcoholic Drinks x2 21.31 (Tikibus), Club Entry 12.53 (Mine) and Beer x6
+  Bucket 33.83 (Atlas Super Club). A, except Club Entry. Wise times are Sydney time: all were on 12 Dec in Bali.
+- The app statements from 2021 were compared with every Dataverse Wise line ("Full-history check" in
+  statement-import.md): no line missing or with another amount.

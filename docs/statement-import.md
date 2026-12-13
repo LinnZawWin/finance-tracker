@@ -305,8 +305,10 @@ statement, covering every balance:
   **Full-history check** (2026-12-13, app statements 15 Oct 2021 to 13 Dec 2026 in `Processed/Wise app statements
   2021-10-15 to 2026-12-13.zip`): every Dataverse Wise line matches an app row by ID and amount, except the 21
   bank-funded transfers and their -PAYIN lines (the app leaves them out: they never touched a balance; they net to 0)
-  and 11 zero-amount card checks from the CSV. The CSV dated rows in UTC, the app in Sydney time: 315 lines are a day
-  earlier than the app's date.
+  and 11 zero-amount card checks from the CSV. The CSV dated rows in UTC, the app in Sydney time (money added on the
+  day it arrived): the 315 lines that differed were moved to the app's date (owner, 2026-12-13; old dates in the project
+  files, `wise/wise-line-dates-before-2026-12-13.csv`). **Wise line dates are the app's (Sydney) dates**; `wise_lines.py`
+  still gives UTC dates, so prefer the app statements.
   Two AUD and two USD balances exist (ids 70028347 and 132415653 AUD, 69796207 and 132414601 USD); the second of each
   is a jar (only "Moved ... AUD/USD" rows, skipped like the CSV's moves within one currency) and is not a Bank Account.
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance

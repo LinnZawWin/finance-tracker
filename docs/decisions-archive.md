@@ -910,3 +910,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Bucket 33.83 (Atlas Super Club). A, except Club Entry. Wise times are Sydney time: all were on 12 Dec in Bali.
 - The app statements from 2021 were compared with every Dataverse Wise line ("Full-history check" in
   statement-import.md): no line missing or with another amount.
+- Owner chose the app's dates: 315 Wise lines redated (311 by one day, 4 by two or three: money added on arrival, a
+  USD card payment and refund on settlement), duplicate keys updated; no line changed year or statement.

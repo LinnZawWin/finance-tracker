@@ -922,8 +922,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   - AMEX "AMEX 2026-11-14 to 2026-12-13" (closing -86,097.95, the app's total balance): 6 lines of 10 to 12 Dec.
     Dinner Date 148.00 linked to AGNES -348.00 and credit +200.00 (split_match). Taxi from Home to Airport matched
     DIDIMOBILITY -28.68. Left for the owner: Beer x2 (Aloria) / DESTINATION BRISBANE -25.98 and Beer (Felons) / FISH &
-    CHIPS CORINDA -17.20 (payee differs), DIDIMOBILITY +0.03 credit.
-  - AMEX does not tally: the 2 Dec closing plus these lines is 584.74 short of the app; the unreconciled AMEX FTs of 3 to
-    9 Dec come to 427.37, so about 157.37 of AMEX charges in 3 to 9 Dec have no FT. Needs the app's 3 to 9 Dec lines.
+    CHIPS CORINDA -17.20 (payee differs).
+  - The owner then uploaded the AMEX current-cycle export (`AMEX 2026-11-14 to 2026-12-13.xlsx`, Processed/Mid-cycle):
+    18 new lines, the 6 pending ones posted, total -86,097.95 tallies. The 157.37 gap was 7 FTs of 5 Dec entered without
+    an account (EatClub-paid Last Man Standing and Fandango's, OBGA = Suncorp Stadium): set Paid From AMEX and linked.
+    DIDIMOBILITY +0.03 credit linked to Taxi from Home to Airport (11 Dec), its Amount 28.68 -> 28.65 (owner).
 - FT Entrance Fees x2 (Uluwatu Temple, IDR 120,000 from IDR Cash at 11426.666667 = 10.50, A, Thailand EDC Trip,
   Activities/Attractions). IDR Cash = IDR 1,595,000, as counted by the owner.

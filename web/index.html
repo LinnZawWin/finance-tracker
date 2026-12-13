@@ -111,6 +111,12 @@
   .bar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--line); min-width:120px; }
   .bar i { display:block; height:100%; }
   .bar .n { background:#2b6cb0; } .bar .w { background:#d97706; } .bar .s { background:#067647; }
+  table.bal td.n, table.bal th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  table.bal td:first-child { width:28px; padding-right:0; }
+  table.bal td.d { white-space:nowrap; }
+  table.bal td small { display:block; font-size:11px; }
+  .star { border:none; background:none; padding:0 2px; font-size:16px; line-height:1; color:var(--accent); cursor:pointer; }
+  #balMore summary { cursor:pointer; margin-top:8px; }
   .hidden { display:none !important; }
   .muted { color:var(--muted); font-size:13px; }
 </style>
@@ -173,6 +179,22 @@
           <span id="bInfo" class="muted"></span>
         </div>
         <div class="tablewrap"><table id="bTable"></table></div>
+      </div>
+
+      <div class="card" id="balCard">
+        <h2 class="hinfo">Balances <span class="tip"><button type="button" class="infobtn" aria-label="How the balances are worked out" aria-describedby="balHelp">&#9432;</button>
+          <span role="tooltip" id="balHelp" class="tipbox wide">Each balance starts from the account's latest known balance: the
+          running balance of its newest bank line (Wise, ANZ transaction lists) or the closing balance of its latest statement.
+          The bank lines dated after it are added, then the Finance Transactions not yet linked to a bank line and dated after it
+          ("not on statement": Paid From out, Income in, Transfer To in). Cash accounts have no statement: their balance is the
+          sum of their cash lines plus the transactions that have no cash line yet. Foreign accounts are in their own currency,
+          with the AUD at the account's Last Rate (or the currency's rate).<br>
+          &#9733; = always shown, &#9734; = shown only under "Other accounts". Tap the star to move an account.</span></span>
+          <button type="button" id="btnBal" class="small" style="margin-left:auto">Refresh</button></h2>
+        <div class="tablewrap"><table id="balPinned" class="bal"></table></div>
+        <details id="balMore"><summary class="muted" id="balMoreSum">Other accounts</summary>
+          <div class="tablewrap"><table id="balOther" class="bal"></table></div></details>
+        <p id="balInfo" class="muted" style="margin:6px 0 0"></p>
       </div>
 
       <div class="card" id="formCard">
@@ -672,7 +694,7 @@ $("btnSave").onclick = async () => {
     }
     if (date < $("qFrom").value) $("qFrom").value = date;
     if (date > $("qTo").value) $("qTo").value = date;
-    resetForm(date); await loadList();
+    resetForm(date); await loadList(); balLoad().catch(() => {});
     if (wasEdit) showList();
   } catch (e) { toast(e.message, true); }
   $("btnSave").disabled = false;
@@ -710,7 +732,7 @@ $("btnDelete").onclick = async () => {
     if (m.value.length) throw new Error("This transaction is matched to a bank line. Remove its reconciliation matches first.");
     await api("DELETE", `lzw_financetransactions(${editing})`);
     toast("Deleted");
-    resetForm($("fDate").value); await loadList(); showList();
+    resetForm($("fDate").value); await loadList(); showList(); balLoad().catch(() => {});
   } catch (e) { toast(e.message, true); }
   $("btnDelete").disabled = false;
 };
@@ -1009,6 +1031,7 @@ $("btnBulkSave").onclick = async () => {
     }
     toast(`Saved ${done} transactions`); $("bText").value = ""; $("bTable").replaceChildren(); $("bInfo").textContent = "";
     await loadList();
+    balLoad().catch(() => {});
   } catch (e) {
     toast(`Stopped after ${done}: ${e.message}`, true);
     $("bInfo").textContent = `Saved ${done}. Press Save all again to continue with the rest.`;
@@ -1588,6 +1611,104 @@ $("btnFcLoad").onclick = () => fcLoad().catch(e => toast(e.message, true));
 // ---------------------------------------------------------------- tabs and start-up
 // The transaction list sits under the form on the Transactions tab (owner, 2026-12-05): after an edit, go back to it.
 const showList = () => { showTab("create"); $("listCard").scrollIntoView({ behavior: "smooth" }); };
+// ---------------------------------------------------------------- balances (owner, 2026-12-13)
+// Each account's balance: the latest known balance (running balance of the newest line, or the latest statement's closing
+// balance), plus the lines dated after it, plus the unreconciled Finance Transactions dated after it. Cash accounts have
+// no balances: the sum of their (generated) cash lines plus the transactions with no cash line yet ("FT-<id>" reference).
+const BAL = { key: "ft_balpins", def: ["flex", "amex", "wise", "cash", "idrcash"], rows: [] };
+function balPins(accs) {
+  try { const v = JSON.parse(localStorage.getItem(BAL.key)); if (Array.isArray(v)) return new Set(v); } catch { /* default */ }
+  return new Set(accs.filter(a => (a.lzw_shortname || "").toLowerCase().split(";").some(x => BAL.def.includes(x.trim()))).map(a => a.lzw_bankaccountid));
+}
+const ftDay = t => ymd(new Date(t.lzw_transactiondate));
+async function balLoad() {
+  $("balInfo").textContent = "Loading...";
+  const [accs, sts] = await Promise.all([
+    getAll("lzw_bankaccounts?$select=lzw_name,lzw_shortname,lzw_accounttype,_lzw_accountcurrency_value,lzw_lastrate&$filter=statecode eq 0&$orderby=lzw_name"),
+    getAll(`lzw_bankstatements?$select=lzw_periodend,lzw_closingbalance,_lzw_bankaccount_value&$filter=${encodeURIComponent("statecode eq 0 and lzw_closingbalance ne null and lzw_periodend ne null")}&$orderby=lzw_periodend desc`),
+  ]);
+  const list = accs.filter(a => a.lzw_accounttype !== ACCT.employer);
+  const stmt = {};
+  for (const s of sts) if (!(s._lzw_bankaccount_value in stmt)) stmt[s._lzw_bankaccount_value] = { date: s.lzw_periodend, bal: Number(s.lzw_closingbalance) };
+  const lnSel = "lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,lzw_runningbalance,lzw_linenumber,_lzw_bankaccount_value,lzw_bankreference,createdon";
+  const without = list.filter(a => !stmt[a.lzw_bankaccountid]), withS = list.filter(a => stmt[a.lzw_bankaccountid]);
+  const q = f => getAll(`lzw_bankstatementlines?$select=${lnSel}&$filter=${encodeURIComponent(`statecode eq 0 and (${f})`)}`);
+  const [l1, l2, fts] = await Promise.all([
+    without.length ? q(without.map(a => `_lzw_bankaccount_value eq ${a.lzw_bankaccountid}`).join(" or ")) : [],
+    withS.length ? q(withS.map(a => `(_lzw_bankaccount_value eq ${a.lzw_bankaccountid} and lzw_transactiondate gt ${stmt[a.lzw_bankaccountid].date})`).join(" or ")) : [],
+    getAll(`lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_type,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,_lzw_paidfrom_value,_lzw_transferto_value&$filter=${encodeURIComponent(`statecode eq 0 and lzw_reconciliationstatus eq ${OPT}`)}`),
+  ]);
+  const lines = {}, hasLine = new Set();
+  for (const l of [...l1, ...l2]) {
+    (lines[l._lzw_bankaccount_value] ||= []).push(l);
+    const m = /^FT-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-in|-out)?$/i.exec(l.lzw_bankreference || ""); if (m) hasLine.add(m[1].toLowerCase());
+  }
+  const open = fts.filter(t => !hasLine.has(t.lzw_financetransactionid.toLowerCase()));
+  BAL.rows = list.map(a => {
+    const id = a.lzw_bankaccountid, cur = a._lzw_accountcurrency_value, foreign = !!cur && cur !== ref.aud;
+    const rate = Number(a.lzw_lastrate) || ref.currencies.find(c => c.id === cur)?.rate || 1;
+    const code = foreign ? ref.currencies.find(c => c.id === cur)?.code || "" : "";
+    // A line in the account's currency: Original Amount when that is the account's currency (foreign cash), else Amount.
+    const lv = l => foreign && l._lzw_originalcurrency_value === cur && l.lzw_originalamount != null ? Number(l.lzw_originalamount) : Number(l.lzw_amount || 0);
+    const fv = t => !foreign ? Number(t.lzw_amount || 0)
+      : t._lzw_originalcurrency_value === cur && t.lzw_originalamount != null ? Number(t.lzw_originalamount) : Number(t.lzw_amount || 0) * rate;
+    const ls = lines[id] || [];
+    let base = stmt[id] || null;
+    const rb = ls.filter(l => l.lzw_runningbalance != null);
+    if (rb.length) {
+      const last = rb.reduce((d, l) => l.lzw_transactiondate > d ? l.lzw_transactiondate : d, "");
+      if (!base || last >= base.date) {
+        const day = rb.filter(l => l.lzw_transactiondate === last);
+        let end;
+        if (day.some(l => l.lzw_linenumber != null)) end = day.reduce((x, y) => (y.lzw_linenumber ?? -1) > (x.lzw_linenumber ?? -1) ? y : x);
+        else {   // no line numbers (Wise): the last line is the one whose balance no other line of the day starts from
+          const starts = new Set(day.map(l => (Number(l.lzw_runningbalance) - lv(l)).toFixed(2)));
+          end = day.find(l => !starts.has(Number(l.lzw_runningbalance).toFixed(2))) || day.reduce((x, y) => y.createdon > x.createdon ? y : x);
+        }
+        base = { date: last, bal: Number(end.lzw_runningbalance) };
+      }
+    }
+    const after = base ? ls.filter(l => l.lzw_transactiondate > base.date) : ls;
+    let bal = (base ? base.bal : 0) + after.reduce((s, l) => s + lv(l), 0);
+    const from = base ? base.date : "", pend = [];
+    for (const t of open) {
+      if (ftDay(t) <= from) continue;
+      if (t._lzw_paidfrom_value === id) pend.push({ t, v: (t.lzw_type === OPT + 1 ? 1 : -1) * fv(t) });
+      if (t.lzw_type === OPT + 2 && t._lzw_transferto_value === id) pend.push({ t, v: fv(t) });
+    }
+    const pv = pend.reduce((s, p) => s + p.v, 0);
+    bal = Math.round((bal + pv) * 100) / 100;
+    const asOf = base ? base.date : ls.reduce((d, l) => l.lzw_transactiondate > d ? l.lzw_transactiondate : d, "");
+    return { a, id, code, rate, foreign, bal, asOf, pend, pv, n: ls.length + pend.length };
+  });
+  balRender();
+}
+function balRender() {
+  const pins = balPins(BAL.rows.map(r => r.a));
+  const head = () => el("tr", {}, el("th", {}), el("th", { text: "Account" }), el("th", { text: "As of" }), el("th", { class: "n", text: "Balance" }));
+  const row = r => {
+    const on = pins.has(r.id);
+    const star = el("button", { type: "button", class: "star", text: on ? "★" : "☆",
+      title: on ? "Always shown: tap to show it only under Other accounts" : "Tap to always show it",
+      onclick: () => { on ? pins.delete(r.id) : pins.add(r.id); localStorage.setItem(BAL.key, JSON.stringify([...pins])); balRender(); } });
+    const cc = r.code ? r.code + " " : "";
+    const bal = el("td", { class: "n" }, el("span", { class: r.bal < 0 ? "neg" : "", text: cc + money(r.bal) }));
+    if (r.foreign) bal.append(el("small", { class: "muted", text: `~A$${money(r.bal / r.rate)}` }));
+    // The transactions not yet on a statement, already in the balance; their list on hover.
+    if (r.pend.length) bal.append(el("small", { class: "muted", text: `incl. ${money(r.pv)} not on statement (${r.pend.length})`,
+      title: r.pend.map(p => `${ftDay(p.t)} ${p.t.lzw_name} ${money(p.v)}`).join("\n") }));
+    return el("tr", {}, el("td", {}, star), el("td", { text: r.a.lzw_name }),
+      el("td", { class: "d", text: r.asOf ? dateOnly(r.asOf).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "" }), bal);
+  };
+  const shown = BAL.rows.filter(r => pins.has(r.id));
+  const other = BAL.rows.filter(r => !pins.has(r.id) && Math.abs(r.bal) >= 0.005);
+  $("balPinned").replaceChildren(head(), ...shown.map(row));
+  $("balOther").replaceChildren(head(), ...other.map(row));
+  $("balMoreSum").textContent = `Other accounts (${other.length})`;
+  $("balInfo").textContent = "";
+}
+$("btnBal").onclick = () => balLoad().catch(e => { $("balInfo").textContent = ""; toast(e.message, true); });
+
 function showTab(tab) {
   for (const x of document.querySelectorAll(".tabs button")) {
     x.classList.toggle("on", x.dataset.tab === tab);
@@ -1618,6 +1739,7 @@ for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => sho
     await loadReference();
     if (!$("fCategory").value && $("fDesc").value) $("fDesc").dispatchEvent(new Event("input"));   // typed before the keywords were in
     setLoading(false);
+    balLoad().catch(e => { $("balInfo").textContent = ""; toast(e.message, true); });
     await loadList();
   } catch (e) { toast(e.message, true); if (e.message !== "Signing in...") showSetup(); }
 })();

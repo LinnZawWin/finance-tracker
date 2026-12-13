@@ -1,0 +1,120 @@
+"""Current balance of bank accounts, worked out like the web page's Balances section (no writes).
+
+    python scripts/balance.py [short name ...] [--days N]
+
+Balance = the latest known balance (running balance of the newest line, or the latest statement's closing balance),
+plus the lines dated after it, plus the unreconciled Finance Transactions dated after it (Paid From out, Income in,
+Transfer To in). Cash accounts have no balances: the sum of their cash lines plus the transactions with no cash line
+yet. Foreign accounts are in their own currency. Default accounts: Wise. With --days, also lists the open Planned
+Transactions paid from each account in the next N days (default 2), for the Wise top-up check
+("Wise top-up check" in docs/planned-transactions.md).
+"""
+import argparse
+import datetime as dt
+import re
+import sys
+import urllib.parse
+from collections import defaultdict
+from zoneinfo import ZoneInfo
+
+import dv
+
+OPT = 859130000
+LOCAL = ZoneInfo("Australia/Brisbane")
+
+
+def q(path, flt):
+    return dv.get_all(f"{path}&$filter={urllib.parse.quote(flt)}")
+
+
+def ft_day(t):
+    return dt.datetime.fromisoformat(t["lzw_transactiondate"].replace("Z", "+00:00")).astimezone(LOCAL).date().isoformat()
+
+
+def balances(names):
+    accs = q("lzw_bankaccounts?$select=lzw_name,lzw_shortname,_lzw_accountcurrency_value,lzw_lastrate", "statecode eq 0")
+    want = [a for a in accs if {s.strip().lower() for s in (a["lzw_shortname"] or "").split(";")} & {n.lower() for n in names}]
+    curs = {c["transactioncurrencyid"]: c for c in dv.get_all("transactioncurrencies?$select=isocurrencycode,exchangerate")}
+    aud = next(k for k, c in curs.items() if c["isocurrencycode"] == "AUD")
+    out = []
+    fts = q("lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_type,lzw_amount,lzw_originalamount,"
+            "_lzw_originalcurrency_value,_lzw_paidfrom_value,_lzw_transferto_value", f"statecode eq 0 and lzw_reconciliationstatus eq {OPT}")
+    for a in want:
+        aid, cur = a["lzw_bankaccountid"], a["_lzw_accountcurrency_value"]
+        foreign = bool(cur) and cur != aud
+        rate = float(a["lzw_lastrate"] or 0) or (float(curs[cur]["exchangerate"]) if cur else 1.0)
+        st = q("lzw_bankstatements?$select=lzw_periodend,lzw_closingbalance&$orderby=lzw_periodend desc&$top=1",
+               f"statecode eq 0 and _lzw_bankaccount_value eq {aid} and lzw_closingbalance ne null and lzw_periodend ne null")
+        base = {"date": st[0]["lzw_periodend"], "bal": float(st[0]["lzw_closingbalance"])} if st else None
+        flt = f"statecode eq 0 and _lzw_bankaccount_value eq {aid}" + (f" and lzw_transactiondate gt {base['date']}" if base else "")
+        ls = q("lzw_bankstatementlines?$select=lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,"
+               "lzw_runningbalance,lzw_linenumber,lzw_bankreference,createdon", flt)
+
+        def lv(l):
+            if foreign and l["_lzw_originalcurrency_value"] == cur and l["lzw_originalamount"] is not None:
+                return float(l["lzw_originalamount"])
+            return float(l["lzw_amount"] or 0)
+
+        def fv(t):
+            if not foreign:
+                return float(t["lzw_amount"] or 0)
+            if t["_lzw_originalcurrency_value"] == cur and t["lzw_originalamount"] is not None:
+                return float(t["lzw_originalamount"])
+            return float(t["lzw_amount"] or 0) * rate
+
+        rb = [l for l in ls if l["lzw_runningbalance"] is not None]
+        if rb:
+            last = max(l["lzw_transactiondate"] for l in rb)
+            if not base or last >= base["date"]:
+                day = [l for l in rb if l["lzw_transactiondate"] == last]
+                if any(l["lzw_linenumber"] is not None for l in day):
+                    end = max(day, key=lambda l: l["lzw_linenumber"] if l["lzw_linenumber"] is not None else -1)
+                else:   # no line numbers (Wise): the last line is the one whose balance no other line of the day starts from
+                    starts = {f"{float(l['lzw_runningbalance']) - lv(l):.2f}" for l in day}
+                    ends = [l for l in day if f"{float(l['lzw_runningbalance']):.2f}" not in starts]
+                    end = ends[0] if ends else max(day, key=lambda l: l["createdon"])
+                base = {"date": last, "bal": float(end["lzw_runningbalance"])}
+        after = [l for l in ls if not base or l["lzw_transactiondate"] > base["date"]]
+        bal = (base["bal"] if base else 0) + sum(lv(l) for l in after)
+        has_line = {m.group(1).lower() for l in ls if (m := re.match(r"FT-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-in|-out)?$", l["lzw_bankreference"] or "", re.I))}
+        frm, pend = base["date"] if base else "", []
+        for t in fts:
+            if t["lzw_financetransactionid"].lower() in has_line or ft_day(t) <= frm:
+                continue
+            if t["_lzw_paidfrom_value"] == aid:
+                pend.append((t, (1 if t["lzw_type"] == OPT + 1 else -1) * fv(t)))
+            if t["lzw_type"] == OPT + 2 and t["_lzw_transferto_value"] == aid:
+                pend.append((t, fv(t)))
+        bal = round(bal + sum(v for _, v in pend), 2)
+        as_of = base["date"] if base else max((l["lzw_transactiondate"] for l in ls), default="")
+        out.append({"acc": a, "code": curs[cur]["isocurrencycode"] if foreign else "AUD", "rate": rate,
+                    "bal": bal, "as_of": as_of, "pend": pend})
+    return out
+
+
+def planned(aid, days):
+    today = dt.datetime.now(LOCAL).date()
+    end = dt.datetime.combine(today + dt.timedelta(days=days + 1), dt.time(), LOCAL).astimezone(dt.timezone.utc)
+    start = dt.datetime.combine(today, dt.time(), LOCAL).astimezone(dt.timezone.utc)
+    return q("appointments?$select=subject,scheduledstart,lzw_amount&$orderby=scheduledstart",
+             f"statecode ne 1 and statecode ne 2 and _lzw_paidfrom_value eq {aid} and "
+             f"scheduledstart ge {start:%Y-%m-%dT%H:%M:%SZ} and scheduledstart lt {end:%Y-%m-%dT%H:%M:%SZ}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("names", nargs="*", default=["Wise"])
+    ap.add_argument("--days", type=int, default=2)
+    args = ap.parse_args()
+    for r in balances(args.names):
+        a = r["acc"]
+        aud = "" if r["code"] == "AUD" else f" (~AUD {r['bal'] / r['rate']:,.2f})"
+        print(f"{a['lzw_name']}: {r['code']} {r['bal']:,.2f}{aud}, as of {r['as_of']}")
+        for t, v in r["pend"]:
+            print(f"  not on statement: {ft_day(t)} {t['lzw_name']} {v:,.2f}")
+        for p in planned(a["lzw_bankaccountid"], args.days):
+            print(f"  planned: {p['scheduledstart'][:10]} {p['subject']} {p['lzw_amount']}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

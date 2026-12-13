@@ -1062,3 +1062,15 @@ no gap report when a period ends on the month's last business day and the next s
   include fees; IDs are the same as the CSV's (with `CARD-` for `CARD_TRANSACTION-`), so both formats can be mixed.
   What is lost (category, Wise's cleaned merchant name) is not used by reconciliation. `wise_lines.py` stays for older
   CSV exports. Pending: the first "Converted" row in the app format, to confirm `wise_app_lines.py` handles it.
+
+## 2026-12-13: account balances on the web page and the Wise top-up check
+
+- The owner asked for the current balance of each account under Bulk entry, worked out from the statement lines plus the
+  transactions not yet linked, with a per-account choice of always shown or shown only when expanded. Starting point:
+  the newest running balance or closing balance, because older statements are not all imported (the sum of all lines
+  is only right for Cash and the Wise balances). Unreconciled transactions count only when dated after that point:
+  earlier ones are either already on the statement but not yet reconciled, or stale (April 2026 AMEX rows).
+- The choice of shown accounts is kept in the browser, not Dataverse: it is a display preference and needs no schema.
+- The owner asked to be told when Wise is short for the next day's charge. A daily scheduled task (see "Wise top-up
+  check" in `planned-transactions.md`) rather than Planned Transactions for the hotel charges, since the flow would turn
+  those into duplicate Finance Transactions.

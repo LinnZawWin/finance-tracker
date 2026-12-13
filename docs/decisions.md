@@ -1085,3 +1085,5 @@ no gap report when a period ends on the month's last business day and the next s
   to delete the Inbox file by hand.
 - Owner, 2026-12-13: every reconcile that auto-matches reports each linked pair (FT date, description, amount; line
   date, merchant, amount) so a wrong match can be flagged. `reconcile.py` prints them uncapped; sessions relay them.
+- Owner, 2026-12-13: no exchange rate details in Finance Transaction Notes (the web page no longer adds
+  `rate <Last Rate> (...)`); after entering FTs or importing statements, report the balance of each account involved.

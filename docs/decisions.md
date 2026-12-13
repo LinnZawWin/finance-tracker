@@ -1074,3 +1074,7 @@ no gap report when a period ends on the month's last business day and the next s
 - The owner asked to be told when Wise is short for the next day's charge. A daily scheduled task (see "Wise top-up
   check" in `planned-transactions.md`) rather than Planned Transactions for the hotel charges, since the flow would turn
   those into duplicate Finance Transactions.
+- First check against the apps (owner, 2026-12-13): Wise 1,409.96 vs 1,409.90 (the Wise app statement's running balance
+  leaves out the interest returns, so the Interest lines are now added) and Flex 85,802.63 vs 86,802.63 (the 1,000 top-up
+  to Wise that morning had no Flex line yet, so unmatched Wise "Money added" lines are now taken off Flex). After the fix:
+  Flex exact, Wise 0.01 short = December's interest so far, entered on 1 Jan.

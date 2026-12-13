@@ -1630,7 +1630,7 @@ async function balLoad() {
   const list = accs.filter(a => a.lzw_accounttype !== ACCT.employer);
   const stmt = {};
   for (const s of sts) if (!(s._lzw_bankaccount_value in stmt)) stmt[s._lzw_bankaccount_value] = { date: s.lzw_periodend, bal: Number(s.lzw_closingbalance) };
-  const lnSel = "lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,lzw_runningbalance,lzw_linenumber,_lzw_bankaccount_value,lzw_bankreference,createdon";
+  const lnSel = "lzw_name,lzw_status,lzw_bankcategory,lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_originalcurrency_value,lzw_runningbalance,lzw_linenumber,_lzw_bankaccount_value,lzw_bankreference,createdon";
   const without = list.filter(a => !stmt[a.lzw_bankaccountid]), withS = list.filter(a => stmt[a.lzw_bankaccountid]);
   const q = f => getAll(`lzw_bankstatementlines?$select=${lnSel}&$filter=${encodeURIComponent(`statecode eq 0 and (${f})`)}`);
   const [l1, l2, fts] = await Promise.all([
@@ -1665,10 +1665,13 @@ async function balLoad() {
           const starts = new Set(day.map(l => (Number(l.lzw_runningbalance) - lv(l)).toFixed(2)));
           end = day.find(l => !starts.has(Number(l.lzw_runningbalance).toFixed(2))) || day.reduce((x, y) => y.createdon > x.createdon ? y : x);
         }
-        base = { date: last, bal: Number(end.lzw_runningbalance) };
+        base = { date: last, bal: Number(end.lzw_runningbalance), rb: true };
       }
     }
-    const after = base ? ls.filter(l => l.lzw_transactiondate > base.date) : ls;
+    // Wise interest returns are hand-typed lines (Bank Category Interest, no running balance): Wise's running balance
+    // leaves them out, so they are added even when dated before it.
+    const after = base ? ls.filter(l => l.lzw_transactiondate > base.date ||
+      (base.rb && l.lzw_runningbalance == null && l.lzw_bankcategory === "Interest")) : ls;
     let bal = (base ? base.bal : 0) + after.reduce((s, l) => s + lv(l), 0);
     const from = base ? base.date : "", pend = [];
     for (const t of open) {
@@ -1679,8 +1682,18 @@ async function balLoad() {
     const pv = pend.reduce((s, p) => s + p.v, 0);
     bal = Math.round((bal + pv) * 100) / 100;
     const asOf = base ? base.date : ls.reduce((d, l) => l.lzw_transactiondate > d ? l.lzw_transactiondate : d, "");
-    return { a, id, code, rate, foreign, bal, asOf, pend, pv, n: ls.length + pend.length };
+    return { a, id, code, rate, foreign, bal, asOf, pend, pv, from, n: ls.length + pend.length };
   });
+  // Wise top-ups come from Flex (owner, 2026-12-13): a Wise "Money added" line still Unmatched and dated after Flex's
+  // starting balance has no Flex line yet, so it is taken off Flex.
+  const short = r => (r.a.lzw_shortname || "").toLowerCase().split(";").map(x => x.trim());
+  const flex = BAL.rows.find(r => short(r).includes("flex")), wise = BAL.rows.find(r => short(r).includes("wise"));
+  if (flex && wise) for (const l of lines[wise.id] || []) {
+    if (l.lzw_status !== OPT || !(Number(l.lzw_amount) > 0) || !/^Money added from/i.test(l.lzw_name || "") || l.lzw_transactiondate <= flex.from) continue;
+    const v = -Number(l.lzw_amount);
+    flex.pend.push({ t: { lzw_name: "Wise top-up (Flex line not imported yet)", lzw_transactiondate: l.lzw_transactiondate + "T12:00:00" }, v });
+    flex.pv += v; flex.bal = Math.round((flex.bal + v) * 100) / 100;
+  }
   balRender();
 }
 function balRender() {

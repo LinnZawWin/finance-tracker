@@ -36,6 +36,10 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
    EatClub deals ("PAYPAL *EATCLUB" lines, FT Payee the venue), a venue billed under its operator (OBGA = Suncorp
    Stadium, DESTINATION BRISBANE = Aloria). A transaction with no Paid From still goes to the owner; link it by hand
    with `split_match.py` when amount and date agree and nothing else fits, and set its Paid From.
+   **Report every auto-match** (owner, 2026-12-13): `reconcile.py` prints each pair it links, uncapped
+   (`confirm: FT <date> <description> <amount> <-> line <date> <merchant> <amount> [reason, payee differs, days]`).
+   After every `reconcile.py --apply`, list these pairs to the owner in the reply (Finance Transaction date,
+   description and amount; bank line date, merchant and amount), so a wrong match can be flagged and unlinked.
 5. For **Wise**, match on Original Amount in the original currency, not AUD. A Finance Transaction entered with a foreign
    Original Amount and Currency (its Amount an estimate, from the web page) pairs with a line of the same foreign amount
    and currency ("same foreign amount", `reconcile.py` and the web page); when confirmed on a "Wise" (AUD) line, its Amount

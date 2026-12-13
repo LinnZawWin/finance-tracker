@@ -104,9 +104,15 @@ class ExactAlone(unittest.TestCase):
     """Owner, 2026-12-13: an exact amount on the same account with no other candidate is linked though the payee differs."""
 
     def test_exact_amount_without_rival_is_confirmed(self):
-        out = run([line("l1", AMEX, "2026-12-11", -25.98, "DESTINATION BRISBANE BRISBANE")],
-                  [ft("t1", AMEX, "2026-12-11T02:00:00Z", 25.98, "Beer x2", "Aloria")])
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            out = run([line("l1", AMEX, "2026-12-11", -25.98, "DESTINATION BRISBANE BRISBANE")],
+                      [ft("t1", AMEX, "2026-12-11T02:00:00Z", 25.98, "Beer x2", "Aloria")])
+        printed = buf.getvalue().splitlines()
         self.assertTrue([s for s in out if s.lstrip().startswith("confirm:")], out)
+        self.assertIn("confirm: FT 2026-12-11 Beer x2 25.98 <-> line 2026-12-11 DESTINATION BRISBANE BRISBANE -25.98",
+                      "\n".join(printed))
 
     def test_exact_amount_with_rival_stays_for_owner(self):
         out = run([line("l1", AMEX, "2026-12-11", -25.98, "DESTINATION BRISBANE BRISBANE"),

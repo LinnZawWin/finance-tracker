@@ -258,7 +258,8 @@ Several sessions may create Finance Transactions at the same time. Creating them
   `statement_import.py --apply`). Links that `reconcile.py` cannot find (split bills, refunds, one line split over
   several parts, ANZ NZ Go, claims) are run with one `split_match.py --batch <file> --apply` at the end of the session,
   not one by one. Then one `reconcile.py --apply` and the Payee suggestions (Reconciliation rule 7) close the session.
-  Report the lines and transactions left open.
+  Report every pair it linked (it prints them as `confirm:` lines; owner, 2026-12-13) and the lines and transactions
+  left open.
 - When the owner says other sessions are running, only the last session to finish (or a new one the owner starts)
   runs `reconcile.py --apply`.
 - **When the lock is held, wait and retry without asking.** Check it with `python scripts/lock.py` every few

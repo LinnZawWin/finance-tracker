@@ -1083,3 +1083,5 @@ no gap report when a period ends on the month's last business day and the next s
   transaction's own account so an FT without an account is still checked by hand.
 - Owner, 2026-12-13: when Linn's PC is offline, do not post a Remote Control request for the Inbox clean-up; tell Linn
   to delete the Inbox file by hand.
+- Owner, 2026-12-13: every reconcile that auto-matches reports each linked pair (FT date, description, amount; line
+  date, merchant, amount) so a wrong match can be flagged. `reconcile.py` prints them uncapped; sessions relay them.

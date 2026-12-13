@@ -912,3 +912,18 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   statement-import.md): no line missing or with another amount.
 - Owner chose the app's dates: 315 Wise lines redated (311 by one day, 4 by two or three: money added on arrival, a
   USD card payment and refund on settlement), duplicate keys updated; no line changed year or statement.
+
+## 2026-12-13: pending Flex and AMEX lines from the apps, Entrance Fees
+
+- Owner asked for pending lines so the balances tally with the apps (imported with `statement_import.py`, kind
+  Screenshot, interim, `"pending": true`; each became the interim placeholder of its account, closing = the app balance):
+  - Flex "... 2026-12-01 to 2026-12-13 - Flex Saver x5149 Screenshot" (closing 85,802.63): PAYMENT TO own name -1,000.00
+    on 13 Dec, paired by `reconcile.py` with the Wise "Money added" +1,000 (TRANSFER-2554430623).
+  - AMEX "AMEX 2026-11-14 to 2026-12-13" (closing -86,097.95, the app's total balance): 6 lines of 10 to 12 Dec.
+    Dinner Date 148.00 linked to AGNES -348.00 and credit +200.00 (split_match). Taxi from Home to Airport matched
+    DIDIMOBILITY -28.68. Left for the owner: Beer x2 (Aloria) / DESTINATION BRISBANE -25.98 and Beer (Felons) / FISH &
+    CHIPS CORINDA -17.20 (payee differs), DIDIMOBILITY +0.03 credit.
+  - AMEX does not tally: the 2 Dec closing plus these lines is 584.74 short of the app; the unreconciled AMEX FTs of 3 to
+    9 Dec come to 427.37, so about 157.37 of AMEX charges in 3 to 9 Dec have no FT. Needs the app's 3 to 9 Dec lines.
+- FT Entrance Fees x2 (Uluwatu Temple, IDR 120,000 from IDR Cash at 11426.666667 = 10.50, A, Thailand EDC Trip,
+  Activities/Attractions). IDR Cash = IDR 1,595,000, as counted by the owner.

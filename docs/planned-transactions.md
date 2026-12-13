@@ -139,3 +139,14 @@ overspends rolls over to the next week on the page by itself ("Roll over" in `we
   instances dated up to today, stopping at the cap of 3,000 (`FC.bufferCap` in `web/index.html`), less the one-off
   expenses (Fines, Parking Fines, Legal and Professional, no Project) from 4 Jan 2027. When the pot is full the week's 150
   is free (back to the allowance or savings, the owner's choice that week). One-offs are not planned: they are ad hoc.
+
+## Wise top-up check
+
+Owner, 2026-12-13: when the Wise (AUD) balance is lower than what is due to be charged to Wise the next day, prompt the
+owner to top up. Wise pays a foreign charge from the AUD balance when that currency's balance is empty, so the AUD
+balance is what counts. A daily scheduled task in the project (8:41 PM Brisbane) runs `python scripts/balance.py Wise
+--days 1` and compares the balance with the charges due tomorrow: Planned Transactions paid from Wise, and the known
+upcoming Wise charges kept in project memory (pay-later hotel bookings and the like, which are not Planned Transactions
+because their Finance Transaction already exists or the flow would create one). A foreign charge is converted at the
+currency's exchange rate plus 1% for Wise's conversion fee. It writes only when the balance is short, or within AUD 50 of it.
+The balance only knows what has been imported or entered: Wise card spending not yet entered is missing from it.

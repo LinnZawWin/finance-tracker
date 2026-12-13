@@ -82,6 +82,22 @@ Finance Transactions. It has no build step and no dependencies.
     every credit line since, and the latest balance. The AMEX exports have no due date: the bill is paid by direct debit
     from Flex Saver on the 23rd of each month, the due date is the 27th (owner, 2026-11-28).
 
+- **Balances under Bulk entry** (owner, 2026-12-13): a card between Bulk entry and the form with each account's current
+  balance (`balLoad` / `balRender` in `web/index.html`; `scripts/balance.py` does the same from the command line).
+  Balance = the latest known balance (the running balance of the account's newest line when it is on or after its latest
+  statement, else that statement's Closing Balance), plus the lines dated after it, plus the active **Unreconciled**
+  Finance Transactions dated (local day) after it: Paid From out (Income in), Transfer To in. Cash accounts have no
+  balances: the sum of all their cash lines plus the transactions with no cash line yet (Bank Reference `FT-<id>`, with
+  `-in` / `-out` on transfers). Wise lines have no Line Number: the day's last line is the one whose running balance no
+  other line of that day starts from. A foreign account is in its currency (line Original Amount when it is in that
+  currency, as on foreign cash lines, else Amount; a transaction's Original Amount in that currency, else Amount x the
+  account's Last Rate), with the AUD at its Last Rate or the currency's rate. "incl. ... not on statement (n)" lists those
+  transactions on hover. Employer accounts are left out. A star per account: filled = always shown, empty = only under
+  "Other accounts" (collapsed; accounts at 0 are left out there). Kept per browser in localStorage `ft_balpins` (account
+  ids); default Flex, AMEX, Wise, Cash, IDR Cash (short names). Loaded at start and after Save all, Add/Save and Delete;
+  Refresh reloads it. Partly Reconciled transactions are not added, and an unreconciled one dated on or before the
+  starting balance's date is taken as already in it (old unreconciled AMEX rows from April 2026 would otherwise count).
+
 - **Notes tooltip** (owner, 2026-12-03): an ⓘ next to Notes on the form shows, on hover or on a tap (tap elsewhere or
   Escape closes it), how to write an instruction for Claude Code: start it with `CC:`, one per note, say where the bank
   line is, give the amount as charged and the right Paid from, and use the purchase date for a late entry

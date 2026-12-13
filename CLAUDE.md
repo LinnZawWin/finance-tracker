@@ -203,6 +203,7 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 | `split_match.py <ft id> <line id>[=<amount>] ... [--apply]`, `split_match.py --batch <file> [--apply]` | Link one Finance Transaction to several bank lines (split bill or refund, see "Split bills and refunds"): Method Manual, Confirmed; sets line and transaction status; holds the lock (dry run by default). `--batch`: one `<ft id> <line id>[=<amount>] ...` per line (`#` starts a comment), checked as a whole (nothing written if any part does not fit), written under one lock. **Use `--batch` whenever there is more than one transaction**: about 5 calls per transaction instead of 15 (27 rows: about 2.5 minutes instead of 13) |
 | `cash_lines.py [--apply]` | Generate the cash lines (see "Cash lines"); `reconcile.py` runs it first, under the lock (dry run by default) |
 | `recalc.py` | Recalculate the rollup columns on demand |
+| `balance.py [short name ...] [--days N]` | Current balance of accounts (default Wise) worked out like the web page's Balances, plus the open Planned Transactions paid from them in the next N days (no writes; the Wise top-up check in `docs/planned-transactions.md`) |
 
 Offline tests in `tests/` (`python -m unittest discover tests`, no sign-in): `reconcile.py` dry runs on stub data and
 `statement_compare.compare()` on pending rows. Run them after changing either.

@@ -252,7 +252,12 @@ for c in pc:
                       and (o["merchant"] or not c["merchant"])
                       and not (twin_t(o["t"], c["t"]) and twin_l(o["l"], c["l"]))
                       and not o["payee_differs"])  # a pair rule 4 would never confirm is no rival
-    (propose if c["others"] or c["payee_differs"] else confirm).append(c)
+    # Owner, 2026-12-13: an exact amount on the transaction's own account with no other candidate around that date is
+    # linked even when the payee differs (EatClub, a venue's operating company). Every candidate counts as a rival here.
+    c["exact_alone"] = c["reason"] == "same amount" and c["t"]["_lzw_paidfrom_value"] == c["l"]["_lzw_bankaccount_value"] \
+        and not any(o is not c and (o["t"] is c["t"] or o["l"] is c["l"])
+                    and not (twin_t(o["t"], c["t"]) and twin_l(o["l"], c["l"])) for o in pc)
+    (propose if c["others"] or (c["payee_differs"] and not c["exact_alone"]) else confirm).append(c)
 print(f"2. Transaction to line: {len(confirm)} to confirm, {len(propose)} for the owner "
       f"(another candidate), {len(fts) - len(confirm) - len(propose)} transactions with no candidate")
 for c in confirm:

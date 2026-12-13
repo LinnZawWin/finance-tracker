@@ -927,5 +927,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
     18 new lines, the 6 pending ones posted, total -86,097.95 tallies. The 157.37 gap was 7 FTs of 5 Dec entered without
     an account (EatClub-paid Last Man Standing and Fandango's, OBGA = Suncorp Stadium): set Paid From AMEX and linked.
     DIDIMOBILITY +0.03 credit linked to Taxi from Home to Airport (11 Dec), its Amount 28.68 -> 28.65 (owner).
+    Beer x2 (Aloria) / DESTINATION BRISBANE and Beer (Felons) / FISH & CHIPS CORINDA linked by `reconcile.py` under the
+    new exact-amount rule (owner). The Inbox original `activity (3).xlsx` is left for the owner to delete (PC offline).
 - FT Entrance Fees x2 (Uluwatu Temple, IDR 120,000 from IDR Cash at 11426.666667 = 10.50, A, Thailand EDC Trip,
   Activities/Attractions). IDR Cash = IDR 1,595,000, as counted by the owner.

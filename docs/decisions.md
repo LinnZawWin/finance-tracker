@@ -1078,3 +1078,8 @@ no gap report when a period ends on the month's last business day and the next s
   leaves out the interest returns, so the Interest lines are now added) and Flex 85,802.63 vs 86,802.63 (the 1,000 top-up
   to Wise that morning had no Flex line yet, so unmatched Wise "Money added" lines are now taken off Flex). After the fix:
   Flex exact, Wise 0.01 short = December's interest so far, entered on 1 Jan.
+- Owner, 2026-12-13: "If the amount is exact match and there's no other potential ones around that date, link those."
+  Applied in `reconcile.py` as a standing rule (Reconciliation rule 4, "Exact amount with no rival"), limited to the
+  transaction's own account so an FT without an account is still checked by hand.
+- Owner, 2026-12-13: when Linn's PC is offline, do not post a Remote Control request for the Inbox clean-up; tell Linn
+  to delete the Inbox file by hand.

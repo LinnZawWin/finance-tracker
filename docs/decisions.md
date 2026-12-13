@@ -1054,3 +1054,11 @@ no gap report when a period ends on the month's last business day and the next s
   Allowances are dated midnight Brisbane (14:00 UTC the day before), so in a browser behind Brisbane each one fell on the
   Sunday of the week before: 7 Dec got the 14 Dec Allowance of 0 and was taken for a trip week. Planned Transactions are
   now placed by their calendar date in Brisbane; FTs still use the browser's local time.
+
+## 2026-12-13: Wise app statements preferred over the CSV export
+
+- The owner uploaded the app's per-balance .xlsx statements and asked which format to use. Preferred from now on: each
+  row has a running balance, so every file proves itself complete and the balance check needs no replay; amounts already
+  include fees; IDs are the same as the CSV's (with `CARD-` for `CARD_TRANSACTION-`), so both formats can be mixed.
+  What is lost (category, Wise's cleaned merchant name) is not used by reconciliation. `wise_lines.py` stays for older
+  CSV exports. Pending: the first "Converted" row in the app format, to confirm `wise_app_lines.py` handles it.

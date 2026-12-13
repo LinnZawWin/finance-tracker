@@ -90,7 +90,7 @@ Finance Transactions. It has no build step and no dependencies.
   balances: the sum of all their cash lines plus the transactions with no cash line yet (Bank Reference `FT-<id>`, with
   `-in` / `-out` on transfers). Wise lines have no Line Number: the day's last line is the one whose running balance no
   other line of that day starts from. A foreign account is in its currency (line Original Amount when it is in that
-  currency, as on foreign cash lines, else Amount; a transaction's Original Amount in that currency, else Amount x the
+  currency, as on foreign cash lines, with the sign of Amount because cash lines keep it positive, else Amount; a transaction's Original Amount in that currency, else Amount x the
   account's Last Rate), with the AUD at its Last Rate or the currency's rate. "incl. ... not on statement (n)" lists those
   transactions on hover. Two additions (owner, 2026-12-13): Wise interest lines (Bank Category Interest, no running
   balance) are added even when dated before the running balance, because Wise's running balance leaves the returns out

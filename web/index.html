@@ -1649,7 +1649,9 @@ async function balLoad() {
     const rate = Number(a.lzw_lastrate) || ref.currencies.find(c => c.id === cur)?.rate || 1;
     const code = foreign ? ref.currencies.find(c => c.id === cur)?.code || "" : "";
     // A line in the account's currency: Original Amount when that is the account's currency (foreign cash), else Amount.
-    const lv = l => foreign && l._lzw_originalcurrency_value === cur && l.lzw_originalamount != null ? Number(l.lzw_originalamount) : Number(l.lzw_amount || 0);
+    // Cash lines keep Original Amount positive, so its sign comes from Amount.
+    const lv = l => foreign && l._lzw_originalcurrency_value === cur && l.lzw_originalamount != null
+      ? Math.abs(Number(l.lzw_originalamount)) * (Number(l.lzw_amount) < 0 ? -1 : 1) : Number(l.lzw_amount || 0);
     const fv = t => !foreign ? Number(t.lzw_amount || 0)
       : t._lzw_originalcurrency_value === cur && t.lzw_originalamount != null ? Number(t.lzw_originalamount) : Number(t.lzw_amount || 0) * rate;
     const ls = lines[id] || [];

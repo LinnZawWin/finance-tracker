@@ -52,7 +52,8 @@ def balances(names):
 
         def lv(l):
             if foreign and l["_lzw_originalcurrency_value"] == cur and l["lzw_originalamount"] is not None:
-                return float(l["lzw_originalamount"])
+                # cash lines keep Original Amount positive, so its sign comes from Amount
+                return abs(float(l["lzw_originalamount"])) * (-1 if float(l["lzw_amount"] or 0) < 0 else 1)
             return float(l["lzw_amount"] or 0)
 
         def fv(t):

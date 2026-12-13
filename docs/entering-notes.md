@@ -12,7 +12,7 @@ Enter notes in two steps, so no creation code is written per batch:
    ```
    date | description | payee | amount | share | account | project | category | notes | original | claim
    2026-11-24 | Lunch Burger | Grill'd | 21.90 | A | AMEX | | Food and Soft Drinks
-   2026-10-23 | Dinner | Some Restaurant | 42.86 | | CNYCash | China Yunnan Trip | Food and Soft Drinks | rate 4.666043 | CNY 200
+   2026-10-23 | Dinner | Some Restaurant | 42.86 | | CNYCash | China Yunnan Trip | Food and Soft Drinks | | CNY 200
    ```
 
    Amount is AUD, negative = Income. Share: empty (Mine), A, AA or P (Paid for Others). Account: the Bank Account
@@ -34,8 +34,9 @@ row needs checking.
   "CZK Cash", "CAD Cash" (added 2026-12-10, Last Rate = the ECB reference rate of 9 Dec 2026). Add others the same way.
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
   **Last Rate Date**. A cash spend: Amount (AUD) = foreign amount / Last Rate, rounded to cents; Original
-  Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account, Notes
-  say which rate was used. When that currency is bought or received, update Last Rate and Last Rate Date.
+  Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange
+  rate details in Notes** (owner, 2026-12-13: not the rate, the Last Rate, nor how the AUD was worked out; the Original
+  Amount and the account say it). When that currency is bought or received, update Last Rate and Last Rate Date.
   CNY Cash: 4.666043 from 30 Oct 2026. IDR Cash: 11426.666667 from 12 Dec 2026 (AUD 150 changed
   to IDR 1,714,000 cash at a Canggu money changer; before that 12043.569611 from the Bali hotel charge on Wise, still the
   IDR exchange rate). Buying foreign cash with AUD cash: a Transfer Paid From "Cash", Transfer To "<CCY> Cash", Amount =

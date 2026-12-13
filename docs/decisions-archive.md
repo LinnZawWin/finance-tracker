@@ -934,3 +934,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - More 13 Dec FTs (A, Thailand EDC Trip): Alcoholic Drinks x4 at Malini Uluwatu 47.78 (Wise), Lunch Balinese at Jendela
   Bali The Panoramic Resto 28.82 (Wise), Car Rental to Uluwatu at Widi Bali Hire Driver IDR 640,000 = 56.01 (IDR Cash,
   Transport). IDR Cash = IDR 955,000 as the owner expected.
+- 13 Dec evening (A, Thailand EDC Trip unless noted): Beer x2 at Kutabex Bar & Resto 10.03, Clothes at Uniqlo 33.26
+  (Mine, Clothing, "Pants for beach and JJK t-shirt"), Soft drinks at Mini Mart 2.67, Taxi from Kuta Beach to Hotel at
+  Gojek 8.98 (Taxi), Soft drinks at Alfamart 2.19 (all Wise), Surfboard Hire at Kuta Beach IDR 140,000 = 12.25 (IDR
+  Cash, "IDR140" read as 140k). Owner: no exchange rate details in Notes; removed from the 12 and 13 Dec FTs (Wise IDR
+  spends, the AUD 150 exchange, Entrance Fees, Car Rental). Wise 1,276.22, IDR Cash IDR 815,000.

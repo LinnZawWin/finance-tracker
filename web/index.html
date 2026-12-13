@@ -924,7 +924,6 @@ function parseBulk() {
       amount = toAud(orig, rateUsed);
       if (amount === null) problems.push(`no exchange rate for ${cur.code}`);
       else if (amount === 0) problems.push("rounds to AUD 0.00");
-      if (amount !== null && own) notes = [notes, `rate ${acct.rate} (${acct.label} Last Rate)`].filter(Boolean).join("; ");
     }
     if (signed === null) problems.push("no amount (needs details)");
     if (isNoProject(f.project)) f.project = "";

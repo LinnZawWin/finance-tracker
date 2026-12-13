@@ -18,6 +18,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   .card h2 { font-size:15px; margin:0 0 10px; }
   .hinfo { display:flex; align-items:center; gap:6px; }
+  .iconbtn { padding:2px 8px; font-size:16px; line-height:1.2; cursor:pointer; }
   .infobtn { border:none; background:none; padding:0 4px; font-size:16px; line-height:1; color:var(--accent); cursor:pointer; }
   .fld { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   .lblrow { display:flex; align-items:center; gap:4px; }
@@ -284,9 +285,9 @@
     </div>
     <div id="tab-forecast" class="hidden">
       <section class="card">
-        <h2>Weekly forecast (Monday to Sunday)</h2>
-        <p id="fcInfo" class="muted" style="margin:0 0 8px"></p>
-        <div class="row-actions" style="margin-top:0"><button id="btnFcLoad">Reload</button></div>
+        <h2 class="hinfo" style="margin:0">Weekly forecast (Monday to Sunday) <span class="tip"><button type="button" class="infobtn" aria-label="How the weekly forecast is worked out" aria-describedby="fcInfo">&#9432;</button>
+          <span role="tooltip" id="fcInfo" class="tipbox wide"></span></span>
+          <button type="button" id="btnFcLoad" class="iconbtn" aria-label="Reload" title="Reload">&#8635;</button></h2>
       </section>
       <div id="fcWeeks"></div>
       <div id="fcBuffer" style="margin-bottom:14px"></div>

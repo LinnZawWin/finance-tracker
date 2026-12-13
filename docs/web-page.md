@@ -111,6 +111,8 @@ Finance Transactions. It has no build step and no dependencies.
   that expanded on click) and holds the line formats, including that instructions go in the brackets. Both icons use the
   accent colour; the box is green. Any `.tip` element behaves like this: `placeTip` keeps the box on screen and opens it
   below the icon when there is no room above (under the sticky header).
+  The Forecast tab's explanation (allowance, past average, roll-over) is behind the ⓘ next to "Weekly forecast (Monday to
+  Sunday)" (owner, 2026-12-13), with its Reload as a ↻ icon button right after it.
 - The page is public, so it contains no environment details. On first use it asks for the Dataverse URL,
   tenant ID and app ID and keeps them in the browser. Never put those values in the file.
 - Sign-in is the owner's own Microsoft account (authorization code flow with PKCE) through the app

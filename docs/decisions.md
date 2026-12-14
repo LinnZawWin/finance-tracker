@@ -1034,6 +1034,9 @@ Wise adds Interest returns to the AUD balance daily but leaves them out of the t
 dated the 1st of the next month, and at every Wise import ask for the balance and the Interest overview screenshot to
 tally (rule in the Wise section of `docs/statement-import.md`).
 
+2026-12-14 (owner): each month's line is dated the 1st of its own month instead. Oct (0.02) moved to 1 Oct, Nov (0.03)
+to 1 Nov (lines, Duplicate Keys and FTs), and Dec 0.01 to date entered on 1 Dec and linked.
+
 
 ## 2026-12-11: Old ANZ NZ Go statements
 

@@ -946,3 +946,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Mailroom 41.51 (Alcohol), Beer Pack x6 at Mini Mart 22.23 (Alcohol), Hotel Chiang Mai at B2 Suthep Night Market
   Premier Resort 415.56 (Accommodation; the Agoda pay-later charge of 14 Dec, ~A$413 expected, taken off the Wise
   top-up list). No Wise lines for them yet, so nothing matched. Wise 729.04.
+- 14 Dec (A, Thailand EDC Trip, Wise): Lunch Berawa's Kitchen Food Court at Santarasa 18.34, Massage Body x2 at
+  Angelina Spa Canggu 31.00 (Activities/Attractions: owner's choice, now a category rule). Wise 679.70.

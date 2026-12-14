@@ -948,3 +948,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   top-up list). No Wise lines for them yet, so nothing matched. Wise 729.04.
 - 14 Dec (A, Thailand EDC Trip, Wise): Lunch Berawa's Kitchen Food Court at Santarasa 18.34, Massage Body x2 at
   Angelina Spa Canggu 31.00 (Activities/Attractions: owner's choice, now a category rule). Wise 679.70.
+- AMEX statement 14 Nov to 13 Dec 2026 (`activity (4).xlsx`, the final statement: Statement Balance 86,097.95) updated
+  the placeholder "AMEX 2026-11-14 to 2026-12-13" into "AMEX 2026-12-13" (opening -2,219.35, closing -86,097.95). All
+  79 lines were already imported and reconciled from the interim (75 Matched, 4 Transfer); nothing new to link.
+  AMEX -86,097.95; Flex 84,721.13, A$1,376.82 short of the 23 Dec direct debit.

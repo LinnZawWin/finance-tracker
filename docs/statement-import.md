@@ -192,7 +192,7 @@ period or balance gap (Jan to Sep 2026 have no lines). Savings Maximiser: from t
 21 Nov 2026 (its period start was corrected from 1 Jul to 8 Oct). The 34 lines of Apr to Dec 2025 have no FTs and were
 left unreconciled (owner: old statements), except the 2 Maximiser "Credit Bonus Interest" lines: Interest FTs (Payee
 ING) created and linked.
-AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) on. The 860 lines of
+AMEX statements imported: from the first one (14 Oct to 13 Nov 2025, previous balance 0) to 13 Dec 2026. The 860 lines of
 Oct 2025 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements).
 AMEX `.xlsx` totals: the "Transaction Summary" sheet (Previous Balance, Payments & Credits, Charges &
 Adjustments, Statement Balance); Opening / Closing Balance are stored signed like the bank (owed = negative).

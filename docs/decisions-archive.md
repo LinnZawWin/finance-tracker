@@ -952,3 +952,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   the placeholder "AMEX 2026-11-14 to 2026-12-13" into "AMEX 2026-12-13" (opening -2,219.35, closing -86,097.95). All
   79 lines were already imported and reconciled from the interim (75 Matched, 4 Transfer); nothing new to link.
   AMEX -86,097.95; Flex 84,721.13, A$1,376.82 short of the 23 Dec direct debit.
+- 14 Dec FINNS Beach Club (A, Thailand EDC Trip, Wise): Beer Bucket x5 36.53, Water 7.62, Beer x2 Happy Hour 9.66 and
+  9.65, Beer x2 Happy Hour and Water 17.27 (Alcohol), Water 7.63. Wise 591.34.

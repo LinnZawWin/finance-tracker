@@ -234,6 +234,13 @@ the other scripts still write one request at a time.
 
 ## Decisions and reasoning
 
+### Closed accounts (2026-12-14)
+- A statement gap check (every account, first statement to last completed cycle) found no missing statement. The
+  owner confirmed ANZ Platinum Credit Card (last statement 16 Feb 2026) and ANZ Access Advantage Personal (last
+  28 Mar 2024) are closed, so both Bank Accounts are set Inactive (Status) and no later statements are expected.
+  Inactive accounts drop out of the web page's account lists, `balance.py` and `create_transactions.py`; their
+  statements and lines stay.
+
 ### Build method
 - **Web API scripts instead of the model-apps `app-builder` skill.** The skill's engine generates its own
   names and does not cover rollup columns, so it could not guarantee the exact logical names required.

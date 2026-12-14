@@ -156,7 +156,7 @@ Dec 2024 were downloaded as `ANZ Save <yyyy-mm>.pdf` and renamed by the period e
 ANZ Access Advantage Personal statements imported (2026-12-09): Bank Account "ANZ Access Advantage Personal" (short
 name `AccessPersonal`, Everyday, 014274-653423393), the classic ANZ account the Paxus salary was paid into before ANZ
 Plus. All 3 statements from the first (8 Nov 2023, account opened, opening 0) to 28 Mar 2024 (closing 0), 70 lines, no
-period or balance gap; nothing after 28 Mar 2024 has a statement yet. No FTs; left unreconciled (owner: old statements).
+period or balance gap. The account is closed (owner, 2026-12-14; Bank Account set Inactive), so no statement follows 28 Mar 2024. No FTs; left unreconciled (owner: old statements).
 `anz_access()` in `statement_parse.py` reads the layout with pdfplumber: the empty column is printed as the word "blank",
 a zero balance is not printed, year rows ("2024 blank") sit between the lines, consecutive periods share their boundary
 day (0-day step, like HSBC), "EFFECTIVE DATE" gives Transaction Date (the row date is Posted Date), "<amount> NZD INC O/S
@@ -167,7 +167,7 @@ the six of 2 Jan to 5 Feb 2024 (2,000, 14, 20, 26.20, 2,736.80, 2,000) are trans
 ZAW WIN" here); the rest go to the joint account. When reconciled, pair those six as Transfers, not Support Payments.
 ANZ Platinum statements imported (2026-12-09): Bank Account "ANZ Platinum Credit Card" (short name `Platinum`, Credit
 Card, account number ending 4961), all 24 from the first (19 Feb to 17 Mar 2024, opening 0) to 19 Jan to 16 Feb 2026
-(closing 0), 1,006 lines, no period or balance gap. No FTs; left unreconciled (owner: old statements). The PDF prints a
+(closing 0), 1,006 lines, no period or balance gap. The card is closed (owner, 2026-12-14; Bank Account set Inactive), so no statement follows 16 Feb 2026. No FTs; left unreconciled (owner: old statements). The PDF prints a
 processed date, a transaction date (Transaction Date; the processed date is Posted Date), the card used (Notes "Card 4979"
 or "Card 4961"), the amount with "CR" for credits and the running balance (owed positive, "CR" in credit; stored signed
 like the bank). A foreign line is followed by "<amount> <currency>" (Original Amount and Currency) and an "INCL OVERSEAS

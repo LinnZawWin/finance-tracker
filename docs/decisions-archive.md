@@ -942,3 +942,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - "Paid from the Wise IDR balance (...)" removed from the notes of 4 FTs of 12 Dec (Lunch Airport, Taxi from Airport to
   Hotel, Beer x3, Vape). The 12 Dec cash exchange moved to Conversion lines (CONV-2026-12-12-Cash-IDRCash-150).
   Cash 1,121.30, IDR Cash IDR 815,000 after the change (unchanged).
+- 13 and 14 Dec (A, Thailand EDC Trip, Wise): Dinner Nice Restaurant at Mia 67.89 (13 Dec), Drinks Hidden Bar at The
+  Mailroom 41.51 (Alcohol), Beer Pack x6 at Mini Mart 22.23 (Alcohol), Hotel Chiang Mai at B2 Suthep Night Market
+  Premier Resort 415.56 (Accommodation; the Agoda pay-later charge of 14 Dec, ~A$413 expected, taken off the Wise
+  top-up list). No Wise lines for them yet, so nothing matched. Wise 729.04.

@@ -279,14 +279,16 @@ statement, covering every balance:
   create it again. 28 Oct 2026 "Money added" +100 (TRANSFER-2457903123) was entered this way; the Dec 2026 export
   has it and matched it.
 - **Interest** (owner, 2026-12-10): the AUD balance is held in Wise Interest (a cash fund). Returns are added to the
-  balance every working day but **never appear in the export**. One line per month on the **1st of the next month**:
+  balance every working day but **never appear in the export**. One line per month, dated the **1st of that month**
+  (owner, 2026-12-14; until then the 1st of the next month). The current month's line holds the returns to date: at
+  each tally raise its Amount and its FT's Amount to the month's figure so far:
   "Wise Interest <Month>", Merchant Wise, Bank Category Interest, typed as a Screenshot entry into "Wise <year>"
   (`_statements.json` kind Screenshot with `wise_year`; the lines file name must not start with `Wise`), plus an Income
   FT (Payee Wise, Category Interest, Mine, Paid From Wise, same date and description) linked with `split_match.py`.
   **Every time a Wise export is uploaded, ask the owner for the latest AUD balance and a screenshot of the app's
   Interest overview (Monthly, and Total returns)** and check: sum of the Wise lines (pending ones included) + any
-  interest not yet entered = the app balance. Entered so far: Oct 2026 0.02 (1 Nov; worked out from total 0.06 on
-  10 Dec), Nov 2026 0.03 (1 Dec). Total returns to 10 Dec 2026: 0.06.
+  interest not yet entered = the app balance. Entered so far: Oct 2026 0.02 (1 Oct; worked out from total 0.06 on
+  10 Dec), Nov 2026 0.03 (1 Nov), Dec 2026 0.01 to date (1 Dec, entered 14 Dec). Total returns to 10 Dec 2026: 0.06.
 - Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
   10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them.
 - **Wise app statements** (preferred format since 2026-12-13): the app's Statements export gives one .xlsx per balance

@@ -27,6 +27,25 @@ def q(path, flt):
     return dv.get_all(f"{path}&$filter={urllib.parse.quote(flt)}")
 
 
+def day_end(day, opening, lv):
+    """The balance at the end of a day of lines with running balances but no line numbers (Wise).
+
+    Follow the chain from the opening balance (each line starts where the one before ended). A day that comes back to
+    an earlier balance (money in and straight out again) has no line whose balance no other line starts from, so the
+    chain needs the opening. If it does not cover the day (a merged card payment carries its last row's balance, or the
+    export skipped a reversed card check), the opening plus the day's lines: every Wise line is imported.
+    """
+    rbv = lambda l: round(float(l["lzw_runningbalance"]), 2)
+    left, cur = list(day), round(opening, 2)
+    while left:
+        nxt = next((l for l in left if round(rbv(l) - lv(l), 2) == cur), None)
+        if nxt is None:
+            break
+        left.remove(nxt)
+        cur = rbv(nxt)
+    return cur if not left else round(opening + sum(lv(l) for l in day), 2)
+
+
 def ft_day(t):
     return dt.datetime.fromisoformat(t["lzw_transactiondate"].replace("Z", "+00:00")).astimezone(LOCAL).date().isoformat()
 
@@ -70,11 +89,13 @@ def balances(names):
                 day = [l for l in rb if l["lzw_transactiondate"] == last]
                 if any(l["lzw_linenumber"] is not None for l in day):
                     end = max(day, key=lambda l: l["lzw_linenumber"] if l["lzw_linenumber"] is not None else -1)
-                else:   # no line numbers (Wise): the last line is the one whose balance no other line of the day starts from
-                    starts = {f"{float(l['lzw_runningbalance']) - lv(l):.2f}" for l in day}
-                    ends = [l for l in day if f"{float(l['lzw_runningbalance']):.2f}" not in starts]
-                    end = ends[0] if ends else max(day, key=lambda l: l["createdon"])
-                base = {"date": last, "bal": float(end["lzw_runningbalance"]), "rb": True}
+                    end = float(end["lzw_runningbalance"])
+                else:   # no line numbers (Wise): see day_end()
+                    opening = (base["bal"] if base else 0) + sum(
+                        lv(l) for l in ls if (not base or l["lzw_transactiondate"] > base["date"]) and l["lzw_transactiondate"] < last
+                        and not (l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest"))
+                    end = day_end(day, opening, lv)
+                base = {"date": last, "bal": end, "rb": True}
         # Wise interest returns (Bank Category Interest, no running balance) are left out of Wise's running balance.
         after = [l for l in ls if not base or l["lzw_transactiondate"] > base["date"]
                  or (base.get("rb") and l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest")]

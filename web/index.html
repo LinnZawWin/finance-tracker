@@ -1662,12 +1662,22 @@ async function balLoad() {
       if (!base || last >= base.date) {
         const day = rb.filter(l => l.lzw_transactiondate === last);
         let end;
-        if (day.some(l => l.lzw_linenumber != null)) end = day.reduce((x, y) => (y.lzw_linenumber ?? -1) > (x.lzw_linenumber ?? -1) ? y : x);
-        else {   // no line numbers (Wise): the last line is the one whose balance no other line of the day starts from
-          const starts = new Set(day.map(l => (Number(l.lzw_runningbalance) - lv(l)).toFixed(2)));
-          end = day.find(l => !starts.has(Number(l.lzw_runningbalance).toFixed(2))) || day.reduce((x, y) => y.createdon > x.createdon ? y : x);
+        if (day.some(l => l.lzw_linenumber != null)) end = Number(day.reduce((x, y) => (y.lzw_linenumber ?? -1) > (x.lzw_linenumber ?? -1) ? y : x).lzw_runningbalance);
+        else {   // no line numbers (Wise): follow the chain from the opening balance (a day can come back to an earlier
+          // balance, so no line is last by balance alone); when it breaks (a merged card payment carries its last row's
+          // balance, a skipped reversed card check), the opening plus the day's lines: every Wise line is imported.
+          const r2 = v => Math.round(v * 100) / 100, rbv = l => r2(Number(l.lzw_runningbalance));
+          const opening = r2((base ? base.bal : 0) + ls.filter(l => (!base || l.lzw_transactiondate > base.date) && l.lzw_transactiondate < last &&
+            !(l.lzw_runningbalance == null && l.lzw_bankcategory === "Interest")).reduce((s, l) => s + lv(l), 0));
+          const left = [...day]; let cur = opening;
+          for (;;) {
+            const i = left.findIndex(l => r2(rbv(l) - lv(l)) === cur);
+            if (i < 0) break;
+            cur = rbv(left.splice(i, 1)[0]);
+          }
+          end = left.length ? r2(opening + day.reduce((s, l) => s + lv(l), 0)) : cur;
         }
-        base = { date: last, bal: Number(end.lzw_runningbalance), rb: true };
+        base = { date: last, bal: end, rb: true };
       }
     }
     // Wise interest returns are hand-typed lines (Bank Category Interest, no running balance): Wise's running balance

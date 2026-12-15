@@ -314,6 +314,17 @@ statement, covering every balance:
   still gives UTC dates, so prefer the app statements.
   Two AUD and two USD balances exist (ids 70028347 and 132415653 AUD, 69796207 and 132414601 USD); the second of each
   is a jar (only "Moved ... AUD/USD" rows, skipped like the CSV's moves within one currency) and is not a Bank Account.
+  **Running and closing balances** (backfilled 2026-12-15 from that zip): every Wise line that has an app row carries
+  its Running Balance (`lzw_runningbalance`, the balance right after that row; a merged card payment carries its last
+  row's). Lines without one: the bank-funded transfers and -PAYIN lines, the zero-amount CSV card checks and the hand-typed
+  Interest lines. Each yearly Wise statement of a **finished year** has a Closing Balance = the main balance's running
+  balance after its last app row dated on or before 31 Dec (rows the import skips, such as a reversed card check, count).
+  It equals the sum of the account's lines to that date. **Leave the current year's statement without a Closing
+  Balance** until the year ends: the web page and `balance.py` take a statement's period end as the starting point and
+  read only lines after it, so a 31 Dec closing balance set during the year would hide the year's lines. At the first
+  import of a new year, set the previous year's closing balances the same way. No interest before Oct 2026, so the
+  closed years need no interest added; from 2026 on, the AUD closing balance = running balance + the Interest lines to
+  that date. Jar balances are not included (jars were empty at every year end so far).
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 

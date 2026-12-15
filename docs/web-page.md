@@ -88,8 +88,11 @@ Finance Transactions. It has no build step and no dependencies.
   statement, else that statement's Closing Balance), plus the lines dated after it, plus the active **Unreconciled**
   Finance Transactions dated (local day) after it: Paid From out (Income in), Transfer To in. Cash accounts have no
   balances: the sum of all their cash lines plus the transactions with no cash line yet (Bank Reference `FT-<id>`, with
-  `-in` / `-out` on transfers). Wise lines have no Line Number: the day's last line is the one whose running balance no
-  other line of that day starts from. A foreign account is in its currency (line Original Amount when it is in that
+  `-in` / `-out` on transfers). Wise lines have no Line Number: the day's end is found by following the chain of running
+  balances from the opening balance (the starting point plus the lines before that day, Interest lines left out),
+  because a day can come back to an earlier balance (money in and straight out); when the chain breaks (a merged card
+  payment carries its last row's balance, a skipped reversed card check) it is the opening plus the day's lines.
+  `balance.py` does the same (`day_end`). A foreign account is in its currency (line Original Amount when it is in that
   currency, as on foreign cash lines, with the sign of Amount because cash lines keep it positive, else Amount; a transaction's Original Amount in that currency, else Amount x the
   account's Last Rate), with the AUD at its Last Rate or the currency's rate. "incl. ... not on statement (n)" lists those
   transactions on hover. Two additions (owner, 2026-12-13): Wise interest lines (Bank Category Interest, no running

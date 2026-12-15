@@ -965,3 +965,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Gate at Kedungu Beach IDR 10,000 = 0.88 (Parking, like a park use fee), Entry Fees x2 at Tanah Lot Temple IDR 150,000 =
   13.13 ("Every Fees"). "Domain at Tanah Lot 50K Cash" was a Donation (owner): Donation at Tanah Lot Temple IDR 50,000 = 4.38 (A,
   Activities/Attractions with the entry fees). Toilet on IDR Cash confirmed. IDR Cash IDR 303,000.
+- 15 Dec dinner (Thailand EDC Trip, Wise, Payee GoFood, Food and Soft Drinks): Dinner Pork Ribs 20.58 (AA), Dinner Nasi
+  Babi Guling Pisah 4.60 (Mine). Wise 204.69.

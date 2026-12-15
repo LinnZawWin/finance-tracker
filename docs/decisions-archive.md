@@ -954,3 +954,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   AMEX -86,097.95; Flex 84,721.13, A$1,376.82 short of the 23 Dec direct debit.
 - 14 Dec FINNS Beach Club (A, Thailand EDC Trip, Wise): Beer Bucket x5 36.53, Water 7.62, Beer x2 Happy Hour 9.66 and
   9.65, Beer x2 Happy Hour and Water 17.27 (Alcohol), Water 7.63. Wise 591.34.
+- 14 Dec (A, Thailand EDC Trip): Dinner Pizza at Irma by Bacaro 43.37, Vape at Frestive Supermarket Canggu 16.86
+  (Smoking), Beer Pack x6 at Mini Mart 20.52 (all Wise; Wise 510.59); Locker Hire at FINNS Beach Club IDR 100,000 = 8.75
+  (IDR Cash, Entertainment: owner's choice, now a category rule).

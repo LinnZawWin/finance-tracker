@@ -1107,7 +1107,11 @@ no gap report when a period ends on the month's last business day and the next s
   2026) onto the older Wise lines (imported from the CSV, which has no balance) and to set the closing balance of each
   yearly Wise statement. 1,189 lines got a running balance (15 already had one). 19 statements (2021 to 2025) got a
   closing balance, each checked against the sum of the account's lines to 31 Dec. The 2026 statements were left empty
-  on purpose (see "Running and closing balances" in `statement-import.md`). The web page's Wise balances did not change.
+  on purpose (see "Running and closing balances" in `statement-import.md`).
+- The backfill showed the web page's "last line of the day" rule (the line whose balance no other line starts from)
+  fails on a day that returns to an earlier balance (NZD 1,824.05 in and out on 15 Feb 2026 showed 1,824.05). It also
+  showed Wise IDR 928,862 instead of 0 before the backfill. Now the day's end follows the chain from the opening balance,
+  else opening + the day's lines. After the fix every Wise balance matches: Wise AUD 204.87 (unchanged), all others 0.
 - A closing balance comes from the raw app rows, not the import's lines: Wise SGD on 31 Dec 2025 ended with a reversed
   5.17 card check that the import skips, so the last line's running balance (142.64) was not the day's end (147.81).
 

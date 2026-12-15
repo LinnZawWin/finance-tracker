@@ -957,3 +957,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 14 Dec (A, Thailand EDC Trip): Dinner Pizza at Irma by Bacaro 43.37, Vape at Frestive Supermarket Canggu 16.86
   (Smoking), Beer Pack x6 at Mini Mart 20.52 (all Wise; Wise 510.59); Locker Hire at FINNS Beach Club IDR 100,000 = 8.75
   (IDR Cash, Entertainment: owner's choice, now a category rule).
+- 15 Dec Bali (A, Thailand EDC Trip unless noted): James Bond Island by Big Boat x2 at Amazing Canoeing 257.07
+  (Activities/Attractions), Taxi from Hotel to Kedungu Beach 10.30, Taxi from Kedungu Beach to Tanah Lot 2.95 and Taxi
+  from Tanah Lot to Hotel 8.79 (Gojek, Taxi), Soft Drinks at Duta Mart 1.61 (all Wise; Wise 229.87). IDR Cash at
+  11426.666667: Toilet at Kedungu Beach IDR 2,000 = 0.18 (AA, Travel; the note named no account, taken as cash), Surfboard
+  Hire at Kedungu Surf Shack IDR 100,000 = 8.75 (Mine), Soft drinks and snacks at Cold Coconut IDR 100,000 = 8.75, Taxi
+  Gate at Kedungu Beach IDR 10,000 = 0.88 (Parking, like a park use fee), Entry Fees x2 at Tanah Lot Temple IDR 150,000 =
+  13.13 ("Every Fees"). IDR Cash IDR 353,000. "Domain at Tanah Lot 50K Cash" held back, asked the owner what it was.

@@ -967,3 +967,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Activities/Attractions with the entry fees). Toilet on IDR Cash confirmed. IDR Cash IDR 303,000.
 - 15 Dec dinner (Thailand EDC Trip, Wise, Payee GoFood, Food and Soft Drinks): Dinner Pork Ribs 20.58 (AA), Dinner Nasi
   Babi Guling Pisah 4.60 (Mine). Wise 204.69.
+- 15 Dec Wise interest: the app showed December returns +0.19; the owner asked for 0.18 dated 15 Dec rather than raising
+  the 1 Dec line. Line "Wise Interest December" 0.18 (Screenshot, Wise 2026, line 4) and Income FT linked with
+  `split_match.py`. Wise 204.87.

@@ -963,4 +963,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   11426.666667: Toilet at Kedungu Beach IDR 2,000 = 0.18 (AA, Travel; the note named no account, taken as cash), Surfboard
   Hire at Kedungu Surf Shack IDR 100,000 = 8.75 (Mine), Soft drinks and snacks at Cold Coconut IDR 100,000 = 8.75, Taxi
   Gate at Kedungu Beach IDR 10,000 = 0.88 (Parking, like a park use fee), Entry Fees x2 at Tanah Lot Temple IDR 150,000 =
-  13.13 ("Every Fees"). IDR Cash IDR 353,000. "Domain at Tanah Lot 50K Cash" held back, asked the owner what it was.
+  13.13 ("Every Fees"). "Domain at Tanah Lot 50K Cash" was a Donation (owner): Donation at Tanah Lot Temple IDR 50,000 = 4.38 (A,
+  Activities/Attractions with the entry fees). Toilet on IDR Cash confirmed. IDR Cash IDR 303,000.

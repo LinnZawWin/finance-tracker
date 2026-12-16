@@ -970,3 +970,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 15 Dec Wise interest: the app showed December returns +0.19; the owner asked for 0.18 dated 15 Dec rather than raising
   the 1 Dec line. Line "Wise Interest December" 0.18 (Screenshot, Wise 2026, line 4) and Income FT linked with
   `split_match.py`. Wise 204.87.
+- 16 Dec Bali (Thailand EDC Trip, Wise unless noted): Massage at Angelina Spa Canggu 21.83 (AA, Activities/Attractions),
+  Taxi Bike to and from Batu Bolong Beach at Gojek 0.98 and 0.73 (Mine, Taxi), Surfboard Rental at Batu Bolong Beach
+  IDR 100,000 = 8.75 (Mine, IDR Cash, Activities/Attractions), Cold drinks at Shiva Mart 2.17 (Mine), Taxi from Hotel to
+  Airport at Gojek 11.57 (A, Taxi). Wise 167.59, IDR Cash IDR 203,000.

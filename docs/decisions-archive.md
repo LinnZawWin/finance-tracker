@@ -974,3 +974,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Taxi Bike to and from Batu Bolong Beach at Gojek 0.98 and 0.73 (Mine, Taxi), Surfboard Rental at Batu Bolong Beach
   IDR 100,000 = 8.75 (Mine, IDR Cash, Activities/Attractions), Cold drinks at Shiva Mart 2.17 (Mine), Taxi from Hotel to
   Airport at Gojek 11.57 (A, Taxi). Wise 167.59, IDR Cash IDR 203,000.
+- 16 Dec Thailand (A, Thailand EDC Trip, Wise): Taxi from Airport to Hotel 9.62 (Taxi, no Payee in the note), Dinner and
+  Drinks at Mala Cup 51.61 (Food and Soft Drinks), Convenience Store Stuff at 7-Eleven 10.28 (Smoking, Notes "Cigarette,
+  Lighter, Soft Drinks, Breakfast"; mixed basket, category chosen by Claude, owner asked). No Wise lines yet. Wise 96.08.

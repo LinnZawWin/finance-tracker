@@ -129,6 +129,12 @@ Finance Transactions. It has no build step and no dependencies.
   both fail (Microsoft session ended, or the browser blocks the frame's cookies, as Safari does) does the page go to
   the Microsoft sign-in page, after saving the new transaction and the bulk lines being typed (`ft_draft` in
   sessionStorage), which come back on return. Returning to the tab renews an expired token straight away.
+- **Account hint** (2026-12-16): the page keeps the signed-in account (`upn` claim of the access token, `ft_hint` in
+  localStorage) and sends it as `login_hint` on both the hidden-frame and the full-page sign-in. Without it, a browser
+  signed in to more than one Microsoft account fails the hidden frame (AADSTS16000) and stops at "Pick an account".
+  Microsoft still limits a web page's refresh token to 24 hours, so a renewal through Microsoft sign-in is needed
+  once a day; with the hint it goes through without a prompt while the Microsoft session lasts. Sign out and
+  "Forget these values" clear the hint.
 - The time part of **Transaction Date** is the order within a day. A new row for today gets the current
   time; for another day, one minute after that day's last row. Reordering hands the day's existing times
   out again in the new order. Bulk entry saves the rows of a day 10 minutes apart in the pasted order

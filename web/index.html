@@ -315,7 +315,7 @@ const OPT = 859130000;                       // option value prefix of the lzw p
 const TYPES = ["Expense", "Income"];
 const SHARES = ["Mine", "Shared with Partner (A)", "All for Partner (AA)", "Paid for Others"];
 const SOURCE = { keep: OPT, manual: OPT + 1 };
-const LS = { cfg: "ft_cfg", tok: "ft_tok", ref: "ft_ref", draft: "ft_draft" };   // ref: cached reference data, so the form shows at once
+const LS = { cfg: "ft_cfg", tok: "ft_tok", ref: "ft_ref", draft: "ft_draft", hint: "ft_hint" };   // ref: cached reference data, so the form shows at once; hint: the signed-in account (login_hint)
 // The page also runs inside the hidden sign-in frame (silentSignIn): it must do nothing there.
 const IN_FRAME = window !== window.top;
 const pad = n => String(n).padStart(2, "0");
@@ -354,13 +354,24 @@ $("btnSaveCfg").onclick = () => {
   cfg = { url, tenant, client }; localStorage.setItem(LS.cfg, JSON.stringify(cfg)); localStorage.removeItem(LS.tok);
   signIn();
 };
-$("btnForget").onclick = () => { localStorage.removeItem(LS.cfg); localStorage.removeItem(LS.tok); location.reload(); };
-$("btnSignOut").onclick = () => { localStorage.removeItem(LS.tok); location.reload(); };
+$("btnForget").onclick = () => { for (const k of [LS.cfg, LS.tok, LS.hint]) localStorage.removeItem(k); location.reload(); };
+$("btnSignOut").onclick = () => { localStorage.removeItem(LS.tok); localStorage.removeItem(LS.hint); location.reload(); };
 
 // ---------------------------------------------------------------- sign-in (authorization code flow with PKCE)
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const authBase = () => `https://login.microsoftonline.com/${encodeURIComponent(cfg.tenant)}/oauth2/v2.0`;
 const scope = () => `${cfg.url}/user_impersonation offline_access`;
+// The account last signed in to, from the access token's upn claim. Sent as login_hint so Microsoft does not stop at
+// "Pick an account" when the browser holds more than one Microsoft session (prompt=none then fails with AADSTS16000).
+const loginHint = () => localStorage.getItem(LS.hint) || "";
+function saveHint(access) {
+  try {
+    const c = JSON.parse(atob(access.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const h = c.upn || c.preferred_username || c.unique_name;
+    if (h) localStorage.setItem(LS.hint, h);
+  } catch { /* keep the old hint */ }
+}
+const hintParams = () => (loginHint() ? { login_hint: loginHint() } : {});
 
 async function signIn() {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
@@ -368,7 +379,7 @@ async function signIn() {
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   sessionStorage.setItem("ft_pkce", JSON.stringify({ verifier, state }));
   const q = new URLSearchParams({ client_id: cfg.client, response_type: "code", redirect_uri: redirectUri(), scope: scope(),
-    code_challenge: challenge, code_challenge_method: "S256", state, response_mode: "query" });
+    code_challenge: challenge, code_challenge_method: "S256", state, response_mode: "query", ...hintParams() });
   location.assign(`${authBase()}/authorize?${q}`);
 }
 async function tokenRequest(params) {
@@ -378,6 +389,7 @@ async function tokenRequest(params) {
   if (!r.ok) throw new Error(j.error_description || j.error || "Sign-in failed");
   const tok = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 120) * 1000 };
   localStorage.setItem(LS.tok, JSON.stringify(tok));
+  saveHint(tok.access);
   return tok;
 }
 async function finishRedirect() {
@@ -397,7 +409,7 @@ async function silentSignIn() {
   const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   const q = new URLSearchParams({ client_id: cfg.client, response_type: "code", redirect_uri: redirectUri(), scope: scope(),
-    code_challenge: challenge, code_challenge_method: "S256", state, response_mode: "query", prompt: "none" });
+    code_challenge: challenge, code_challenge_method: "S256", state, response_mode: "query", prompt: "none", ...hintParams() });
   const f = el("iframe", { "aria-hidden": "true", style: "display:none", src: `${authBase()}/authorize?${q}` });
   document.body.append(f);
   let url;
@@ -1752,6 +1764,7 @@ for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => sho
   try {
     await finishRedirect();
     if (!localStorage.getItem(LS.tok)) return signIn();
+    if (!loginHint()) { try { saveHint(JSON.parse(localStorage.getItem(LS.tok)).access); } catch { /* next sign-in saves it */ } }
   } catch (e) { toast(e.message, true); return showSetup(); }
   $("btnSignOut").classList.remove("hidden");
   // Show the form at once from the cached reference data; the buttons wait until the fresh data is in.

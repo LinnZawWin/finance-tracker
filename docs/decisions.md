@@ -234,6 +234,17 @@ the other scripts still write one request at a time.
 
 ## Decisions and reasoning
 
+### Web page sign-in hint (2026-12-16)
+- The owner saw Microsoft's "Pick an account" page on Android Chrome about every other day. Cause: a web page (SPA
+  redirect URI) gets a refresh token that expires 24 hours after sign-in and is not extended by use
+  ([Microsoft Learn](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow#refresh-the-access-token)).
+  The page then tried the hidden frame with `prompt=none` but without an account, and the browser holds two Microsoft
+  accounts, so Microsoft could not pick one (AADSTS16000,
+  [Microsoft Learn](https://learn.microsoft.com/entra/msal/javascript/browser/single-sign-on#sso-between-different-apps))
+  and the page fell back to the full sign-in page, which showed the picker.
+- Fix: send `login_hint` (the `upn` of the last access token). The daily renewal itself is a Microsoft limit and cannot
+  be changed for a page without a server.
+
 ### Closed accounts (2026-12-14)
 - A statement gap check (every account, first statement to last completed cycle) found no missing statement. The
   owner confirmed ANZ Platinum Credit Card (last statement 16 Feb 2026) and ANZ Access Advantage Personal (last

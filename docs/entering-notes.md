@@ -32,6 +32,12 @@ row needs checking.
 - One cash Bank Account per currency, reused across trips: "CNY Cash" (short name `CNYCash`, Account Type
   Other, Account Currency CNY, no statements), "JPY Cash" (`JPYCash`, added 2026-11-23), and "USD Cash", "IDR Cash",
   "CZK Cash", "CAD Cash" (added 2026-12-10, Last Rate = the ECB reference rate of 9 Dec 2026). Add others the same way.
+- **TAGTHAi Easy Pay** (`TAGTHAi`, added 2026-12-16): the KBank tourist e-wallet in the TAGTHAi app, Account Type Other,
+  Account Currency THB, Statements Imported No, Account Number = the wallet ID. It is topped up only with cash at a KBank
+  booth, so it works like a foreign cash account: a top-up from AUD cash is a `cash_exchange.py` pair (no Finance
+  Transaction) that sets its Last Rate, and a spend is an FT Paid From `TAGTHAi` with the THB as Original Amount, valued
+  at Last Rate (the web page does this for `TAGTHAi` with a THB amount). `cash_lines.py` generates its lines. Initial
+  top-up 16 Dec 2026 19:58 Thailand time: AUD 20.00 cash = THB 394.80, fee 0 (Last Rate 19.74).
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
   **Last Rate Date**. A cash spend: Amount (AUD) = foreign amount / Last Rate, rounded to cents; Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange

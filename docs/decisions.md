@@ -1126,3 +1126,14 @@ no gap report when a period ends on the month's last business day and the next s
 - A closing balance comes from the raw app rows, not the import's lines: Wise SGD on 31 Dec 2025 ended with a reversed
   5.17 card check that the import skips, so the last line's running balance (142.64) was not the day's end (147.81).
 
+
+## 2026-12-17: TAGTHAi Easy Pay wallet
+
+- Owner, 2026-12-17: opened the TAGTHAi Easy Pay wallet (KBank tourist e-wallet) on 16 Dec and asked for a new Bank
+  Account and the top-up lines. The receipt shows a cash-only top-up of THB 394.80, fee 0. No THB cash was recorded, and
+  THB 394.80 is exactly AUD 20 at 19.74, a KBank booth rate, so the top-up was read as AUD 20 of Cash exchanged at the
+  booth and recorded with `cash_exchange.py` (Cash -20.00, TAGTHAi +20.00 / THB 394.80, no FT). Pending: the owner to
+  confirm the source (if it was THB cash bought earlier, a "THB Cash" account and its exchange replace this pair).
+- The wallet is treated as foreign cash (Account Type Other, currency THB, Last Rate). Rather than naming it "THB Cash",
+  `cash_lines.py` now also treats any Account Type Other account in a foreign currency as cash; the Supermarket Slayer
+  cards (also Other) are AUD, so they are unaffected. The dry run after the change created, updated and removed nothing.

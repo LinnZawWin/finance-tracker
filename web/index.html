@@ -165,7 +165,7 @@
           It can also set their currency, share flag, account and project: <code>8 Dec THB Wise Thailand EDC Trip</code>, <code>12 Dec A Wise Thailand EDC Trip</code>.
           A line's own value wins: <code>Parking Fines AUD124 A AMEX NoProject</code> (<code>NoProject</code> = no project), <code>Water IDR10000 Mine Cash</code>
           (<code>Mine</code> = not shared).<br>
-          <code>Cash</code> with a foreign amount is that currency's cash account (<code>IDR10000 Cash</code> = IDR Cash), valued at its Last Rate.<br>
+          <code>Cash</code> with a foreign amount is that currency's cash account (<code>IDR10000 Cash</code> = IDR Cash), valued at its rate on that date (the last exchange into it).<br>
           A <code>k</code> after an amount means thousands: <code>IDR12k</code> = IDR 12,000, <code>1.5k</code> = 1,500.<br>
           A foreign amount has its currency code in front: <code>BKK Hotel at Rompo Mansion THB4839.06 A Wise</code>. It is saved as the
           Original Amount, with the AUD estimated from the currency's exchange rate; reconciling on the same foreign amount replaces the estimate with the bank's AUD.
@@ -469,12 +469,15 @@ const FV = "@OData.Community.Display.V1.FormattedValue";
 // ---------------------------------------------------------------- reference data
 const ref = { accounts: [], categories: [], keywords: [], projects: [], currencies: [], aud: null };
 async function loadReference() {
-  const [a, c, p, cur, me] = await Promise.all([
+  const [a, c, p, cur, me, conv, xfer] = await Promise.all([
     api("GET", "lzw_bankaccounts?$select=lzw_name,lzw_shortname,_lzw_accountcurrency_value,lzw_lastrate,lzw_lastratedate&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financecategories?$select=lzw_name,lzw_categorytype,lzw_budgetgroup,lzw_keywords,_lzw_parentcategory_value&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "lzw_financeprojects?$select=lzw_name&$filter=statecode eq 0&$orderby=lzw_name"),
     api("GET", "transactioncurrencies?$select=isocurrencycode,exchangerate,modifiedon&$filter=statecode eq 0&$orderby=isocurrencycode"),
     api("GET", "WhoAmI"),
+    // Exchanges into a foreign cash account (cash_exchange.py lines, Transfers in): its rate on each date (fx.py).
+    api("GET", "lzw_bankstatementlines?$select=lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_bankaccount_value,_transactioncurrencyid_value,createdon&$filter=statecode eq 0 and lzw_bankcategory eq 'Conversion' and lzw_amount gt 0"),
+    api("GET", "lzw_financetransactions?$select=lzw_name,lzw_transactiondate,lzw_amount,lzw_originalamount,_lzw_transferto_value,_lzw_paidfrom_value,_lzw_originalcurrency_value,createdon&$filter=statecode eq 0 and lzw_type eq 859130002 and _lzw_transferto_value ne null and lzw_originalamount gt 0"),
   ]);
   ref.accounts = a.value.map(x => ({ id: x.lzw_bankaccountid, name: x.lzw_name,
     label: (x.lzw_shortname || "").split(";")[0].trim() || x.lzw_name, short: (x.lzw_shortname || "").split(";").map(s => s.trim().toLowerCase()).filter(Boolean),
@@ -491,6 +494,7 @@ async function loadReference() {
   // Exchange rates are units per 1 AUD (the base currency), as the owner sets them in Dataverse.
   ref.currencies = cur.value.map(x => ({ id: x.transactioncurrencyid, code: x.isocurrencycode, rate: Number(x.exchangerate), on: (x.modifiedon || "").slice(0, 10) }));
   ref.aud = ref.currencies.find(x => x.code === "AUD")?.id || null;
+  buildFx(conv.value, xfer.value);
   try { const u = await api("GET", `systemusers(${me.UserId})?$select=fullname`); ref.who = u.fullname || ""; } catch { /* optional */ }
   try { localStorage.setItem(LS.ref, JSON.stringify(ref)); } catch { /* full or blocked: no cache */ }
   applyRef();
@@ -526,17 +530,54 @@ $("fCategory").addEventListener("change", () => { autoCat = false; });
 // from the currency's exchange rate in Dataverse (units per 1 AUD) until the bank line gives the real figure.
 const curById = id => ref.currencies.find(x => x.id === id);
 const curByCode = code => ref.currencies.find(x => x.code === String(code || "").toUpperCase());
+// Exchange rate of a foreign cash account on a date ("Exchange rate of a foreign cash account" in entering-notes.md,
+// the same rule as scripts/fx.py): the latest exchange into it dated on or before that day; none: its Last Rate (when
+// dated on or before, or undated), else its earliest exchange. A Transfer whose AUD is the foreign amount at the rate
+// already in use (a friend paying back in cash) sets no new rate.
+const fxDay = v => v.length === 10 ? v : ymd(new Date(new Date(v).getTime() + 10 * 3600e3 + new Date().getTimezoneOffset() * 60e3));
+function buildFx(conv, xfer) {
+  const rateAcc = Object.fromEntries(ref.accounts.filter(x => x.cur && x.cur !== ref.aud && x.rate > 0).map(x => [x.id, x]));
+  const isAud = id => { const x = ref.accounts.find(y => y.id === id); return !!x && (!x.cur || x.cur === ref.aud); };
+  const ev = {};
+  const add = (id, d, aud, fc, what, created, kind) => (ev[id] = ev[id] || []).push({ on: fxDay(d), rate: fc / aud, aud, fc, what, created, kind });
+  for (const l of conv) if (rateAcc[l._lzw_bankaccount_value] && l._transactioncurrencyid_value === ref.aud && l.lzw_originalamount > 0)
+    add(l._lzw_bankaccount_value, l.lzw_transactiondate, l.lzw_amount, l.lzw_originalamount, "Converted from AUD", l.createdon, "conversion");
+  for (const f of xfer) { const x = rateAcc[f._lzw_transferto_value];
+    if (x && f._lzw_originalcurrency_value === x.cur && f.lzw_amount > 0 && isAud(f._lzw_paidfrom_value))
+      add(x.id, f.lzw_transactiondate, f.lzw_amount, f.lzw_originalamount, f.lzw_name, f.createdon, "transfer"); }
+  for (const x of ref.accounts) {
+    const list = (ev[x.id] || []).sort((p, q) => p.on.localeCompare(q.on) || (p.created || "").localeCompare(q.created || ""));
+    let rate = x.rate; x.fx = [];
+    for (const e of list) {
+      if (e.kind === "transfer" && Math.abs(Math.round(e.fc / rate * 100) / 100 - e.aud) < 0.005) continue;
+      x.fx.push({ on: e.on, rate: e.rate, what: e.what }); rate = e.rate;
+    }
+  }
+}
+// { rate, on, from } for account x on day (yyyy-mm-dd).
+function acctRate(x, day) {
+  const fx = x.fx || [], before = fx.filter(e => e.on <= day);
+  if (before.length) { const e = before[before.length - 1]; return { rate: e.rate, on: e.on, how: "exchange" }; }
+  const lastOn = (x.rateOn || "").slice(0, 10);
+  if (!lastOn || lastOn <= day || !fx.length) return { rate: x.rate, on: lastOn, how: "Last Rate" };
+  return { rate: fx[0].rate, on: fx[0].on, how: "exchange" };
+}
 const toAud = (orig, cur) => cur && cur.rate > 0 ? Math.round(orig / cur.rate * 100) / 100 : null;
 const origText = (amount, cur) => amount == null || !cur ? "" : `${cur.code} ${money(amount)}`;
 let autoAud = false;
 function estimateAud() {
   if ($("fAmount").value.trim() && !autoAud) return;
   const orig = parseAmount($("fOrig").value), cur = curById($("fOrigCur").value);
-  const aud = orig === null ? null : toAud(Math.abs(orig), cur);
+  // Paid from a foreign cash account in its currency: that account's rate on the date, else the currency's.
+  const acct = ref.accounts.find(x => x.id === $("fAccount").value);
+  const own = acct && cur && acct.cur === cur.id && acct.rate > 0 ? acctRate(acct, $("fDate").value || ymd(new Date())) : null;
+  const aud = orig === null ? null : toAud(Math.abs(orig), own || cur);
   $("fAmount").value = aud === null ? "" : aud.toFixed(2); autoAud = aud !== null;
 }
 $("fOrig").addEventListener("input", estimateAud);
 $("fOrigCur").addEventListener("change", estimateAud);
+$("fAccount").addEventListener("change", estimateAud);
+$("fDate").addEventListener("change", estimateAud);
 $("fAmount").addEventListener("input", () => { autoAud = false; });
 function fill(sel, items, blank) {
   const keep = sel.value;
@@ -931,9 +972,10 @@ function parseBulk() {
     let amount = signed === null ? null : Math.abs(signed), notes = f.notes, rateUsed = null;
     const income = signed !== null && signed < 0;
     if (foreign) {
-      // A foreign cash account is valued at its Last Rate (Foreign cash), anything else at the currency's exchange rate.
-      const own = acct && acct.cur === cur.id && acct.rate > 0;
-      rateUsed = own ? { code: cur.code, rate: acct.rate, on: acct.rateOn, from: acct.label } : { code: cur.code, rate: cur.rate, on: cur.on, from: "" };
+      // A foreign cash account is valued at its rate on the line's date (the last exchange into it on or before it,
+      // "Exchange rate of a foreign cash account"), anything else at the currency's exchange rate.
+      const own = acct && acct.cur === cur.id && acct.rate > 0 ? acctRate(acct, current) : null;
+      rateUsed = own ? { code: cur.code, rate: own.rate, on: own.on, from: acct.label, how: own.how } : { code: cur.code, rate: cur.rate, on: cur.on, from: "" };
       amount = toAud(orig, rateUsed);
       if (amount === null) problems.push(`no exchange rate for ${cur.code}`);
       else if (amount === 0) problems.push("rounds to AUD 0.00");
@@ -992,7 +1034,7 @@ $("btnPreview").onclick = () => {
   const info = () => { const n = bulk.filter(b => !b.skip).length, m = missing();
     const np = bulk.filter(b => !b.skip && b.projText && !b.proj).length;
     const rates = [...new Set(bulk.filter(b => b.rateUsed).map(b => { const c = b.rateUsed;
-      return `${c.code} ${c.rate} per AUD${c.from ? ` (${c.from} Last Rate` : " (set"}${c.on ? ` ${localDate(c.on.slice(0, 10)).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}` : ""})`; }))];
+      return `${c.code} ${+c.rate.toFixed(6)} per AUD${c.from ? ` (${c.from} ${c.how === "exchange" ? "exchange" : "Last Rate"}` : " (set"}${c.on ? ` ${localDate(c.on.slice(0, 10)).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}` : ""})`; }))];
     $("bInfo").textContent = `${n} to save, ${bulk.length - n} skipped` + (m ? `, ${m} without a category` : "") + (np ? `, ${np} without their project` : "") +
       (rates.length ? `. AUD estimated at ${rates.join(", ")}` : ""); };
   for (const b of bulk) {

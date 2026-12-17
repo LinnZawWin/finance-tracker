@@ -1127,6 +1127,13 @@ no gap report when a period ends on the month's last business day and the next s
   5.17 card check that the import skips, so the last line's running balance (142.64) was not the day's end (147.81).
 
 
+## 2026-12-17: THB Cash and the ATM fee split
+
+- The owner withdrew THB 3,000 at an SCB ATM with the Wise card; Wise charged AUD 150.18, which includes the ATM's THB 250
+  fee. Claude split the charge pro rata by THB (Transfer 138.63 for the cash, Expense "ATM Fee" 11.55) so the fee is
+  an expense and THB Cash's Last Rate (21.640338) values later spends at the cash's true cost. Pending: link both to
+  the Wise line with `split_match.py` when the Wise statement brings it.
+
 ## 2026-12-17: TAGTHAi Easy Pay wallet
 
 - Owner, 2026-12-17: opened the TAGTHAi Easy Pay wallet (KBank tourist e-wallet) on 16 Dec and asked for a new Bank

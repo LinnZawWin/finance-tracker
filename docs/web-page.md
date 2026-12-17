@@ -169,7 +169,7 @@ Finance Transactions. It has no build step and no dependencies.
   valued at its Bank Account **Last Rate** (not the currency's exchange rate); the info line shows the rate used, and
   Notes get nothing about it (owner, 2026-12-13: no exchange rate details in Notes). A foreign account
   named on a line without a currency code gives the currency (`Snack 20000 IDRCash`, `Taxi 300 WiseTHB`). No cash
-  account for the currency (THB Cash does not exist yet) is a Check problem and the row stays on plain Cash; an AUD
+  account for the currency is a Check problem and the row stays on plain Cash; an AUD
   estimate that rounds to 0.00 is flagged too. An account word is matched to an exact short name, then an exact name, and only then to a short name that contains it,
   so `Cash` is the Cash account and not CAD Cash (`CADCash`), which it picked from 10 to 12 Dec 2026.
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):

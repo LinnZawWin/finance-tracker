@@ -986,3 +986,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   THB Cash spends, share A: Waterproof Phone Pouch x2 THB 100 = 4.62 (Shopping, no Payee), Luggage x2 Storage by the
   Van Driver THB 200 = 9.24 (Travel, Payee Van Driver). Project Thailand EDC Trip. THB Cash 2,700; Wise -53.99 by the
   records (96.19 before), so the owner was asked for the app balance and a top-up.
+- 17 Dec Wise top-up (owner): A$1,000 from Flex to Wise before the ATM withdrawal. No FT; a pending Screenshot line
+  "Money added" +1,000 on Wise 2026 (17 Dec), which the next Wise export posts. Wise 946.01, Flex 83,721.13 (Flex line
+  not imported; the unmatched Wise line is taken off Flex), 2,376.82 short of the 86,097.95 AMEX debit on 23 Dec.

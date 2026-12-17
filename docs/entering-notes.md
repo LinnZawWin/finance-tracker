@@ -21,6 +21,8 @@ Enter notes in two steps, so no creation code is written per batch:
    it is not all of it (`Employer 262.50`): Claim Type, Claim Status Pending, Claim Amount (see "Claims" in the reconciliation file).
 2. `python scripts/create_transactions.py <file>` (dry run: counts, duplicates and problems), then `--apply`.
    It writes nothing while any line has a problem. Rerunning the same file creates only what is missing.
+   When it wrote rows paid from Wise it prints `NEXT: sync Wise`: run the "Wise connector" sync in the import file
+   at the end of the batch without being asked (owner, 2026-12-17).
 
 Lines whose meaning is unclear (no amount, unknown account or payee, no category rule fits) are not put in the
 file: ask about them all in one list. What the format cannot hold is created by hand as before: Transfers, split

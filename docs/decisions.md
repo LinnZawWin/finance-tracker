@@ -1178,3 +1178,14 @@ no gap report when a period ends on the month's last business day and the next s
 - Tally on 2026-12-17: running balance 1,409.90 (13 Dec) + settled connector lines 13.21 + Interest lines 0.35 (Oct
   0.02, Nov 0.03, Dec 0.30) - pending holds 477.45 = 946.01 = Wise's available balance; reserved 477.45 = the three
   pending card payments. No interest was missing.
+
+## 2026-12-17: Wise sync runs by itself after Wise FTs
+
+- Owner, 2026-12-17: "Can you sync wise automatically when FT with Wise is created in Claude code?"
+- Chosen: a standing rule (CLAUDE.md "Parallel sessions", "Wise connector" in `docs/statement-import.md`, the notes
+  file steps) plus a `NEXT: sync Wise` line that `create_transactions.py --apply` prints when it wrote rows paid from a
+  Wise account. The script cannot run the sync itself: the activity list comes from the claude.ai Wise MCP connector,
+  which only a Claude session can call, so the session does it at the end of the batch.
+- Limits: needs a session with the Wise connector on; the connector reaches back 90 days; it has no interest, so a
+  few cents' difference is still reported and waits for the owner.
+

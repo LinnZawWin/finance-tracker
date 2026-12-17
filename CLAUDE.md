@@ -265,6 +265,10 @@ Several sessions may create Finance Transactions at the same time. Creating them
   left open.
 - **Report balances** (owner, 2026-12-13): after creating Finance Transactions or importing statements, give the
   balance of every account involved (`python scripts/balance.py <short name> ...`).
+- **Sync Wise after Wise FTs** (owner, 2026-12-17): when a session creates Finance Transactions paid from Wise or a
+  Wise `<CCY>` balance, it runs the "Wise connector" sync in `docs/statement-import.md` at the end of the batch without
+  being asked (lines from the connector, reconcile, tally against Wise's available balance).
+  `create_transactions.py --apply` prints `NEXT: sync Wise` as the reminder.
 - When the owner says other sessions are running, only the last session to finish (or a new one the owner starts)
   runs `reconcile.py --apply`.
 - **When the lock is held, wait and retry without asking.** Check it with `python scripts/lock.py` every few

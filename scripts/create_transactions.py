@@ -227,6 +227,9 @@ def main():
                                                 f"&$filter=lzw_sourcerowid eq '{esc(rid)}'")["value"])
         dv.post("lzw_financetransactions", body, done=done)
     print(f"written: {len(new)} Finance Transactions")
+    wise = sorted({r["acct"][1] for r in new if r["acct"] and (r["acct"][1] == "Wise" or r["acct"][1].startswith("Wise "))})
+    if wise:
+        print(f"NEXT: sync Wise ({', '.join(wise)}): \"Wise connector\" in docs/statement-import.md, at the end of the batch")
 
 
 if __name__ == "__main__":

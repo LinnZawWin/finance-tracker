@@ -1144,3 +1144,17 @@ no gap report when a period ends on the month's last business day and the next s
 - The wallet is treated as foreign cash (Account Type Other, currency THB, Last Rate). Rather than naming it "THB Cash",
   `cash_lines.py` now also treats any Account Type Other account in a foreign currency as cash; the Supermarket Slayer
   cards (also Other) are AUD, so they are unaffected. The dry run after the change created, updated and removed nothing.
+
+## 2026-12-17: Foreign cash spends at the account's last exchange rate
+
+- Owner, 2026-12-17: every FT in a foreign currency on an account like THB Cash or TAGTHAi gets its AUD from the last
+  exchange into that account before the FT. Until now the web page used the account's current Last Rate whatever the
+  date, and `create_transactions.py` needed the AUD typed. New `scripts/fx.py` builds each account's exchange history
+  from Conversion lines and Transfers in, and both the script and the web page now take the rate for the FT's date.
+- Scope: accounts with a Last Rate only (cash accounts, TAGTHAi). Wise `<CCY>` and ANZ NZ Go stay at the platform rate,
+  because their bank lines are in that currency and the Actual Amount rollup converts at the platform rate; another rate
+  would leave a reconciliation difference.
+- Friend cash paybacks are Transfers into a cash account valued at Last Rate. They reproduce the rate in use, so they
+  are skipped as exchanges (otherwise rounding would drift the rate: CNY 100 = AUD 21.43 gives 4.666356, not 4.666043).
+- Check of existing FTs: 27 on rate accounts, 1 differs ("Leftover IDR from Previous Trips", 0.08 against 0.09, valued
+  at the ECB rate before the first IDR exchange). Left for the owner to decide.

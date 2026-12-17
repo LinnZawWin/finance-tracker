@@ -166,7 +166,10 @@ Finance Transactions. It has no build step and no dependencies.
 - **Foreign cash in bulk entry** (owner, 2026-12-12): the plain `Cash` account with a foreign amount (the line's, the date
   line's) is saved Paid From that currency's cash account (`Water IDR10000 Mine Cash` = IDR Cash; matched by Account
   Currency and a name ending in Cash, or the name `<CCY> Cash`, or the short name `<CCY>Cash`). A foreign cash account is
-  valued at its Bank Account **Last Rate** (not the currency's exchange rate); the info line shows the rate used, and
+  valued at its rate on the line's date (the latest exchange into it on or before that day, else Last Rate: "Exchange
+  rate of a foreign cash account" in `entering-notes.md`; owner, 2026-12-17), not the currency's exchange rate; the
+  page loads the Conversion lines and the Transfers into these accounts with the reference data. The single form does
+  the same when Paid From is a foreign cash account in the original currency. The info line shows the rate used, and
   Notes get nothing about it (owner, 2026-12-13: no exchange rate details in Notes). A foreign account
   named on a line without a currency code gives the currency (`Snack 20000 IDRCash`, `Taxi 300 WiseTHB`). No cash
   account for the currency is a Check problem and the row stays on plain Cash; an AUD

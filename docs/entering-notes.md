@@ -15,7 +15,8 @@ Enter notes in two steps, so no creation code is written per batch:
    2026-10-23 | Dinner | Some Restaurant | 42.86 | | CNYCash | China Yunnan Trip | Food and Soft Drinks | | CNY 200
    ```
 
-   Amount is AUD, negative = Income. Share: empty (Mine), A, AA or P (Paid for Others). Account: the Bank Account
+   Amount is AUD, negative = Income; on a foreign cash account (THB Cash, TAGTHAi, ...) with an Original in its
+   currency, leave it empty (`-` for Income) and the script works it out ("Exchange rate of a foreign cash account"). Share: empty (Mine), A, AA or P (Paid for Others). Account: the Bank Account
    name or a Short Name alias. Original: a foreign amount (`CNY 200`) for Original Amount / Currency. Claim: `Employer` or `Tax`, with the part to claim when
    it is not all of it (`Employer 262.50`): Claim Type, Claim Status Pending, Claim Amount (see "Claims" in the reconciliation file).
 2. `python scripts/create_transactions.py <file>` (dry run: counts, duplicates and problems), then `--apply`.
@@ -44,8 +45,22 @@ row needs checking.
   Transaction) that sets its Last Rate, and a spend is an FT Paid From `TAGTHAi` with the THB as Original Amount, valued
   at Last Rate (the web page does this for `TAGTHAi` with a THB amount). `cash_lines.py` generates its lines. Initial
   top-up 16 Dec 2026 19:58 Thailand time: AUD 20.00 cash = THB 394.80, fee 0 (Last Rate 19.74).
+- **Exchange rate of a foreign cash account** (owner, 2026-12-17): every Finance Transaction Paid From a foreign cash
+  account (any active Bank Account with a foreign Account Currency and a Last Rate: the `<CCY> Cash` accounts and
+  TAGTHAi) is valued at the rate of the **latest exchange into that account dated on or before the transaction**,
+  AUD = foreign amount / rate, rounded to cents. An exchange is a "Converted from AUD" line (`cash_exchange.py`) or a
+  Transfer into the account from an AUD account with Original Currency = its currency (the 17 Dec 2026 Wise ATM
+  withdrawal); a Transfer whose AUD is already the foreign amount at the rate in use (a friend paying back in cash) sets
+  no new rate. With no exchange on or before the date: Last Rate (when dated on or before it, or undated), else the
+  earliest exchange. `scripts/fx.py` holds the rule: `create_transactions.py` works the AUD out when the amount is left
+  empty and reports a typed amount that differs, the web page uses the same rule for the line's date, `fx.py --check`
+  lists transactions that differ and `fx.py --sync --apply` sets Last Rate / Last Rate Date to the latest exchange (run
+  it after entering a Transfer into a cash account by hand). Wise `<CCY>` balances and ANZ NZ Go have no Last Rate: their
+  spends stay at the platform rate (Reconciliation rule 5), because their lines are in that currency and the rollup
+  converts at the platform rate. Checked on 2026-12-17: 27 transactions, all match except "Leftover IDR from Previous
+  Trips" (10 Dec, AUD 0.08; the rule gives 0.09 because the first IDR exchange is 12 Dec), left as is.
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
-  **Last Rate Date**. A cash spend: Amount (AUD) = foreign amount / Last Rate, rounded to cents; Original
+  **Last Rate Date**: the latest exchange (above). A cash spend: Amount (AUD) = foreign amount / the rate, rounded to cents; Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange
   rate details in Notes** (owner, 2026-12-13: not the rate, the Last Rate, nor how the AUD was worked out; the Original
   Amount and the account say it), and no note on which balance paid (owner, 2026-12-13: "Paid from the Wise IDR

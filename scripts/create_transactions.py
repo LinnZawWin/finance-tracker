@@ -8,10 +8,14 @@ One row per line, fields separated by "|" (spaces around them ignored, empty tra
 
     date | description | payee | amount | share | account | project | category | notes | original | claim
 
-- date: yyyy-mm-dd. amount: AUD, positive = Expense, negative = Income (saved positive).
+- date: yyyy-mm-dd. amount: AUD, positive = Expense, negative = Income (saved positive). On a foreign rate account
+  (THB Cash, TAGTHAi, ...: a foreign Account Currency with a Last Rate) with an original amount in its currency, leave
+  amount empty (or "-" for Income) and the AUD is worked out at the account's exchange rate on that date (fx.py); a
+  typed amount that differs from it is reported, not changed.
 - share: empty or Mine, A, AA, P (Paid for Others). account: the Bank Account name or one of its Short Name
   aliases. project: the Finance Project name. category: the Finance Category name (required). Matching ignores case.
-- original: a foreign amount such as "CNY 100" (Original Amount and Original Currency; the AUD amount is still needed).
+- original: a foreign amount such as "CNY 100" (Original Amount and Original Currency; the AUD amount is needed unless
+  the account is a rate account).
 - claim: "Employer" or "Tax", optionally with the part to claim ("Employer 262.50"); sets Claim Type, Claim Status
   Pending and Claim Amount (the whole Amount when no part is given).
 - "#" starts a comment line; blank lines are ignored.
@@ -31,6 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dv
+import fx
 import statement_compare as sc
 
 OPT = 859130000
@@ -67,7 +72,12 @@ def main():
             for c in dv.get_all("lzw_financecategories?$select=lzw_financecategoryid,lzw_name&$filter=statecode eq 0")}
     aud = sc.currency_id("AUD")
 
-    rows, problems = [], []
+    rows, problems, notes_ = [], [], []
+    cache = {}
+    def rates():
+        if "r" not in cache:
+            cache["r"] = fx.load()
+        return cache["r"]
     for n, line in enumerate(raw.splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -84,8 +94,9 @@ def main():
             day = None
         if not f["description"]:
             bad.append("no description")
+        auto = f["amount"] in ("", "-")
         try:
-            amount = round(float(f["amount"].replace(",", "")), 2)
+            amount = None if auto else round(float(f["amount"].replace(",", "")), 2)
         except ValueError:
             bad.append(f"amount '{f['amount']}'")
             amount = None
@@ -117,6 +128,18 @@ def main():
                     orig = (sc.currency_id(m.group(1).upper()), round(float(m.group(2).replace(",", "")), 2))
                 except Exception:
                     bad.append(f"currency '{m.group(1)}' not found")
+        # A foreign rate account (THB Cash, TAGTHAi): AUD = original / the account's exchange rate on that day
+        ra = rates().get(acct[0]) if acct and orig and day else None
+        if ra and orig[0] == ra["cur"]:
+            want, rate, src = fx.to_aud(ra, day, orig[1])
+            if auto:
+                amount = -want if f["amount"] == "-" else want
+                if want == 0:
+                    bad.append(f"{ra['code']} {orig[1]:g} rounds to AUD 0.00")
+            elif amount is not None and abs(abs(amount) - want) >= 0.005:
+                notes_.append(f"line {n}: AUD {abs(amount):.2f} typed, {want:.2f} at {acct[1]}'s rate {rate:.6g} ({src})")
+        elif auto and not bad:
+            bad.append("no amount (only a foreign rate account with an original amount in its currency works it out)")
         claim = None
         if f["claim"]:
             m = re.fullmatch(r"(employer|income tax|tax)\s*([\d,]+(?:\.\d+)?)?", f["claim"].strip().lower())
@@ -168,6 +191,8 @@ def main():
     print(f"{len(rows) + len(problems)} rows read: {len(new)} new, {len(dups)} duplicates, {len(problems)} with problems")
     for p in problems:
         print("  PROBLEM", p)
+    for p in notes_:
+        print("  RATE", p)
     for r in dups:
         print("  duplicate", show(r).strip())
     if verbose:

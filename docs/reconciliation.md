@@ -68,7 +68,8 @@ Matching bank lines to Finance Transactions, cash lines, split bills, refunds an
 ### Cash lines
 
 Cash has no bank statement, so `cash_lines.py` generates its Bank Statement Lines (Source **Generated**) every
-time `reconcile.py` runs (with each import). Cash accounts are those named "Cash" (AUD) and "<CUR> Cash".
+time `reconcile.py` runs (with each import). Cash accounts are those named "Cash" (AUD) and "<CUR> Cash", plus any
+other Account Type Other account in a foreign currency (the cash-only wallet "TAGTHAi Easy Pay", THB).
 - **Statements**: one "Cash" for AUD cash; foreign cash one per project, "<account> - <project>" (for example
   "CNY Cash - China Yunnan Trip"; "- No project" when the transaction has none). No period, no balances,
   Source Type Other.

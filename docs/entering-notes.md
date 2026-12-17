@@ -31,7 +31,13 @@ row needs checking.
 
 - One cash Bank Account per currency, reused across trips: "CNY Cash" (short name `CNYCash`, Account Type
   Other, Account Currency CNY, no statements), "JPY Cash" (`JPYCash`, added 2026-11-23), and "USD Cash", "IDR Cash",
-  "CZK Cash", "CAD Cash" (added 2026-12-10, Last Rate = the ECB reference rate of 9 Dec 2026). Add others the same way.
+  "CZK Cash", "CAD Cash" (added 2026-12-10, Last Rate = the ECB reference rate of 9 Dec 2026), "THB Cash" (`THBCash`,
+  added 2026-12-17). Add others the same way.
+- **Foreign ATM withdrawal on a card** (Wise card at an SCB ATM, 17 Dec 2026: THB 3,000 cash plus a THB 250 ATM fee in one
+  Wise charge of AUD 150.18): the charge is split pro rata by THB. A Transfer from the card account to the cash account for
+  the cash (AUD 138.63, Original THB 3,000, no Category) and an Expense "ATM Fee" (Fees and Charges, Payee the ATM's bank,
+  AUD 11.55, Original THB 250), both linked to the one bank line when it arrives (`split_match.py`). The cash account's
+  Last Rate = cash / its AUD share (THB Cash 21.640338 from 17 Dec 2026).
 - **TAGTHAi Easy Pay** (`TAGTHAi`, added 2026-12-16): the KBank tourist e-wallet in the TAGTHAi app, Account Type Other,
   Account Currency THB, Statements Imported No, Account Number = the wallet ID. It is topped up only with cash at a KBank
   booth, so it works like a foreign cash account: a top-up from AUD cash is a `cash_exchange.py` pair (no Finance

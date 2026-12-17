@@ -980,3 +980,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 17 Dec Wise interest: December returns 0.30 to date (0.19 entered); the owner asked for the missing 0.11 dated
   16 Dec. Line "Wise Interest December" 0.11 (Screenshot, Wise 2026, line 5) and Income FT linked with `split_match.py`.
   Wise 96.19, equal to the app balance.
+- 17 Dec THB cash (owner): THB 3,000 from an SCB ATM in Phuket on the Wise card, Wise charge AUD 150.18 (receipt: ATM fee
+  THB 250). New account THB Cash (`THBCash`, Last Rate 21.640338). Transfer "Cash Withdrawal THB 3,000 to THB Cash"
+  138.63 and Expense "ATM Fee" 11.55 (Fees and Charges, Payee SCB), both Paid From Wise, to be linked to the Wise line.
+  THB Cash spends, share A: Waterproof Phone Pouch x2 THB 100 = 4.62 (Shopping, no Payee), Luggage x2 Storage by the
+  Van Driver THB 200 = 9.24 (Travel, Payee Van Driver). Project Thailand EDC Trip. THB Cash 2,700; Wise -53.99 by the
+  records (96.19 before), so the owner was asked for the app balance and a top-up.

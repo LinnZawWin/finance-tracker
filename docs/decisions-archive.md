@@ -989,3 +989,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 17 Dec Wise top-up (owner): A$1,000 from Flex to Wise before the ATM withdrawal. No FT; a pending Screenshot line
   "Money added" +1,000 on Wise 2026 (17 Dec), which the next Wise export posts. Wise 946.01, Flex 83,721.13 (Flex line
   not imported; the unmatched Wise line is taken off Flex), 2,376.82 short of the 86,097.95 AMEX debit on 23 Dec.
+- 17 Dec tip (owner): Tip for Canoe Paddler, THB 200 cash = 9.24 (Travel, Payee Canoe Paddler, Mine as no flag was
+  given), THB Cash, James Bond Island tour. THB Cash 2,500.

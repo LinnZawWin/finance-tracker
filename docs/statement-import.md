@@ -328,7 +328,14 @@ statement, covering every balance:
   closed years need no interest added; from 2026 on, the AUD closing balance = running balance + the Interest lines to
   that date. Jar balances are not included (jars were empty at every year end so far).
 - **Wise connector** (owner, 2026-12-17): the claude.ai Wise MCP connector (read-only) lists the last 90 days of
-  activity and the live balances. Use it between app statements, after Wise FTs have been entered through Claude:
+  activity and the live balances. Use it between app statements, after Wise FTs have been entered through Claude.
+  **Run it without being asked** (owner, 2026-12-17: "sync wise automatically when FT with Wise is created in Claude
+  code"): whenever a session creates FTs paid from Wise or a Wise `<CCY>` balance (`create_transactions.py --apply`
+  prints a `NEXT: sync Wise` line for it, and FTs created by hand count too), sync once at the end of the batch, before
+  the session's reconcile, and report the tally. Only a session that has the Wise connector can do it (claude.ai
+  sessions, including project threads, with the Wise MCP connector on); without it, say so and leave the sync to the
+  next session that has it. More than 90 days since the last imported Wise line: the connector cannot reach back that
+  far, so ask for a Wise app statement instead.
   1. `wise_list_activities` (`since` = the last imported Wise line's time, `size` 100, every page)
      and save each response as a JSON file outside the repo; `wise_list_multi_currency_accounts` for the AUD balance's
      `availableAmount` and `reservedAmount`.

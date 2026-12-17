@@ -99,7 +99,8 @@ Finance Transactions. It has no build step and no dependencies.
   balance) are added even when dated before the running balance, because Wise's running balance leaves the returns out
   (Wise read 1,409.96 against a running balance of 1,409.90: 0.05 entered for Oct and Nov, 0.01 for Dec so far); and a
   Wise "Money added from" line still Unmatched and dated after Flex's starting balance is taken off Flex (top-ups come
-  from Flex; listed as "Wise top-up (Flex line not imported yet)"). Employer accounts are left out. A star per account: filled = always shown, empty = only under
+  from Flex; listed as "Wise top-up (Flex line not imported yet)"). A Wise line on the running balance's own day with no
+  running balance (typed from the Wise connector or an app screenshot) is also added (2026-12-17). Employer accounts are left out. A star per account: filled = always shown, empty = only under
   "Other accounts" (collapsed; accounts at 0 are left out there). Kept per browser in localStorage `ft_balpins` (account
   ids); default Flex, AMEX, Wise, Cash, IDR Cash (short names). Loaded at start and after Save all, Add/Save and Delete;
   Refresh reloads it. Partly Reconciled transactions are not added, and an unreconciled one dated on or before the

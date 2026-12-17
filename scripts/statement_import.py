@@ -125,7 +125,7 @@ for s in stmts:
         if line.get("recalculated"):
             upd["lzw_notes"] = line.get("notes")
         for k, col in (("posted_date", "lzw_posteddate"), ("balance", "lzw_runningbalance"),
-                       ("line_number", "lzw_linenumber")):
+                       ("line_number", "lzw_linenumber"), ("bank_reference", "lzw_bankreference")):
             if line.get(k) is not None:
                 upd[col] = line[k]
         dv.patch(f"lzw_bankstatementlines({row['id']})", upd)

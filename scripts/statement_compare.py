@@ -119,6 +119,9 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
                 continue
         if row and is_pdf and row["date"] == line.get("posted_date") != line["date"]:
             out["update"].append((line, row))  # stored under its posted date by a mid-cycle export: redate it
+        elif row and ((row.get("pending") and not line.get("pending"))  # a pending row with its reference has posted
+                      or (over_screenshots and row.get("source") == O + SOURCES.index("Screenshot"))):
+            out["update"].append((line, row))  # or a typed row (Wise connector) that the export finalises
         else:
             (out["existing"] if row else rest).append(line)
     incoming, rest = rest, []

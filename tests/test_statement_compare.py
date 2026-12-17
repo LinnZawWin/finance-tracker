@@ -60,3 +60,30 @@ class PendingRows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WiseConnectorRows(unittest.TestCase):
+    """Lines typed from the Wise connector carry the Wise ID; the next app statement finalises them by reference."""
+
+    def ref_row(self, pending):
+        r = row("w", "2026-12-14", -415.56, "Agoda", pending)
+        r["ref"] = "CARD_TRANSACTION-1"
+        return r
+
+    def ref_line(self):
+        l = line("2026-12-15", -415.56, "Agoda")
+        l.update(bank_reference="CARD_TRANSACTION-1", balance=100.0)
+        return l
+
+    def test_pending_with_reference_posts(self):
+        res = sc.compare([self.ref_line()], [self.ref_row(True)], False)
+        self.assertEqual(updated(res), [("2026-12-15", -415.56, "w")])
+
+    def test_settled_screenshot_row_finalised_by_export(self):
+        res = sc.compare([self.ref_line()], [self.ref_row(False)], False, over_screenshots=True)
+        self.assertEqual(updated(res), [("2026-12-15", -415.56, "w")])
+
+    def test_settled_screenshot_row_kept_by_another_screenshot(self):
+        res = sc.compare([self.ref_line()], [self.ref_row(False)], False)
+        self.assertEqual(updated(res), [])
+        self.assertEqual(len(res["existing"]), 1)

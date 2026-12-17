@@ -292,7 +292,8 @@ statement, covering every balance:
   owner's ask on 15 Dec: "add 18 cents interest with today date"; December returns 0.19 to 15 Dec), and 0.11 (a third line and FT dated 16 Dec, at the owner's ask on 17 Dec: December returns 0.30, "add any
   missing ones with yesterday date"; Wise balance 96.19 matched the app). Total returns to 10 Dec 2026: 0.06.
 - Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
-  10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them.
+  10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them. A top-up the owner reports
+  before the export (17 Dec 2026: A$1,000 from Flex, "Money added from <owner>", no reference) is typed in the same way.
 - **Wise app statements** (preferred format since 2026-12-13): the app's Statements export gives one .xlsx per balance
   (sheet "All transactions", plus a .zip of them all), for any date range. `wise_app_lines.py <out> <xlsx> ...` writes
   `Wise<year>.json` / `Wise<CCY><year>.json` for `statement_import.py` as above. Better than the CSV: a **Running

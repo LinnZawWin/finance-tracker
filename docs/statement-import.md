@@ -327,6 +327,26 @@ statement, covering every balance:
   import of a new year, set the previous year's closing balances the same way. No interest before Oct 2026, so the
   closed years need no interest added; from 2026 on, the AUD closing balance = running balance + the Interest lines to
   that date. Jar balances are not included (jars were empty at every year end so far).
+- **Wise connector** (owner, 2026-12-17): the claude.ai Wise MCP connector (read-only) lists the last 90 days of
+  activity and the live balances. Use it between app statements, after Wise FTs have been entered through Claude:
+  1. `wise_list_activities` (`since` = the last imported Wise line's time, `size` 100, every page)
+     and save each response as a JSON file outside the repo; `wise_list_multi_currency_accounts` for the AUD balance's
+     `availableAmount` and `reservedAmount`.
+  2. `python scripts/wise_mcp_lines.py <out> <page>.json ... --after <Wise ID of the last imported line>` writes
+     `mcp_wise.json` and `_statements.json` (kind Screenshot into "Wise <year>"); then `statement_import.py <out>` as
+     usual. Bank Reference = the Wise ID (`CARD_TRANSACTION-<id>`, `TRANSFER-<id>`), Sydney dates, Amount = the AUD
+     charged with the fee, Original Amount = the merchant amount. "Pending" and "Pre-authorised" payments are typed
+     pending; declined and cancelled ones and card checks are skipped. A typed top-up without a reference is posted by
+     the connector's line (same date, amount and description) and gets its reference. Anything that may touch a
+     foreign balance (a refund in another currency, a conversion, a transfer out) is reported, not written.
+  3. Reconcile as usual, then tally: `balance.py Wise` must equal `availableAmount` (Wise's available balance is after
+     the holds, and the pending lines are counted). A difference of a few cents is interest not entered yet: report the
+     month's Interest lines in Dataverse and the difference, and create the line only after the owner checks the app.
+  4. The next app statement finalises each line by Wise ID (statement_compare rule 0: running balance, the app's date
+     and description, Source CSV, Is Pending off). A pre-authorisation whose amount changed posts by description.
+  The connector has no interest, dividend or Assets payouts (checked 2026-12-17), no running balance and no fee split.
+  First run 2026-12-17: 39 lines for 13 to 17 Dec (35 settled, 3 pending), 37 matched by `reconcile.py`, the ATM
+  withdrawal split to its transfer and ATM Fee FTs; Wise 946.01 matched the app.
 - Foreign cash spends (owner, 2026-11-28): the owner keeps them in the notes and they are entered as Finance
   Transactions in the same Claude Code session as the Wise import (not through the web page).
 

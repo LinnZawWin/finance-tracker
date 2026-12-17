@@ -1132,7 +1132,7 @@ no gap report when a period ends on the month's last business day and the next s
 - The owner withdrew THB 3,000 at an SCB ATM with the Wise card; Wise charged AUD 150.18, which includes the ATM's THB 250
   fee. Claude split the charge pro rata by THB (Transfer 138.63 for the cash, Expense "ATM Fee" 11.55) so the fee is
   an expense and THB Cash's Last Rate (21.640338) values later spends at the cash's true cost. Pending: link both to
-  the Wise line with `split_match.py` when the Wise statement brings it.
+  the Wise line with `split_match.py` when the Wise statement brings it. Done 2026-12-17 from the Wise connector line.
 
 ## 2026-12-17: TAGTHAi Easy Pay wallet
 
@@ -1158,3 +1158,23 @@ no gap report when a period ends on the month's last business day and the next s
   are skipped as exchanges (otherwise rounding would drift the rate: CNY 100 = AUD 21.43 gives 4.666356, not 4.666043).
 - Check of existing FTs: 27 on rate accounts, 1 differs ("Leftover IDR from Previous Trips", 0.08 against 0.09, valued
   at the ECB rate before the first IDR exchange). Left for the owner to decide.
+
+## 2026-12-17: Wise lines from the Wise connector
+
+- Owner, 2026-12-17: connected the Wise MCP server (claude.ai custom connector, read-only) and asked for Wise lines
+  since the last import to be created from it and linked to the FTs entered through Claude, with a balance tally.
+- What the connector gives: `wise_list_activities` (last 90 days only) with the Wise ID, merchant, merchant amount and
+  the AUD charged (fee included), pending and declined states; `wise_list_multi_currency_accounts` with each balance's
+  available and reserved amount. It gives no interest, dividend or Assets payouts (those filters return nothing), no
+  running balance, no fee split and not which balance paid. So the Interest screenshots stay.
+- Chosen: type the activities as Screenshot lines into "Wise <year>" (`wise_mcp_lines.py`), pending ones with Is
+  Pending, and let the next app statement finalise them by Wise ID. Two script changes make that work:
+  `statement_compare` rule 0 now updates (instead of keeping) a row found by reference and amount when the row is pending
+  and the line is not, or when an export (CSV kind) meets a Screenshot row; `statement_import` sets the Bank Reference
+  when it updates a row (a pending row typed without one gets the posted line's).
+- Balances: the connector lines have no running balance, and the last running balance was on 13 Dec, the same day as 7
+  of them. The running-balance base day used to skip every line of that day; now a Wise line on that day without a
+  running balance is counted (`balance.py` and the web page). Interest lines were already counted that way.
+- Tally on 2026-12-17: running balance 1,409.90 (13 Dec) + settled connector lines 13.21 + Interest lines 0.35 (Oct
+  0.02, Nov 0.03, Dec 0.30) - pending holds 477.45 = 946.01 = Wise's available balance; reserved 477.45 = the three
+  pending card payments. No interest was missing.

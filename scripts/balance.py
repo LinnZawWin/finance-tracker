@@ -95,10 +95,13 @@ def balances(names):
                         lv(l) for l in ls if (not base or l["lzw_transactiondate"] > base["date"]) and l["lzw_transactiondate"] < last
                         and not (l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest"))
                     end = day_end(day, opening, lv)
-                base = {"date": last, "bal": end, "rb": True}
+                base = {"date": last, "bal": end, "rb": True, "chain": not any(l["lzw_linenumber"] is not None for l in day)}
         # Wise interest returns (Bank Category Interest, no running balance) are left out of Wise's running balance.
+        # A Wise line on the base day with no running balance (typed from the Wise connector or an app screenshot,
+        # not yet finalised by an app statement) is not in the running balance either.
         after = [l for l in ls if not base or l["lzw_transactiondate"] > base["date"]
-                 or (base.get("rb") and l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest")]
+                 or (base.get("rb") and l["lzw_runningbalance"] is None and l["lzw_bankcategory"] == "Interest")
+                 or (base.get("chain") and l["lzw_transactiondate"] == base["date"] and l["lzw_runningbalance"] is None)]
         bal = (base["bal"] if base else 0) + sum(lv(l) for l in after)
         has_line = {m.group(1).lower() for l in ls if (m := re.match(r"FT-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(-in|-out)?$", l["lzw_bankreference"] or "", re.I))}
         frm, pend = base["date"] if base else "", []

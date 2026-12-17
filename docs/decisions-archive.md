@@ -977,3 +977,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 16 Dec Thailand (A, Thailand EDC Trip, Wise): Taxi from Airport to Hotel 9.62 (Taxi, no Payee in the note), Dinner and
   Drinks at Mala Cup 51.61 (Food and Soft Drinks), Convenience Store Stuff at 7-Eleven 10.28 (Smoking, Notes "Cigarette,
   Lighter, Soft Drinks, Breakfast"; mixed basket, category chosen by Claude, owner asked). No Wise lines yet. Wise 96.08.
+- 17 Dec Wise interest: December returns 0.30 to date (0.19 entered); the owner asked for the missing 0.11 dated
+  16 Dec. Line "Wise Interest December" 0.11 (Screenshot, Wise 2026, line 5) and Income FT linked with `split_match.py`.
+  Wise 96.19, equal to the app balance.

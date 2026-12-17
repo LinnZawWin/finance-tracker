@@ -289,7 +289,8 @@ statement, covering every balance:
   Interest overview (Monthly, and Total returns)** and check: sum of the Wise lines (pending ones included) + any
   interest not yet entered = the app balance. Entered so far: Oct 2026 0.02 (1 Oct; worked out from total 0.06 on
   10 Dec), Nov 2026 0.03 (1 Nov), Dec 2026 0.01 (1 Dec, entered 14 Dec) and 0.18 (a second "Wise Interest December" line and FT dated 15 Dec, at the
-  owner's ask on 15 Dec: "add 18 cents interest with today date"; December returns 0.19 to 15 Dec). Total returns to 10 Dec 2026: 0.06.
+  owner's ask on 15 Dec: "add 18 cents interest with today date"; December returns 0.19 to 15 Dec), and 0.11 (a third line and FT dated 16 Dec, at the owner's ask on 17 Dec: December returns 0.30, "add any
+  missing ones with yesterday date"; Wise balance 96.19 matched the app). Total returns to 10 Dec 2026: 0.06.
 - Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
   10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them.
 - **Wise app statements** (preferred format since 2026-12-13): the app's Statements export gives one .xlsx per balance

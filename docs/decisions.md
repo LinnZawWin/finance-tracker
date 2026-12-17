@@ -1132,8 +1132,8 @@ no gap report when a period ends on the month's last business day and the next s
 - Owner, 2026-12-17: opened the TAGTHAi Easy Pay wallet (KBank tourist e-wallet) on 16 Dec and asked for a new Bank
   Account and the top-up lines. The receipt shows a cash-only top-up of THB 394.80, fee 0. No THB cash was recorded, and
   THB 394.80 is exactly AUD 20 at 19.74, a KBank booth rate, so the top-up was read as AUD 20 of Cash exchanged at the
-  booth and recorded with `cash_exchange.py` (Cash -20.00, TAGTHAi +20.00 / THB 394.80, no FT). Pending: the owner to
-  confirm the source (if it was THB cash bought earlier, a "THB Cash" account and its exchange replace this pair).
+  booth and recorded with `cash_exchange.py` (Cash -20.00, TAGTHAi +20.00 / THB 394.80, no FT). The owner confirmed
+  on 2026-12-17: AUD 20 cash paid at the booth.
 - The wallet is treated as foreign cash (Account Type Other, currency THB, Last Rate). Rather than naming it "THB Cash",
   `cash_lines.py` now also treats any Account Type Other account in a foreign currency as cash; the Supermarket Slayer
   cards (also Other) are AUD, so they are unaffected. The dry run after the change created, updated and removed nothing.

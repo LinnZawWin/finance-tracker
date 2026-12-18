@@ -1000,3 +1000,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   entered 9.23 A, Food and Soft Drinks, linked to the pending 7-ELEVEN line. Wise sync:
   5 connector lines (one pending 7-Eleven 9.23), 5 Wise FTs matched, both cash FTs
   matched by cash lines. Wise 815.75 by the records vs 815.79 available (4 cents interest); THB Cash 1,940.
+  Interest: the owner read December returns 0.34 in the app (0.30 entered), so a fourth "Wise Interest December" line
+  and FT 0.04 dated 18 Dec, linked; Wise 815.79, equal to the available balance.

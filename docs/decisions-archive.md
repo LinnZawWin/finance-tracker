@@ -995,7 +995,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Payee Canoe Photographer), Weed Gummies THB 360 = 16.64 (Entertainment, Payee Lagoon Weed, as the Apr cannabis gummies).
   Wise: Bra x2 9.48 AA (Gifts, Sexybra Shop; Wise shows "Sexy Bar-Thalang"), Earrings 13.34 AA (Gifts, Koohoo Shop),
   Sunglasses x2 42.59 A (Shopping, MM Sunglasses), Dinner Thai 55.62 A (Food and Soft Drinks, Charm Restaurant), THB
-  originals from the connector. Not entered: "Water and Snacks at 7-Eleven 10.28": the only 10.28 7-Eleven charge (THB 222,
-  17 Dec 06:52 Thailand time) is already the 16 Dec FT "Convenience Store Stuff" (Smoking); asked the owner. Wise sync:
-  5 connector lines (one pending 7-Eleven 9.23, 18 Dec Thailand time, no FT yet), 4 Wise FTs matched, both cash FTs
+  originals from the connector. "Water and Snacks at 7-Eleven" was typed 10.28 (the 16 Dec
+  "Convenience Store Stuff" charge); the owner said it was a second purchase of 9.23 (THB 201, 18 Dec Thailand time):
+  entered 9.23 A, Food and Soft Drinks, linked to the pending 7-ELEVEN line. Wise sync:
+  5 connector lines (one pending 7-Eleven 9.23), 5 Wise FTs matched, both cash FTs
   matched by cash lines. Wise 815.75 by the records vs 815.79 available (4 cents interest); THB Cash 1,940.

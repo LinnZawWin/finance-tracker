@@ -1002,3 +1002,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   matched by cash lines. Wise 815.75 by the records vs 815.79 available (4 cents interest); THB Cash 1,940.
   Interest: the owner read December returns 0.34 in the app (0.30 entered), so a fourth "Wise Interest December" line
   and FT 0.04 dated 18 Dec, linked; Wise 815.79, equal to the available balance.
+- 18 Dec batch (owner, Thailand EDC Trip, Wise, share A): Breakfast and Cigarette 10.42 (Food and Soft Drinks, the meal
+  rule first; 7-Eleven, THB 228), Fruits 7.53 (Food and Soft Drinks, Villa Market, THB 165), Handheld Fan 22.36
+  (Shopping, South Bay Beach Shop, THB 490). 3 pending connector lines, all linked (the 7-Eleven line needed
+  `--include-possible`: it was taken for the pending 9.23 7-Eleven line). Wise 775.48, equal to the available balance.

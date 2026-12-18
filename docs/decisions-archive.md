@@ -991,3 +991,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   not imported; the unmatched Wise line is taken off Flex), 2,376.82 short of the 86,097.95 AMEX debit on 23 Dec.
 - 17 Dec tip (owner): Tip for Canoe Paddler, THB 200 cash = 9.24 (Travel, Payee Canoe Paddler, Shared A: first Mine as no flag was
   given, changed at the owner's ask), THB Cash, James Bond Island tour. THB Cash 2,500.
+- 17 Dec batch (owner, Thailand EDC Trip): THB Cash, share A: Canoe Photo with Frame THB 200 = 9.24 (Activities/Attractions,
+  Payee Canoe Photographer), Weed Gummies THB 360 = 16.64 (Entertainment, Payee Lagoon Weed, as the Apr cannabis gummies).
+  Wise: Bra x2 9.48 AA (Gifts, Sexybra Shop; Wise shows "Sexy Bar-Thalang"), Earrings 13.34 AA (Gifts, Koohoo Shop),
+  Sunglasses x2 42.59 A (Shopping, MM Sunglasses), Dinner Thai 55.62 A (Food and Soft Drinks, Charm Restaurant), THB
+  originals from the connector. Not entered: "Water and Snacks at 7-Eleven 10.28": the only 10.28 7-Eleven charge (THB 222,
+  17 Dec 06:52 Thailand time) is already the 16 Dec FT "Convenience Store Stuff" (Smoking); asked the owner. Wise sync:
+  5 connector lines (one pending 7-Eleven 9.23, 18 Dec Thailand time, no FT yet), 4 Wise FTs matched, both cash FTs
+  matched by cash lines. Wise 815.75 by the records vs 815.79 available (4 cents interest); THB Cash 1,940.

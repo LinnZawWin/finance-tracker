@@ -1019,3 +1019,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   friend pays it all); both Partly Reconciled, in "Owed to me". New: Soft Drinks 9.83 (19 Dec, Tops Daily, Wise, A,
   THB 216; connector line linked) and Lunch Thai THB 1,012 = 46.05 (Charm Restaurant, A, no Paid From: a friend paid the
   THB 2,024 bill, settled by Wise transfer at the end of the trip; Wise card rate 3,090 / 140.60). Wise 409.85 = available.
+- 19 Dec evening (owner, Thailand EDC Trip): AUD 100 cash exchanged for THB 2,185 at Value Plus (`cash_exchange.py`, THB
+  Cash Last Rate 21.85). FTs: Massage x2 37.52 (A, Wise, Shana Massage and Spa), Hair Colour Extension THB 1,000 = 45.77
+  (AA, THB Cash, Personal Care), Cosmetics 9.05 (AA, Wise, Boots, Gifts by the "cosmetics bought for someone" rule),
+  Beer 10.32 (A, Wise, 7-Eleven), Dinner Street Noodle THB 70 = 3.55 (Mine, TAGTHAi). 3 connector lines linked (the
+  7-Eleven line needed `--include-possible`). Wise 352.96 = available.

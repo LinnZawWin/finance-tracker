@@ -1011,5 +1011,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   27.98 (Grab, one FT split-matched to the 27.25 and 0.73 lines), Supper and Cold Drinks 10.76 (7-Eleven), 19 Dec
   Breakfast and Cigarette 12.01 (7-Eleven). TAGTHAi: Lunch THB 200 (Pad Thai House), Dessert THB 100 (Banana Pancake and
   Croffle). THB Cash: Cold Drinks THB 209 (OV Cafe). New account EDC 2026 Wristband with two top-ups (140.63; the owner
-  corrected the second to 140.60, as on Wise) and eight spends (THB 3,804, Payee EDC Thailand). Altogether 23 Dec
+  corrected the second to 140.60, as on Wise; first entered as Transfer FTs, then at the owner's request replaced by
+  paired transfer lines, FTs deactivated) and eight spends (THB 3,804, Payee EDC Thailand). Altogether 23 Dec
   Planned Transaction was already 138.49 (no change). Wise sync: 9 connector lines.

@@ -110,6 +110,13 @@ dry run of `split_match.py`, then `--apply`. A friend paying back more than thei
 (Reimbursement). A note "Repayment for <bill> ..." is not a Finance Transaction: it names the friend's
 "PAYMENT FROM" line, which is linked to the bill. A note "Refund for <item> ..." works the same way: no transaction of its own; the bill's Amount is
 the charge less the refund (Notes "89.48 - 12.35 refund ...") and the refund line is linked to the bill.
+**A bill a friend paid, my share settled later by Wise transfer** (owner, 2026-12-19, trips with a split app): one
+Finance Transaction for my share in the foreign currency (Original Amount), no Paid From, valued at the Wise card rate of
+the trip (the latest Wise THB charge: THB 3,090 = AUD 140.60 on 18 Dec 2026), Notes saying who paid the bill. When the
+Wise transfer to that friend arrives, set Paid From Wise and link the transfer line (split between bills with
+`line=amount` when it settles several, and netted against what the friend owes me as in "A repayment netted" below).
+A split cash or wallet bill a friend pays back in full has Amount 0 and Notes starting with the total ("37.50 - <friend>
+37.50"), so its cash line keeps the total and the transaction stays Partly Reconciled in "Owed to me".
 **One purchase, two kinds of item** (a note like "Pants 39.99, the rest shared with A"): one Finance Transaction
 per part, each with its own Category and Share Type, and the one bank line split between them
 (`split_match.py <ft> <line>=<-part>` once per part): 5 Oct TK Maxx 82.96 = Pants 39.99 (Clothing, Mine) +

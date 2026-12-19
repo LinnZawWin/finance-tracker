@@ -1014,3 +1014,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   corrected the second to 140.60, as on Wise; first entered as Transfer FTs, then at the owner's request replaced by
   paired transfer lines, FTs deactivated) and eight spends (THB 3,804, Payee EDC Thailand). Altogether 23 Dec
   Planned Transaction was already 138.49 (no change). Wise sync: 9 connector lines.
+- 19 Dec split bills (owner, split app group of three): Taxi from Airbnb to EDC Day 1 Amount 27.98 -> 13.99 (two friends
+  25% each, 7.00 and 6.99; Notes "27.98 - ..."), Beer x5 Bucket (18 Dec, EDC, THB 800) Amount 37.50 -> 0, Mine (one
+  friend pays it all); both Partly Reconciled, in "Owed to me". New: Soft Drinks 9.83 (19 Dec, Tops Daily, Wise, A,
+  THB 216; connector line linked) and Lunch Thai THB 1,012 = 46.05 (Charm Restaurant, A, no Paid From: a friend paid the
+  THB 2,024 bill, settled by Wise transfer at the end of the trip; Wise card rate 3,090 / 140.60). Wise 409.85 = available.

@@ -1032,3 +1032,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   balance of 1,480 after it), Water x3 180, EDC 1,300 after. Taxi from Airbnb to EDC Day 2 (Bolt, Wise line "2C2P"
   7.14): my share 3.57, two friends 1.79 and 1.78, Partly Reconciled. Beer x4 THB 640 = 29.12 (a friend paid, no Paid
   From, Wise card rate). Supper 9.37 (7-Eleven, Wise). Wise 336.45 = available.
+- 20 Dec batch (owner, Thailand EDC Trip, A): Hotel Phi Phi Island 142.32 (Accommodation, Phi Phi Banyan Villa, AMEX,
+  open until the AMEX statement), Lunch GrabFood 11.64 (Food and Soft Drinks, Payee the restaurant Yai Phra Nakhon Boat
+  Noodle, Wise line "Grab", THB 256), Soft Drinks and Water 11.19 (7-Eleven, THB 246). 2 pending connector lines
+  linked (the 7-Eleven line needed `--include-possible`). Wise 313.62 = available.

@@ -54,7 +54,9 @@ row needs checking.
   hand-typed line "Top-up from Wise" on EDC (statement "EDC 2026 Wristband - Conversions", Amount = the AUD charged,
   Original THB 3,000, Bank Category Conversion so `fx.py` takes its rate, Source Screenshot, Status Transfer, Bank
   Reference `TOPUP-<Wise reference>`, Notes "Top-up THB 3000 with 90 for card surcharge"), paired with the Wise card line
-  as each other's Transfer Counterpart. The surcharge stays in the account's rate, not a separate fee. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63 (rate 21.332575) and AUD 140.60
+  as each other's Transfer Counterpart. The surcharge stays in the account's rate, not a separate fee.
+  A top-up with THB cash (19 Dec 2026, THB 2,000) is the same kind of pair between THB Cash ("Top-up to EDC 2026
+  Wristband", statement "THB Cash - Conversions") and EDC ("Top-up from THB Cash"), AUD at THB Cash's rate, no FT. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63 (rate 21.332575) and AUD 140.60
   (21.337127); the rows before the second top-up were entered at the first rate (`fx.py --check` takes the day's last
   exchange, so it may list them a cent apart).
 - **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC` or

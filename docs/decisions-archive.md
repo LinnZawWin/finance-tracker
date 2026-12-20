@@ -1027,3 +1027,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - EDC wristband check (owner, 20 Dec): the wristband showed THB 1,440 on arrival on 19 Dec against 2,196 in the records.
   The owner confirmed: 18 Dec Dinner THB 64 -> 640 (AUD 3.00 -> 30.00) and a second Water x3 THB 180 (8.44) added.
   EDC 1,440, as on the wristband.
+- 19 Dec EDC day 2 (owner, Thailand EDC Trip, A unless noted): wristband top-up THB 2,000 from THB Cash (line pair, AUD
+  91.53, no FT); EDC spends Water x2 120, Beer x5 and Water x3 980, Dinner 860 (AA; worked out from the wristband
+  balance of 1,480 after it), Water x3 180, EDC 1,300 after. Taxi from Airbnb to EDC Day 2 (Bolt, Wise line "2C2P"
+  7.14): my share 3.57, two friends 1.79 and 1.78, Partly Reconciled. Beer x4 THB 640 = 29.12 (a friend paid, no Paid
+  From, Wise card rate). Supper 9.37 (7-Eleven, Wise). Wise 336.45 = available.

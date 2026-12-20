@@ -1024,3 +1024,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   (AA, THB Cash, Personal Care), Cosmetics 9.05 (AA, Wise, Boots, Gifts by the "cosmetics bought for someone" rule),
   Beer 10.32 (A, Wise, 7-Eleven), Dinner Street Noodle THB 70 = 3.55 (Mine, TAGTHAi). 3 connector lines linked (the
   7-Eleven line needed `--include-possible`). Wise 352.96 = available.
+- EDC wristband check (owner, 20 Dec): the wristband showed THB 1,440 on arrival on 19 Dec against 2,196 in the records.
+  The owner confirmed: 18 Dec Dinner THB 64 -> 640 (AUD 3.00 -> 30.00) and a second Water x3 THB 180 (8.44) added.
+  EDC 1,440, as on the wristband.

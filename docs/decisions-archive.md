@@ -1048,3 +1048,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   21 Dec, linked; Wise 197.90, equal to the available balance. The 21 Dec gummies' Payee is "Cannabis Shop in Boat
   Avenue". Owner tops up Wise on 24 Dec after salary; a reminder that afternoon suggests the amount (upcoming Wise
   charges plus trip spending only, the owner keeps little in Wise).
+- 21 Dec evening (owner, Thailand EDC Trip): AUD 200 cash exchanged for THB 4,350 (`cash_exchange.py`, no FT; THB Cash
+  Last Rate 21.75). Cash AUD 951.48, THB Cash THB 4,906.

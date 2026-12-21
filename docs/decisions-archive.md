@@ -1044,3 +1044,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   EDC: Dinner Spaghetti THB 300 (13.73), Beer THB 180 and 200 (Mine); top-ups from THB Cash THB 160 (7.32) and 200 (9.15)
   as line pairs. EDC ended at THB 0 and was deactivated. 6 connector lines, all linked by `reconcile.py`.
   Wise 197.73 against an available 197.90 (0.17 short: December interest not entered yet); THB Cash THB 556.
+- 21 Dec follow-up (owner): December Wise interest is 0.51, so a fifth "Wise Interest December" line and FT 0.17 dated
+  21 Dec, linked; Wise 197.90, equal to the available balance. The 21 Dec gummies' Payee is "Cannabis Shop in Boat
+  Avenue". Owner tops up Wise on 24 Dec after salary; a reminder that afternoon suggests the amount (upcoming Wise
+  charges plus trip spending only, the owner keeps little in Wise).

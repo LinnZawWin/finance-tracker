@@ -1036,3 +1036,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   open until the AMEX statement), Lunch GrabFood 11.64 (Food and Soft Drinks, Payee the restaurant Yai Phra Nakhon Boat
   Noodle, Wise line "Grab", THB 256), Soft Drinks and Water 11.19 (7-Eleven, THB 246). 2 pending connector lines
   linked (the 7-Eleven line needed `--include-possible`). Wise 313.62 = available.
+- 20 and 21 Dec batch (owner, Thailand EDC Trip, A unless noted; 10 FTs): Wise: Taxi from Airbnb to EDC Day 3 6.69
+  (Bolt, line "2C2P"), Beer 3.78 (Mine, Payee Ktouris Zhongtai Seafood from the Wise line), Supper 26.85 (7-Eleven),
+  21 Dec Lunch Thai 40.99 (Siam Sunset Restaurant, line "Sunset"), Cold Drinks 3.50 (Tops Daily), Cannabis Edibles Gummy
+  Bears x2 pack Hybrid 200mg 34.08 (Entertainment as the 17 Dec gummies; line "Mormualchon-Choeng Thale"). Beer x4 and
+  Water x3 THB 820 = 37.31 (a friend paid, to repay through the split app, no Paid From, Wise card rate 3,090 / 140.60).
+  EDC: Dinner Spaghetti THB 300 (13.73), Beer THB 180 and 200 (Mine); top-ups from THB Cash THB 160 (7.32) and 200 (9.15)
+  as line pairs. EDC ended at THB 0 and was deactivated. 6 connector lines, all linked by `reconcile.py`.
+  Wise 197.73 against an available 197.90 (0.17 short: December interest not entered yet); THB Cash THB 556.

@@ -1066,3 +1066,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Last Rate 21.55). The three THB Cash spends entered earlier on 22 Dec (THB 1,300, 1,100 and 40) were before this
   exchange, so they keep the 21.75 rate although `fx.py --check` takes the day's last exchange and may list them.
   Cash AUD 751.48, THB Cash THB 4,776.
+- 22 Dec third batch (owner, Thailand EDC Trip, A; 5 FTs): THB Cash at 21.55: Curry Puff Chicken THB 20 = 0.93 and Snacks
+  Fried Chicken Skin THB 55 = 2.55 (Food and Soft Drinks), Taxi Boat from Pier to Long Beach and back THB 200 = 9.28 each
+  (Taxi); no Payee on these four, none given. Wise: Beer 9.49 (7-Eleven, THB 209, Alcohol), its pending connector line
+  linked (needed `--include-possible`). Wise 87.31 = available; THB Cash THB 4,301.

@@ -115,6 +115,13 @@ Finance Transaction for my share in the foreign currency (Original Amount), no P
 the trip (the latest Wise THB charge: THB 3,090 = AUD 140.60 on 18 Dec 2026), Notes saying who paid the bill. When the
 Wise transfer to that friend arrives, set Paid From Wise and link the transfer line (split between bills with
 `line=amount` when it settles several, and netted against what the friend owes me as in "A repayment netted" below).
+**Split app settled with no money moving** (owner, 2026-12-22: friends waived what I still owed them): keep every
+transaction. The bills I paid keep my share; the bills the friend paid drop to what was offset, so each friend's bills =
+the AUD of the shares that friend owed me (from the Notes), spread over their bills in proportion to my share. Original
+Amount = my share less the waived part. The total is then exactly the AUD that left my accounts. No income, transfer or
+bank line; Paid From stays empty on the friend's bills. Notes say what was waived and offset (keep the "total - ..."
+start on the bills I paid: `cash_lines.py` reads it), and all are set Reconciled by hand although their Reconciliation
+Difference is not 0.
 A split cash or wallet bill a friend pays back in full has Amount 0 and Notes starting with the total ("37.50 - <friend>
 37.50"), so its cash line keeps the total and the transaction stays Partly Reconciled in "Owed to me".
 **One purchase, two kinds of item** (a note like "Pants 39.99, the rest shared with A"): one Finance Transaction

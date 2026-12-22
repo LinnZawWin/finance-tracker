@@ -1087,3 +1087,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   (Shopping); no Payee on these two, none given. Wise 33.25 = available; THB Cash THB 3,706 = AUD 171.97.
   The connector's `visibleOn` is not in payment order (a pending 7-Eleven charge showed a time hours ahead), so
   `--after` would have skipped two new payments: the file held only the new activities, without `--after`.
+- 22 Dec, EDC split app group settled (owner): both friends waived what I owed (THB 819 and 467), no money moved. Lunch Thai
+  46.05 -> 8.79 (THB 193), 19 Dec Beer x4 29.12 -> 20.28 (THB 435.29), 20 Dec Beer x4 and Water x3 37.31 -> 25.99
+  (THB 557.71). The taxis of 18 and 19 Dec (13.99, 3.57) and the 18 Dec Beer x5 Bucket (0.00) keep their amounts; the
+  55.06 owed to me on them is the offset. All six set Reconciled by hand; total 72.62 = what I paid.
+  Open question (owner said the Beer x5 Bucket is 50% of the 10-beer pack): Beer x10 Pack THB 1,600 (75.00) and Beer x5
+  Bucket THB 800 (37.50) are two wristband spends in the records, and the THB 1,440 balance seen on 19 Dec needs both.
+  Nothing changed until the owner says whether it was one purchase or two. Nobody else owes or is owed on the trip.

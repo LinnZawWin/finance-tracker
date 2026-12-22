@@ -1204,3 +1204,10 @@ no gap report when a period ends on the month's last business day and the next s
   refunds (as the owner chose for the Bali hotel). A conversion from another foreign currency uses the currency's exchange
   rate. Actual Amount still converts at the platform rate; the FT is set Reconciled anyway, as before.
 - The web page keeps its latest-rate estimate rather than a second copy of the rule; `reconcile.py` corrects it.
+
+## 2026-12-22: Waived split app debts reduce the friend's bills
+
+- Owner's choice: keep the lunch and beers the friends paid at a discounted amount, rather than A$0 with my own bills raised
+  to their full cost. The total is the same (what left my accounts) and each category still shows what was consumed.
+- The remainder is valued at the AUD the offset shares cost me, not at the friend's bill rate, so the total tallies exactly
+  (the bill rates would leave it A$1.09 short).

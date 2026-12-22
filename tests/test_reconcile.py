@@ -40,6 +40,7 @@ def run(lines, fts=()):
         "dv": types.SimpleNamespace(get=lambda url: {"value": [{"transactioncurrencyid": "cur-aud"}]}, get_all=get_all),
         "lock": types.SimpleNamespace(),
         "report": types.SimpleNamespace(detail=out.append, need=lambda s, kind="item": out.append(s)),
+        "fx": types.SimpleNamespace(fifo_run=lambda apply: 0),
         "cash_lines": types.SimpleNamespace(run=lambda apply: None),
         "recalc": types.SimpleNamespace(rollup=lambda *a: None),
     }

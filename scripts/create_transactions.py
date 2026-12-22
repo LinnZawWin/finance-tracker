@@ -9,9 +9,9 @@ One row per line, fields separated by "|" (spaces around them ignored, empty tra
     date | description | payee | amount | share | account | project | category | notes | original | claim
 
 - date: yyyy-mm-dd. amount: AUD, positive = Expense, negative = Income (saved positive). On a foreign rate account
-  (THB Cash, TAGTHAi, ...: a foreign Account Currency with a Last Rate) with an original amount in its currency, leave
-  amount empty (or "-" for Income) and the AUD is worked out at the account's exchange rate on that date (fx.py); a
-  typed amount that differs from it is reported, not changed.
+  (THB Cash, TAGTHAi, ...: a foreign Account Currency with a Last Rate) or a Wise <CCY> balance with an original amount in
+  its currency, leave amount empty (or "-" for Income) and the AUD is worked out from the account's exchanges, oldest
+  first (fx.py; Income at the latest exchange); a typed amount that differs is reported (reconcile.py corrects it).
 - share: empty or Mine, A, AA, P (Paid for Others). account: the Bank Account name or one of its Short Name
   aliases. project: the Finance Project name. category: the Finance Category name (required). Matching ignores case.
 - original: a foreign amount such as "CNY 100" (Original Amount and Original Currency; the AUD amount is needed unless
@@ -78,6 +78,10 @@ def main():
         if "r" not in cache:
             cache["r"] = fx.load()
         return cache["r"]
+    def batches():  # {account id: {name, code, cur, left: Batches}}: what is left of each exchange (first in, first out)
+        if "b" not in cache:
+            cache["b"] = fx.fifo()
+        return cache["b"]
     for n, line in enumerate(raw.splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -128,16 +132,27 @@ def main():
                     orig = (sc.currency_id(m.group(1).upper()), round(float(m.group(2).replace(",", "")), 2))
                 except Exception:
                     bad.append(f"currency '{m.group(1)}' not found")
-        # A foreign rate account (THB Cash, TAGTHAi): AUD = original / the account's exchange rate on that day
-        ra = rates().get(acct[0]) if acct and orig and day else None
-        if ra and orig[0] == ra["cur"]:
-            want, rate, src = fx.to_aud(ra, day, orig[1])
+        # A foreign cash account or Wise <CCY>: an expense uses up the account's exchanges, oldest first (fx.fifo);
+        # income is valued at the latest exchange. The rows of the file are taken in file order.
+        want = None
+        if acct and orig and day:
+            income = f["amount"] == "-" or (amount or 0) < 0
+            fa, ra = batches().get(acct[0]), rates().get(acct[0])
+            if fa and orig[0] == fa["cur"] and not income and fa["left"]:
+                want, src = fa["left"].take(orig[1]), "first in, first out"
+                short = -fa["left"].left()[0]
+                if short > 0:
+                    notes_.append(f"line {n}: {acct[1]} is {short:,.2f} {fa['code']} short (record the exchange or sync Wise, "
+                                  "then fx.py --fifo --apply); valued at its last batch's rate")
+            elif ra and orig[0] == ra["cur"]:
+                want, rate, src = fx.to_aud(ra, day, orig[1])
+        if want is not None:
             if auto:
-                amount = -want if f["amount"] == "-" else want
+                amount = -want if income else want
                 if want == 0:
-                    bad.append(f"{ra['code']} {orig[1]:g} rounds to AUD 0.00")
+                    bad.append(f"{f['original']} rounds to AUD 0.00")
             elif amount is not None and abs(abs(amount) - want) >= 0.005:
-                notes_.append(f"line {n}: AUD {abs(amount):.2f} typed, {want:.2f} at {acct[1]}'s rate {rate:.6g} ({src})")
+                notes_.append(f"line {n}: AUD {abs(amount):.2f} typed, {want:.2f} by {acct[1]}'s exchanges ({src})")
         elif auto and not bad:
             bad.append("no amount (only a foreign rate account with an original amount in its currency works it out)")
         claim = None
@@ -162,14 +177,16 @@ def main():
         start = dt.datetime.combine(day, dt.time(), TZ).astimezone(dt.timezone.utc)
         flt = (f"statecode eq 0 and lzw_transactiondate ge {start:%Y-%m-%dT%H:%M:%SZ} and "
                f"lzw_transactiondate lt {start + dt.timedelta(days=1):%Y-%m-%dT%H:%M:%SZ}")
-        existing[day] = dv.get_all("lzw_financetransactions?$select=lzw_name,lzw_amount,lzw_transactiondate,lzw_sourcerowid"
+        existing[day] = dv.get_all("lzw_financetransactions?$select=lzw_name,lzw_amount,lzw_originalamount,"
+                                   "_lzw_originalcurrency_value,lzw_transactiondate,lzw_sourcerowid"
                                    f"&$filter={flt}&$orderby=lzw_transactiondate asc")
     new, dups = [], []
     for r in rows:
         ex = existing[r["day"]]
         if any(e["lzw_sourcerowid"] == r["rid"] for e in ex) or any(
                 (e["lzw_name"] or "").strip().lower() == r["f"]["description"].lower()
-                and round(e["lzw_amount"] or 0, 2) == abs(r["amount"]) for e in ex):
+                and (round(e["lzw_amount"] or 0, 2) == abs(r["amount"]) or (r["orig"] and e["lzw_originalamount"] == r["orig"][1]
+                     and e["_lzw_originalcurrency_value"] == r["orig"][0])) for e in ex):
             dups.append(r)
         else:
             new.append(r)

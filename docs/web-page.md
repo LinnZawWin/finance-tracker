@@ -176,6 +176,8 @@ Finance Transactions. It has no build step and no dependencies.
   account for the currency is a Check problem and the row stays on plain Cash; an AUD
   estimate that rounds to 0.00 is flagged too. An account word is matched to an exact short name, then an exact name, and only then to a short name that contains it,
   so `Cash` is the Cash account and not CAD Cash (`CADCash`), which it picked from 10 to 12 Dec 2026.
+  The page's AUD is an estimate at the latest rate: `reconcile.py` replaces it with the first in, first out value
+  (owner, 2026-12-22; "Exchange rate of a foreign cash account" in `entering-notes.md`).
 - Bulk entry takes `Description [at Merchant] Amount [A|AA] [Account] [Project] [(Notes)]` lines (owner, 2026-12-02):
   text in brackets at the end of the line goes to Notes; the account is the single word after the amount (and after the
   share flag), matched exactly to one of its Short Names; the words after it are the project

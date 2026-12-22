@@ -205,11 +205,11 @@ Financial Account and Transaction Category (to the old MoneyManagement tables) w
 | `cash_exchange.py <date> <from> <amount> <to> <amount> [--notes ...] [--apply]` | A cash currency exchange as a paired "Converted to / from" line pair, no Finance Transaction (like a Wise conversion); sets the cash account's Last Rate (dry run by default; "Foreign cash" in `docs/entering-notes.md`) |
 | `cash_lines.py [--apply]` | Generate the cash lines (see "Cash lines"); `reconcile.py` runs it first, under the lock (dry run by default) |
 | `recalc.py` | Recalculate the rollup columns on demand |
-| `fx.py [account ...] [--check] [--sync [--apply]]` | Rate of a foreign cash account on a date (the latest exchange into it on or before it; "Exchange rate of a foreign cash account" in `docs/entering-notes.md`): history, `--check` lists FTs whose AUD differs (no writes), `--sync` sets Last Rate to the latest exchange (dry run by default). `create_transactions.py` uses it |
+| `fx.py [account ...] [--fifo [--apply]] [--sync [--apply]]` | Exchanges of the foreign cash accounts. `--fifo` revalues foreign cash and Wise `<CCY>` expenses, oldest exchange first ("Exchange rate of a foreign cash account" in `docs/entering-notes.md`; holds the lock and updates the cash lines; `reconcile.py` runs it first); `--sync` sets Last Rate to the latest exchange. Dry run by default |
 | `balance.py [short name ...] [--days N]` | Current balance of accounts (default Wise) worked out like the web page's Balances, plus the open Planned Transactions paid from them in the next N days (no writes; the Wise top-up check in `docs/planned-transactions.md`) |
 
-Offline tests in `tests/` (`python -m unittest discover tests`, no sign-in): `reconcile.py` dry runs on stub data and
-`statement_compare.compare()` on pending rows. Run them after changing either.
+Offline tests in `tests/` (`python -m unittest discover tests`, no sign-in): `reconcile.py` dry runs on stub data,
+`statement_compare.compare()` on pending rows and the first in, first out rule of `fx.py`. Run them after changing any of these.
 
 The five formula columns (Unallocated Amount, Actual Cost, Partner Share, My Cost, Net Cost) are Power Fx
 **Formula** columns, created by `build_formulas.py` (Decimal, 2 places, formulas in `spec.py`). Do not create

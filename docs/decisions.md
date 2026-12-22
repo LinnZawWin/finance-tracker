@@ -1189,3 +1189,18 @@ no gap report when a period ends on the month's last business day and the next s
 - Limits: needs a session with the Wise connector on; the connector reaches back 90 days; it has no interest, so a
   few cents' difference is still reported and waits for the owner.
 
+## 2026-12-22: Foreign spends valued by first in, first out
+
+- Owner, 2026-12-22: use up the cash of one exchange at its rate before the next rate, with a mixed rate for a spend across
+  two, so the AUD of the THB cash expenses equals the AUD exchanged; recalculate the trip's THB cash from the start. Then:
+  the same for future expenses in any foreign cash, and in foreign currency held in Wise (a conversion or a merchant
+  refund). This replaces the latest-rate rule of 2026-12-17.
+- Exact tally: each AUD is the difference of two rounded running totals, not foreign / rate rounded, because rounding each
+  spend leaves cents over. The cost is that equal amounts can differ by a cent.
+- The wristband was revalued too: THB 2,360 of the cash went through it, so without it the cash would not tally.
+  Its AUD balance was 1.57 at THB 0 before, 0.00 after.
+- Other accounts start with transactions created after the owner's message; their old expenses keep their AUD.
+- A Wise foreign balance is read from its lines. A refund has no AUD of its own, so it takes the rate of the purchase it
+  refunds (as the owner chose for the Bali hotel). A conversion from another foreign currency uses the currency's exchange
+  rate. Actual Amount still converts at the platform rate; the FT is set Reconciled anyway, as before.
+- The web page keeps its latest-rate estimate rather than a second copy of the rule; `reconcile.py` corrects it.

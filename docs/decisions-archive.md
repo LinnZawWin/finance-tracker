@@ -1052,8 +1052,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Last Rate 21.75). Cash AUD 951.48, THB Cash THB 4,906.
 - 21 and 22 Dec batch (owner, Thailand EDC Trip, A; 5 FTs): Wise: Massage 53.84 (Shana Massage and Spa, THB 1,184.50),
   Taxi from Airbnb to Beach Restaurant 16.30 (THB 359, line "2C2P", so Payee Bolt; the owner's note said Grab 17.21, but
-  Wise shows that Grab payment, THB 379, as cancelled; to be confirmed by the owner), 22 Dec Taxi from Airbnb to Rassada
+  Wise shows that Grab payment, THB 379, as cancelled; the owner confirmed Bolt 16.30), 22 Dec Taxi from Airbnb to Rassada
   Pier 17.66 (Bolt, THB 389, line "2C2P"). THB Cash: Dinner Thai THB 2,000 = 91.95 (Emmy Restaurant & Thai BBQ), Ferry
-  Rassada Pier to Phi Phi (Tonsai Pier) THB 1,300 = 59.77 (Public Transport, no Payee yet). 3 pending connector lines
-  linked (the 16.30 one needed `--include-possible`). Wise 110.10 against an available 110.39 (0.29 short, possibly
-  December interest: 0.51 entered so far, not added until the owner checks the app); THB Cash THB 1,606.
+  Rassada Pier to Phi Phi (Tonsai Pier) THB 1,300 = 59.77 (Public Transport, Payee Chao Koh Group). 3 pending connector lines
+  linked (the 16.30 one needed `--include-possible`). Wise 110.10 against an available 110.39 (0.29 short: the
+  owner read December interest 0.80 in the app, so a sixth "Wise Interest December" line and FT 0.29 dated 22 Dec,
+  linked; Wise 110.39, equal to the available balance); THB Cash THB 1,606.

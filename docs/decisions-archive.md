@@ -1058,3 +1058,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   linked (the 16.30 one needed `--include-possible`). Wise 110.10 against an available 110.39 (0.29 short: the
   owner read December interest 0.80 in the app, so a sixth "Wise Interest December" line and FT 0.29 dated 22 Dec,
   linked; Wise 110.39, equal to the available balance); THB Cash THB 1,606.
+- 22 Dec second batch (owner, Thailand EDC Trip, A; 3 FTs): THB Cash: Ferry from Phi Phi to Krabi THB 1,100 = 50.57 (Chao
+  Koh Travel Centre, Public Transport), Phi Phi Entry Fees x2 THB 40 in total = 1.84 (Payee Phi Phi Islands,
+  Activities/Attractions). Wise: Cold Drinks and Cigarette 13.59 (7-Eleven, THB 299, Food and Soft Drinks), its pending
+  connector line linked. Wise 96.80 = available; THB Cash THB 466.

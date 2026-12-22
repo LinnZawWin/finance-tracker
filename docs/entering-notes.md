@@ -16,7 +16,7 @@ Enter notes in two steps, so no creation code is written per batch:
    ```
 
    Amount is AUD, negative = Income; on a foreign cash account (THB Cash, TAGTHAi, ...) with an Original in its
-   currency, leave it empty (`-` for Income) and the script works it out ("Exchange rate of a foreign cash account"). Share: empty (Mine), A, AA or P (Paid for Others). Account: the Bank Account
+   currency (also on a Wise `<CCY>` balance), leave it empty (`-` for Income) and the script works it out ("Exchange rate of a foreign cash account"). Share: empty (Mine), A, AA or P (Paid for Others). Account: the Bank Account
    name or a Short Name alias. Original: a foreign amount (`CNY 200`) for Original Amount / Currency. Claim: `Employer` or `Tax`, with the part to claim when
    it is not all of it (`Employer 262.50`): Claim Type, Claim Status Pending, Claim Amount (see "Claims" in the reconciliation file).
 2. `python scripts/create_transactions.py <file>` (dry run: counts, duplicates and problems), then `--apply`.
@@ -44,8 +44,8 @@ row needs checking.
 - **TAGTHAi Easy Pay** (`TAGTHAi`, added 2026-12-16): the KBank tourist e-wallet in the TAGTHAi app, Account Type Other,
   Account Currency THB, Statements Imported No, Account Number = the wallet ID. It is topped up only with cash at a KBank
   booth, so it works like a foreign cash account: a top-up from AUD cash is a `cash_exchange.py` pair (no Finance
-  Transaction) that sets its Last Rate, and a spend is an FT Paid From `TAGTHAi` with the THB as Original Amount, valued
-  at Last Rate (the web page does this for `TAGTHAi` with a THB amount). `cash_lines.py` generates its lines. Initial
+  Transaction) that sets its Last Rate, and a spend is an FT Paid From `TAGTHAi` with the THB as Original Amount, valued first in, first out
+  (the web page estimates it at the latest rate). `cash_lines.py` generates its lines. Initial
   top-up 16 Dec 2026 19:58 Thailand time: AUD 20.00 cash = THB 394.80, fee 0 (Last Rate 19.74).
 - **EDC 2026 Wristband** (`EDC`, added 2026-12-18): the EDC Thailand festival's cashless wristband, set up like TAGTHAi
   (Account Type Other, Account Currency THB, no statements, `cash_lines.py` lines). It is topped up by Wise card at the
@@ -56,29 +56,32 @@ row needs checking.
   Reference `TOPUP-<Wise reference>`, Notes "Top-up THB 3000 with 90 for card surcharge"), paired with the Wise card line
   as each other's Transfer Counterpart. The surcharge stays in the account's rate, not a separate fee.
   A top-up with THB cash (19 Dec 2026, THB 2,000) is the same kind of pair between THB Cash ("Top-up to EDC 2026
-  Wristband", statement "THB Cash - Conversions") and EDC ("Top-up from THB Cash"), AUD at THB Cash's rate, no FT (also THB 160 and 200 on 20 Dec). The festival ended with the wristband
+  Wristband", statement "THB Cash - Conversions") and EDC ("Top-up from THB Cash"), AUD by THB Cash's batches (91.86), no FT (also THB 160 and 200 on 20 Dec). The festival ended with the wristband
   at THB 0, so the account was deactivated on 2026-12-21 (owner: keep it out of the account pickers); `cash_lines.py`
-  still reads inactive accounts, so its lines stay. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63 (rate 21.332575) and AUD 140.60
-  (21.337127); the rows before the second top-up were entered at the first rate (`fx.py --check` takes the day's last
-  exchange, so it may list them a cent apart).
+  still reads inactive accounts, so its lines stay. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63
+  and AUD 140.60. Its spends are valued by first in, first out like THB Cash.
 - **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC` or
   `THBCash` is in THB, not AUD (leave Amount empty and put it in Original).
-- **Exchange rate of a foreign cash account** (owner, 2026-12-17): every Finance Transaction Paid From a foreign cash
-  account (any active Bank Account with a foreign Account Currency and a Last Rate: the `<CCY> Cash` accounts and
-  TAGTHAi) is valued at the rate of the **latest exchange into that account dated on or before the transaction**,
-  AUD = foreign amount / rate, rounded to cents. An exchange is a "Converted from AUD" line (`cash_exchange.py`) or a
-  Transfer into the account from an AUD account with Original Currency = its currency (the 17 Dec 2026 Wise ATM
-  withdrawal); a Transfer whose AUD is already the foreign amount at the rate in use (a friend paying back in cash) sets
-  no new rate. With no exchange on or before the date: Last Rate (when dated on or before it, or undated), else the
-  earliest exchange. `scripts/fx.py` holds the rule: `create_transactions.py` works the AUD out when the amount is left
-  empty and reports a typed amount that differs, the web page uses the same rule for the line's date, `fx.py --check`
-  lists transactions that differ and `fx.py --sync --apply` sets Last Rate / Last Rate Date to the latest exchange (run
-  it after entering a Transfer into a cash account by hand). Wise `<CCY>` balances and ANZ NZ Go have no Last Rate: their
-  spends stay at the platform rate (Reconciliation rule 5), because their lines are in that currency and the rollup
-  converts at the platform rate. Checked on 2026-12-17: 27 transactions, all match except "Leftover IDR from Previous
-  Trips" (10 Dec, AUD 0.08; the rule gives 0.09 because the first IDR exchange is 12 Dec), left as is.
+- **Exchange rate of a foreign cash account: first in, first out** (owner, 2026-12-22; replaces the latest-rate rule of
+  2026-12-17): each amount put into a foreign account is a batch with its own AUD. Expenses use up the oldest batch at
+  its rate before the next one; an expense across two batches is part at each rate. The AUD of the expenses then adds up
+  to exactly the AUD exchanged (equal amounts may differ by a cent, and that is right: do not "fix" it).
+  - It covers every foreign cash account (`<CCY> Cash`, TAGTHAi, the EDC wristband) and **every Wise `<CCY>` balance**
+    (owner, 2026-12-22): a conversion from AUD or money added from AUD is a batch at its AUD; a merchant refund kept in the
+    foreign currency is a batch at the rate of the purchase it refunds (else the currency's exchange rate). A Wise card spend
+    charged from the AUD balance keeps the AUD Wise charged. ANZ NZ Go is not covered (platform rate).
+  - THB Cash and the wristband were revalued from their first day (17 Dec 2026). On every other account only Finance
+    Transactions created since the rule (`SINCE` in `fx.py`) are valued this way; older ones keep their AUD.
+  - `create_transactions.py` works the AUD out when the amount is left empty (file order), and says when the account is
+    short: then record the exchange or sync Wise and run `python scripts/fx.py --fifo --apply` (dry run without
+    `--apply`). `reconcile.py` runs the same step first, so an entry made late or on the web page (which still
+    estimates at the latest rate) is corrected at the next reconciliation, and later expenses may move a cent or more.
+  - Only Expenses and top-ups between two foreign accounts are revalued. Transfers to other accounts and split bills are
+    listed as "NOT changed" for the owner. Income (leftover cash) is valued at the latest exchange.
+  - `fx.py [account]` lists the exchanges; `fx.py --sync --apply` sets Last Rate / Last Rate Date to the latest one (run it
+    after entering a Transfer into a cash account by hand). Last Rate only gives the approximate AUD of a balance.
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
-  **Last Rate Date**: the latest exchange (above). A cash spend: Amount (AUD) = foreign amount / the rate, rounded to cents; Original
+  **Last Rate Date**: the latest exchange (above). A cash spend: Amount (AUD) by first in, first out (above); Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange
   rate details in Notes** (owner, 2026-12-13: not the rate, the Last Rate, nor how the AUD was worked out; the Original
   Amount and the account say it), and no note on which balance paid (owner, 2026-12-13: "Paid from the Wise IDR
@@ -91,7 +94,7 @@ row needs checking.
   "<account> - Conversions", Bank Category Conversion, Source Screenshot so `cash_lines.py` leaves them, Status Transfer,
   each other's counterpart, Bank Reference `CONV-...`; Amount = the AUD, Original Amount = the notes received, signed
   like Amount) and sets the cash account's Last Rate. The 12 Dec 2026 AUD 150 = IDR 1,714,000 exchange was moved to this
-  form (its Transfer FT deactivated). Convert by the account used (owner,
+  form (its Transfer FT deactivated). Until the first in, first out rule, IDR was converted by the account used (owner,
   2026-12-12): an IDR spend Paid From IDR Cash at its Last Rate (11426.666667), one paid from the Wise IDR balance (Paid From
   "Wise IDR", holding the Bali hotel refund) at the Wise IDR rate 12043.569611 (the Bali hotel charge); its Wise line is in
   IDR, so the AUD stays at that rate. Cash a friend pays back is valued at Last Rate, not at the bill.

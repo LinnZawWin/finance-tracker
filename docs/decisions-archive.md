@@ -1070,3 +1070,14 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Fried Chicken Skin THB 55 = 2.55 (Food and Soft Drinks), Taxi Boat from Pier to Long Beach and back THB 200 = 9.28 each
   (Taxi); no Payee on these four, none given. Wise: Beer 9.49 (7-Eleven, THB 209, Alcohol), its pending connector line
   linked (needed `--include-possible`). Wise 87.31 = available; THB Cash THB 4,301.
+- 22 Dec, THB cash recalculated by first in, first out (owner; `fx.py --fifo --apply`): 10 FTs and the THB 2,000 wristband
+  top-up on THB Cash, 9 FTs on EDC 2026 Wristband. THB amounts unchanged. AUD before -> after:
+  17 Dec Tip for Canoe Paddler THB 200: 9.24 -> 9.25; 17 Dec Cannabis Edibles Gummy Zaza Asia Blueber THB 360: 16.64
+  -> 16.63; 19 Dec Hair Colour Extension THB 1,000: 45.77 -> 46.21; 19 Dec Top-up to EDC 2026 Wristband THB 2,000:
+  91.53 -> 91.86; 21 Dec Dinner Thai THB 2,000: 91.95 -> 91.84; 22 Dec Ferry from Phi Phi to Krabi THB 1,100: 50.57 ->
+  50.58; 22 Dec Phi Phi Entry Fees x2 THB 40: 1.84 -> 1.83; 22 Dec Curry Puff Chicken THB 20: 0.93 -> 0.92; 22 Dec
+  Snacks Fried Chicken Skin THB 55: 2.55 -> 2.53; 22 Dec Taxi Boat from Pier to Long Beach THB 200: 9.28 -> 9.20; 22
+  Dec Taxi Boat from Long Beach to Pier THB 200: 9.28 -> 9.20; 18 Dec Water THB 60: 2.81 -> 2.82; 18 Dec Water x2 THB
+  120: 5.63 -> 5.62; 18 Dec Water x3 THB 180: 8.44 -> 8.43; 19 Dec Water x2 THB 120: 5.49 -> 5.63; 19 Dec Beer x5 and
+  Water x3 THB 980: 44.85 -> 45.93; 19 Dec Dinner THB 860: 39.36 -> 39.81; 19 Dec Water x3 THB 180: 8.24 -> 8.27; 19
+  Dec Beer x5 and Water x3 (second round) THB 980: 44.85 -> 45.01; 20 Dec Dinner Spaghetti THB 300: 13.73 -> 13.78.

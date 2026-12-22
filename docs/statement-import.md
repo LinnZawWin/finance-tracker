@@ -346,6 +346,8 @@ statement, covering every balance:
      pending; declined and cancelled ones and card checks are skipped. A typed top-up without a reference is posted by
      the connector's line (same date, amount and description) and gets its reference. Anything that may touch a
      foreign balance (a refund in another currency, a conversion, a transfer out) is reported, not written.
+     `visibleOn` can be hours ahead on a pending payment (22 Dec 2026), so `--after` may skip newer ones: check that every
+     payment not yet imported (by Wise ID) is in the output, else pass only the new activities without `--after`.
   3. Reconcile as usual, then tally: `balance.py Wise` must equal `availableAmount` (Wise's available balance is after
      the holds, and the pending lines are counted). A difference of a few cents is interest not entered yet: report the
      month's Interest lines in Dataverse and the difference, and create the line only after the owner checks the app.

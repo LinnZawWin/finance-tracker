@@ -1089,7 +1089,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   `--after` would have skipped two new payments: the file held only the new activities, without `--after`.
 - 22 Dec, EDC split app group settled (owner): both friends waived what I owed (THB 819 and 467), no money moved. Lunch Thai
   46.05 -> 8.79 (THB 193), 19 Dec Beer x4 29.12 -> 20.28 (THB 435.29), 20 Dec Beer x4 and Water x3 37.31 -> 25.99
-  (THB 557.71). The taxis of 18 and 19 Dec (13.99, 3.57) and the 18 Dec Beer x5 Bucket (0.00) keep their amounts; the
+  (THB 557.71). The taxis of 18 and 19 Dec (13.99, 3.57) and the 18 Dec Beer x5 Bucket (0.00, see below) keep their amounts; the
   55.06 owed to me on them is the offset. All six set Reconciled by hand; total 72.62 = what I paid.
   Beer x10 Pack THB 1,600 (75.00) and Beer x5 Bucket THB 800 (37.50) on 18 Dec are two purchases (owner), so both stay.
+  Then (owner) the friend's THB 800 moved from the bucket to the pack, which was the shared one: pack Amount 75.00 -> 37.50
+  (Notes "75.00 - ...", Reconciled by hand), bucket 0.00 -> 37.50 and Share Type back to A. Totals unchanged.
   Nobody else owes or is owed on the trip.

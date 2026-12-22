@@ -1062,3 +1062,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Koh Travel Centre, Public Transport), Phi Phi Entry Fees x2 THB 40 in total = 1.84 (Payee Phi Phi Islands,
   Activities/Attractions). Wise: Cold Drinks and Cigarette 13.59 (7-Eleven, THB 299, Food and Soft Drinks), its pending
   connector line linked. Wise 96.80 = available; THB Cash THB 466.
+- 22 Dec evening (owner, Thailand EDC Trip): AUD 200 cash exchanged for THB 4,310 (`cash_exchange.py`, no FT; THB Cash
+  Last Rate 21.55). The three THB Cash spends entered earlier on 22 Dec (THB 1,300, 1,100 and 40) were before this
+  exchange, so they keep the 21.75 rate although `fx.py --check` takes the day's last exchange and may list them.
+  Cash AUD 751.48, THB Cash THB 4,776.

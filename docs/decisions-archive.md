@@ -1081,9 +1081,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   120: 5.63 -> 5.62; 18 Dec Water x3 THB 180: 8.44 -> 8.43; 19 Dec Water x2 THB 120: 5.49 -> 5.63; 19 Dec Beer x5 and
   Water x3 THB 980: 44.85 -> 45.93; 19 Dec Dinner THB 860: 39.36 -> 39.81; 19 Dec Water x3 THB 180: 8.24 -> 8.27; 19
   Dec Beer x5 and Water x3 (second round) THB 980: 44.85 -> 45.01; 20 Dec Dinner Spaghetti THB 300: 13.73 -> 13.78.
-- 22 Dec fourth batch (owner, Thailand EDC Trip, A; 5 FTs): Wise: Cake Opera 8.00 (Tonsai Seafood Restaurant, THB 176),
+- 22 Dec fourth batch (owner, Thailand EDC Trip, A unless noted; 5 FTs): Wise: Cake Opera 8.00 (AA, Tonsai Seafood Restaurant, THB 176),
   Dinner Pizza 36.06 (Atom Resto Phi Phi, THB 794), Cold Drinks 10.00 (7-Eleven, THB 220), 3 pending connector lines
-  linked. THB Cash: Thai Tea Large THB 55 = 2.55, T-shirts Phi Phi Island x2 same pattern THB 540 in total = 25.06
+  linked. THB Cash: Thai Tea Large THB 55 = 2.55 (Mine), T-shirts Phi Phi Island x2 same pattern THB 540 in total = 25.06
   (Shopping); no Payee on these two, none given. Wise 33.25 = available; THB Cash THB 3,706 = AUD 171.97.
   The connector's `visibleOn` is not in payment order (a pending 7-Eleven charge showed a time hours ahead), so
   `--after` would have skipped two new payments: the file held only the new activities, without `--after`.

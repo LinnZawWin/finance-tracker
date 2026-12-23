@@ -1095,3 +1095,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Then (owner) the friend's THB 800 moved from the bucket to the pack, which was the shared one: pack Amount 75.00 -> 37.50
   (Notes "75.00 - ...", Reconciled by hand), bucket 0.00 -> 37.50 and Share Type back to A. Totals unchanged.
   Nobody else owes or is owed on the trip.
+- 22 and 23 Dec batch (owner, Thailand EDC Trip, A; 2 FTs, THB Cash): 22 Dec Lost Coin THB 1 = 0.04 (Other Expense, no Payee),
+  23 Dec Tips for Porter at Phi Phi Banyan Villa THB 100 = 4.64 (Travel, Payee Porter). Both Reconciled by their cash
+  lines. THB Cash THB 3,605 = AUD 167.29.

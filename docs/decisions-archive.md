@@ -1098,3 +1098,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 22 and 23 Dec batch (owner, Thailand EDC Trip, A; 2 FTs, THB Cash): 22 Dec Lost Coin THB 1 = 0.04 (Other Expense, no Payee),
   23 Dec Tips for Porter at Phi Phi Banyan Villa THB 100 = 4.64 (Travel, Payee Porter). Both Reconciled by their cash
   lines. THB Cash THB 3,605 = AUD 167.29.
+- 23 Dec batch (owner, Thailand EDC Trip, A; 4 FTs, Wise): Taxi from Klong Jilad Pier to Krabi Airport 13.58 (Grab, THB 299),
+  Lunch Thai 30.17 (Imm Rice and Noodle, THB 664.65), Travel Pass 1.36 (Grab, THB 30, Subscriptions like DiDi Pass), Taxi
+  from Chiang Mai Airport to Hotel 6.51 (Bolt, THB 143). Original amounts from the Wise connector; its 4 pending lines
+  linked and the 100.00 top-up of 23 Dec typed (Flex line not imported yet). Wise 81.63 against 81.66 available: 0.03 is
+  probably interest, not entered until the owner checks the app.

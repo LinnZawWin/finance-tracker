@@ -1110,6 +1110,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Hotel 2.04 (Grab, THB 45), 24 Dec Cold Drinks 9.18 (7-Eleven, THB 202), Taxi from Hotel to Bar 3.05 (THB 67, Payee Grab from the
   Wise line), Taxi from Bar to Hotel 3.41 (Bolt, THB 75), Breakfast and Cold Drinks and Cigarette 9.12 (7-Eleven, THB 201). Their
   5 pending connector lines linked, and the 1,000.00 top-up of 24 Dec typed (Flex line not imported yet). Wise 1,054.83 against
-  1,054.88 available: 0.05 is probably interest, not entered until the owner checks the app. THB Cash THB 2,660 = AUD 123.43.
+  1,054.88 available: the owner then read December interest 0.85 in the app, so a seventh "Wise Interest December" line and
+  FT 0.05 dated 24 Dec, linked; Wise 1,054.88, equal to the available balance. THB Cash THB 2,660 = AUD 123.43.
   The 2.04 Grab trip was repriced from THB 45 to 37 (the FT's `CC:` note), but Wise still held THB 45: when the line
   changes, update the FT's Amount and Original Amount and replace the note.

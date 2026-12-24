@@ -1211,3 +1211,11 @@ no gap report when a period ends on the month's last business day and the next s
   to their full cost. The total is the same (what left my accounts) and each category still shows what was consumed.
 - The remainder is valued at the AUD the offset shares cost me, not at the friend's bill rate, so the total tallies exactly
   (the bill rates would leave it A$1.09 short).
+
+## 2026-12-24: Foreign ATM withdrawals no longer reach AUD Cash
+
+- `cash_lines.py` matched "Cash withdrawal" in a Wise line's name (THB 3,000, AUD 150.18, 17 Dec) and generated an AUD Cash
+  line as well as the THB Cash one, so AUD Cash was 150.18 too high (751.48). Bank lines in a foreign currency are now
+  skipped. On the owner's approval the line was removed (by the script's own clean-up); AUD Cash is 601.30.
+- Removing a generated cash line now reopens its counterpart only when that line's Status is Transfer: the Wise line is
+  matched to its Transfer and ATM Fee transactions and has to stay Matched.

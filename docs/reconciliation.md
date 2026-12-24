@@ -85,6 +85,9 @@ other Account Type Other account in a foreign currency (the cash-only wallet "TA
 - **Withdrawals and deposits** on bank lines ("ANZ ATM", "NON-ANZ ATM", "... WITHDRAWAL", "CASH DEPOSIT"):
   a Cash line with the opposite amount, Bank Reference `BL-<bank line id>`, both lines Status Transfer and
   each other's counterpart. "VISA DEBIT DEPOSIT" is a card refund, not cash.
+  AUD only: a withdrawal in a foreign currency (the bank line has a non-AUD Original Currency, or its account is a
+  foreign one, such as a Wise card ATM withdrawal in THB) gets no AUD Cash line; its Transfer transaction puts it in
+  "<CUR> Cash" (since 2026-12-24).
 - **AUD Cash balance check** (owner, 2026-12-10): counted AUD 1,271.30 after a 1,000.00 ATM withdrawal from Everyday.
   The Expense "Cash Balance Adjustment" (Other Expense, Cash, 10 Dec, 1,583.40) brings the cash lines to that. The
   withdrawal came in with the Everyday Transaction List of 1 to 11 Dec (imported 2026-12-12), dated 11 Dec ("NON-ANZ

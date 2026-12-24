@@ -1103,3 +1103,13 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   from Chiang Mai Airport to Hotel 6.51 (Bolt, THB 143). Original amounts from the Wise connector; its 4 pending lines
   linked and the 100.00 top-up of 23 Dec typed (Flex line not imported yet). Wise 81.63 against 81.66 available: 0.03 is
   probably interest, not entered until the owner checks the app.
+- 23 and 24 Dec batch (owner, Thailand EDC Trip, A; 14 FTs): THB Cash, first in, first out: 23 Dec at Memories of Chiang Mai: Pork
+  Stick THB 100 = 4.64, Pork Sticky Rice 50 = 2.33, Nangyi Thote 75 = 3.48, Mont Lin Ma Yar 50 = 2.32, Water x3 45 = 2.08,
+  Beer x3 250 = 11.60 (Alcohol), Water x2 30 = 1.40; 24 Dec Beer Jug 300 = 13.92 (Alcohol, Payee "Stall near The Camellia Cafe &
+  Music Bar"), Breakfast Boat Noodle 45 = 2.09 (Ayutthaya Boat Noodles). Wise: 23 Dec Taxi from Memories of Chiang Mai to
+  Hotel 2.04 (Grab, THB 45), 24 Dec Cold Drinks 9.18 (7-Eleven, THB 202), Taxi from Hotel to Bar 3.05 (THB 67, Payee Grab from the
+  Wise line), Taxi from Bar to Hotel 3.41 (Bolt, THB 75), Breakfast and Cold Drinks and Cigarette 9.12 (7-Eleven, THB 201). Their
+  5 pending connector lines linked, and the 1,000.00 top-up of 24 Dec typed (Flex line not imported yet). Wise 1,054.83 against
+  1,054.88 available: 0.05 is probably interest, not entered until the owner checks the app. THB Cash THB 2,660 = AUD 123.43.
+  The 2.04 Grab trip was repriced from THB 45 to 37 (the FT's `CC:` note), but Wise still held THB 45: when the line
+  changes, update the FT's Amount and Original Amount and replace the note.

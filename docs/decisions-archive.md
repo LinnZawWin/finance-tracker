@@ -1121,3 +1121,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Resort, Accommodation, A, THB Cash, 23.21). First in, first out then moved three 23 Dec rows by a cent: Pork Sticky Rice 2.32,
   Water x3 2.09, Water x2 1.39. THB Cash THB 2,160 = AUD 100.23. The owner will ask at checkout for the bank statement line
   that cancels the deposit: until then do not create it.
+- 24 Dec second batch (owner, Thailand EDC Trip, A; 11 FTs): Wise: Lunch Chicken Rice 4.77 (The Baristro, THB 105; the note said
+  4.78, Wise charged 4.77), Taxi from Hotel to Jing Jai Market 4.51 (Bolt, THB 99), Taxi from Jing Jai Market to Meat Man 3.23
+  (Grab, THB 71), Dinner 119.14 (Meat Man, THB 2,620), Vape RELX Ace Watermelon 22.14 (Relax Studio Galaxy Diamond St, THB
+  487.60, Smoking), Taxi from Meat Man to RAI Bistro 2.95 (Grab, THB 65), Alcoholic Drinks 12.87 (7-Eleven, THB 283), Taxi from
+  RAI Bistro to Hotel 4.28 (Grab, THB 94); their 8 pending connector lines linked. THB Cash: Alcoholic Drinks THB 449 = 20.83 (RAI Bistro),
+  Vape Delivery THB 60 = 2.79 (Smoking, no Payee given), Pickup Cash THB 3 = 0.14 (Income, Other Income, read as coins picked
+  up, the opposite of "Lost Coin"). Wise 880.99 = available; THB Cash THB 1,654 = AUD 76.75. The 23 Dec Grab trip was still
+  held at THB 45.

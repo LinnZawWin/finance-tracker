@@ -1114,3 +1114,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   FT 0.05 dated 1 Dec (the 1st-of-month rule), linked; Wise 1,054.88, equal to the available balance. THB Cash THB 2,660 = AUD 123.43.
   The 2.04 Grab trip was repriced from THB 45 to 37 (the FT's `CC:` note), but Wise still held THB 45: when the line
   changes, update the FT's Amount and Original Amount and replace the note.
+- 24 Dec: the "Wise Interest December" lines and FTs of 0.04 (18 Dec), 0.17 (21 Dec) and 0.29 (22 Dec) moved to 1 Dec (the
+  1st-of-month rule); 0.18 (15 Dec) and 0.11 (16 Dec) keep the dates the owner chose. December 0.85, Wise 1,054.88 unchanged.

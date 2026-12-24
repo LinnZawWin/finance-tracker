@@ -15,7 +15,9 @@ other Account Type Other account in a foreign currency (a cash-only wallet such 
   Reconciled when its Reconciliation Difference is 0. Transfer lines are Status Transfer, not matched (the
   other side is already a bank line), with Transfer Counterpart when that side has exactly one line.
 - Cash withdrawals and deposits on bank lines (ANZ ATM, NON-ANZ ATM, ... WITHDRAWAL, CASH DEPOSIT): a cash line
-  with the opposite amount, Bank Reference "BL-<bank line id>", and both lines paired as Status Transfer.
+  with the opposite amount, Bank Reference "BL-<bank line id>", and both lines paired as Status Transfer. AUD only: a
+  withdrawal in a foreign currency (Original Currency, or a foreign account) is not AUD cash; its Transfer transaction
+  puts it in "<CUR> Cash".
 - A transaction that changed updates its line and match; one that was deleted or deactivated loses its line.
 """
 import datetime as dt
@@ -48,6 +50,7 @@ def local_day(s):
 def run(apply, verbose=False):
     accts = dv.get_all("lzw_bankaccounts?$select=lzw_name,lzw_accounttype,_lzw_accountcurrency_value")
     name = {a["lzw_bankaccountid"]: a["lzw_name"] for a in accts}
+    currency = {a["lzw_bankaccountid"]: a["_lzw_accountcurrency_value"] for a in accts}
     aud = sc.currency_id("AUD")
     cash = {a["lzw_bankaccountid"]: a for a in accts if a["lzw_name"] == "Cash" or a["lzw_name"].endswith(" Cash")
             or (a.get("lzw_accounttype") == OTHER_TYPE and a["_lzw_accountcurrency_value"] not in (None, aud))}
@@ -106,13 +109,16 @@ def run(apply, verbose=False):
     aud_cash = next((c for c, a in cash.items() if a["lzw_name"] == "Cash"), None)
     if aud_cash:
         for l in dv.get_all("lzw_bankstatementlines?$select=lzw_name,lzw_transactiondate,lzw_amount,"
-                            "_lzw_bankaccount_value,lzw_status&$filter=statecode eq 0 and lzw_source ne "
+                            "_lzw_bankaccount_value,_lzw_originalcurrency_value,lzw_status"
+                            "&$filter=statecode eq 0 and lzw_source ne "
                             f"{GENERATED} and (contains(lzw_name,'ATM') or contains(lzw_name,'WITHDRAWAL') or "
                             "contains(lzw_name,'DEPOSIT'))"):
             d = l["lzw_name"] or ""
             if l["_lzw_bankaccount_value"] in cash or not ((WITHDRAWAL.search(d) and l["lzw_amount"] < 0)
                                                           or (DEPOSIT.search(d) and l["lzw_amount"] > 0)):
                 continue
+            if any(c not in (None, aud) for c in (l["_lzw_originalcurrency_value"], currency[l["_lzw_bankaccount_value"]])):
+                continue  # foreign cash: not AUD Cash
             ref = f"BL-{l['lzw_bankstatementlineid']}"
             kind = "Cash withdrawal" if l["lzw_amount"] < 0 else "Cash deposit"
             wanted[ref] = dict(line={"date": l["lzw_transactiondate"], "amount": -l["lzw_amount"],
@@ -191,7 +197,9 @@ def run(apply, verbose=False):
         if old["_lzw_transfercounterpart_value"]:
             cp = old["_lzw_transfercounterpart_value"]
             dv.call("DELETE", f"lzw_bankstatementlines({cp})/lzw_TransferCounterpart/$ref")
-            dv.patch(f"lzw_bankstatementlines({cp})", {"lzw_status": UNMATCHED})
+            # a bank line matched to its own transactions stays Matched; only one that was just the transfer pair reopens
+            if dv.get(f"lzw_bankstatementlines({cp})?$select=lzw_status")["lzw_status"] == TRANSFER:
+                dv.patch(f"lzw_bankstatementlines({cp})", {"lzw_status": UNMATCHED})
         dv.call("DELETE", f"lzw_bankstatementlines({lid})")
         removed += 1
     for tid in touched_fts:

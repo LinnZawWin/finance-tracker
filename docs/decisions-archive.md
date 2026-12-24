@@ -1116,3 +1116,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   changes, update the FT's Amount and Original Amount and replace the note.
 - 24 Dec: the "Wise Interest December" lines and FTs of 0.04 (18 Dec), 0.17 (21 Dec) and 0.29 (22 Dec) moved to 1 Dec (the
   1st-of-month rule); 0.18 (15 Dec) and 0.11 (16 Dec) keep the dates the owner chose. December 0.85, Wise 1,054.88 unchanged.
+- 24 Dec THB cash count (owner): THB 2,160 held against 2,660 recorded. The missing THB 500 is the refundable hotel deposit
+  in Chiang Mai: FT "Hotel Deposit Chiang Mai" (23 Dec, ordered before the Memories of Chiang Mai rows, B2 Suthep Night Market Premier
+  Resort, Accommodation, A, THB Cash, 23.21). First in, first out then moved three 23 Dec rows by a cent: Pork Sticky Rice 2.32,
+  Water x3 2.09, Water x2 1.39. THB Cash THB 2,160 = AUD 100.23. The owner will ask at checkout for the bank statement line
+  that cancels the deposit: until then do not create it.

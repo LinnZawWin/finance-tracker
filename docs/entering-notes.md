@@ -149,7 +149,7 @@ when a keyword and a rule below disagree, the rule below wins for Claude's entri
 | Moving house: van or truck rental, removalists (owner, 2026-11-26) | Moving & Relocation |
 | eBike or scooter rental (Lime, ARIO, Hello Bike) | Transport |
 | Fuel | Fuel (Transport) |
-| Taxi, DiDi, Uber (not Uber Eats) | Rideshare and Taxi (Transport) |
+| Taxi, DiDi, Uber (not Uber Eats) | Taxi (Transport) |
 | Train, metro, commute, Translink | Public Transport (Transport) |
 | Pokies, casino, betting (win or loss) | Gambling (Category Type Both) |
 | KiwiSaver or other retirement / investment contributions, a voluntary super contribution (its AustralianSuper line is Ignored, see "AustralianSuper and payslips" in `statement-import.md`) | Investment (added 2026-11-24) |

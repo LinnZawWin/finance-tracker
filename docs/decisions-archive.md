@@ -1132,6 +1132,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 25 Dec: Wise settled the 23 Dec Grab trip at THB 37 = 1.68 (held at THB 45 = 2.04). The line, its match and the FT "Taxi from
   Memories of Chiang Mai to Hotel" were changed by hand and the `CC:` note replaced. Wise 881.35 = the owner's app balance and the
   connector's available balance; December interest still 0.85; the owner confirmed THB Cash THB 1,654.
+- 25 Dec batch (owner, Thailand EDC Trip, A; 4 FTs). The note said 24 Dec, but Wise charged all three card payments on 25 Dec
+  (13:00, 13:21 and 15:07 Bangkok time), so all four are dated 25 Dec. Wise: Lunch Chicken Rice 12.94 (Li Kai, THB 285, charged
+  as The Baristro), Cold Drinks - Entry Fees 9.55 (The Baristro Asian Style, THB 210), Chiang Rai Tour x2 113.06
+  (Click2GoThailand, THB 2,492, charged as 2C2P, Activities/Attractions); their 3 pending connector lines linked. THB Cash:
+  Entry Fees THB 160 = 7.42 (The Baristro Asian Style, Entertainment). Wise 745.80 = available; THB Cash THB 1,494 = AUD 69.33.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

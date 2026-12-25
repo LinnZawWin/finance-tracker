@@ -1138,4 +1138,5 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - AMEX 2 Apr Uber 35.58: an Uber voucher the owner sent to a friend for the ride home (owner's chat screenshot). The
   queried FT from 2026-12-10 became "Uber voucher for <friend> ... to Home" (35.58, AA, Taxi), Reconciled.
 - Drying hanger with clips x2: Payee set to the person named on the bank line, owner confirmed.
-- The 31 May +17.00 "Thai Food bill split" stays open (outstanding item 22).
+- The 31 May +17.00 "Thai Food bill split": a friend's share of the 10 May Kinn Imm Thai dinner (126.88 less an 8.12 credit;
+  owner confirmed). Linked with `split_match.py`; Amount 35.76 to 18.76, Notes extended, still Reconciled.

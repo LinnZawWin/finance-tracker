@@ -1132,3 +1132,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 25 Dec: Wise settled the 23 Dec Grab trip at THB 37 = 1.68 (held at THB 45 = 2.04). The line, its match and the FT "Taxi from
   Memories of Chiang Mai to Hotel" were changed by hand and the `CC:` note replaced. Wise 881.35 = the owner's app balance and the
   connector's available balance; December interest still 0.85; the owner confirmed THB Cash THB 1,654.
+
+## 2026-12-25: follow-up to the 27 Nov sheet batch
+
+- AMEX 2 Apr Uber 35.58: an Uber voucher the owner sent to a friend for the ride home (owner's chat screenshot). The
+  queried FT from 2026-12-10 became "Uber voucher for <friend> ... to Home" (35.58, AA, Taxi), Reconciled.
+- Drying hanger with clips x2: Payee set to the person named on the bank line, owner confirmed.
+- The 31 May +17.00 "Thai Food bill split" stays open (outstanding item 22).

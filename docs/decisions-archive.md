@@ -1147,6 +1147,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Gifts), Snacks Bakery THB 48 = 2.23 (Saint Etiole, A). THB Cash THB 2,644 = AUD 122.27.
 - 25 Dec dinner batch (owner, Thailand EDC Trip, A; 2 FTs, THB Cash): Dinner Grilled Prawn THB 500 = 23.19 (Think Park Night
   Market), Beer Jar THB 280 = 12.94 (053 Craft Beer, Alcohol). THB Cash THB 1,864 = AUD 86.14.
+- 25 Dec late evening batch (owner, Thailand EDC Trip, A; 5 FTs). THB Cash: Onigiri THB 59 = 2.73, Cold Drinks Honey Lemon
+  THB 50 = 2.31 (AA), both Think Park Night Market. Wise: Beer 9.12 and Alcoholic Drinks 9.44 (7-Eleven), Taxi from One Nimman
+  to Hotel 5.86 (Bolt, line 2C2P). Wise lines from the connector (dated 26 Dec, Sydney), 3 matched. A pending Grab hold of 5.53
+  (THB 122, 22:26 Bangkok, minutes before the Bolt) was imported with no FT: asked the owner whether it was a cancelled ride. Wise 709.09
+  matches the app, THB Cash THB 1,755 = AUD 81.10.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

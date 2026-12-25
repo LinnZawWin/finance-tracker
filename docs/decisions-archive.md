@@ -1145,6 +1145,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 25 Dec third batch (owner, Thailand EDC Trip; 4 FTs, THB Cash): Gummies Sleep Aid THB 99 = 4.59 (100 Baht Shop, Nimman, AA,
   Health like supplements), Socks THB 78 = 3.62 (Moshi Moshi, A, Clothing), a gift THB 429 = 19.91 (Jom sewing studio, Mine,
   Gifts), Snacks Bakery THB 48 = 2.23 (Saint Etiole, A). THB Cash THB 2,644 = AUD 122.27.
+- 25 Dec dinner batch (owner, Thailand EDC Trip, A; 2 FTs, THB Cash): Dinner Grilled Prawn THB 500 = 23.19 (Think Park Night
+  Market), Beer Jar THB 280 = 12.94 (053 Craft Beer, Alcohol). THB Cash THB 1,864 = AUD 86.14.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

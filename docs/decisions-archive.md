@@ -1129,3 +1129,6 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Vape Delivery THB 60 = 2.79 (Smoking, no Payee given), Pickup Cash THB 3 = 0.14 (Income, Other Income, read as coins picked
   up, the opposite of "Lost Coin"). Wise 880.99 = available; THB Cash THB 1,654 = AUD 76.75. The 23 Dec Grab trip was still
   held at THB 45.
+- 25 Dec: Wise settled the 23 Dec Grab trip at THB 37 = 1.68 (held at THB 45 = 2.04). The line, its match and the FT "Taxi from
+  Memories of Chiang Mai to Hotel" were changed by hand and the `CC:` note replaced. Wise 881.35 = the owner's app balance and the
+  connector's available balance; December interest still 0.85; the owner confirmed THB Cash THB 1,654.

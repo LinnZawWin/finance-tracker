@@ -1140,6 +1140,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 25 Dec second batch (owner, Thailand EDC Trip, A; 4 FTs). Wise: Taxi from Hotel to One Nimman 6.76 (Grab, THB 149); its pending
   connector line linked. THB Cash at NGFM Night Ground Flea Market: BBQ Skewers x2 THB 200 = 9.28, Juice Orange THB 60 = 2.79,
   Beer Chang THB 100 = 4.64 (Alcohol). Wise 739.04 = available; THB Cash THB 1,134 = AUD 52.62.
+- 25 Dec evening (owner, Chiang Mai): AUD 100 cash exchanged for THB 2,164 net (received THB 2,165, gave a THB 1 coin;
+  `cash_exchange.py`, no FT; THB Cash Last Rate 21.64), a new first in, first out batch.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -1142,6 +1142,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Beer Chang THB 100 = 4.64 (Alcohol). Wise 739.04 = available; THB Cash THB 1,134 = AUD 52.62.
 - 25 Dec evening (owner, Chiang Mai): AUD 100 cash exchanged for THB 2,164 net (received THB 2,165, gave a THB 1 coin;
   `cash_exchange.py`, no FT; THB Cash Last Rate 21.64), a new first in, first out batch.
+- 25 Dec third batch (owner, Thailand EDC Trip; 4 FTs, THB Cash): Gummies Sleep Aid THB 99 = 4.59 (100 Baht Shop, Nimman, AA,
+  Health like supplements), Socks THB 78 = 3.62 (Moshi Moshi, A, Clothing), a gift THB 429 = 19.91 (Jom sewing studio, Mine,
+  Gifts), Snacks Bakery THB 48 = 2.23 (Saint Etiole, A). THB Cash THB 2,644 = AUD 122.27.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

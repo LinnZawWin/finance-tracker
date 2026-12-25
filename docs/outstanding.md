@@ -16,7 +16,9 @@ Finance Transactions start on 9 Oct 2026 (notes entered back to that day, plus o
 | 14 | The 7 Delta Insights ATO lines before Apr 2026 (GST paid Sep 2024 to Nov 2025 quarters, Income tax paid FY2025 77,415.45) have their bank payments on **ANZ Plus Everyday** ("BPAY TO TAX OFFICE PAYMENTS" 24 Oct 2024, 11 Feb, 8 May, 18 Aug, 12 Nov x2 2025, 27 Feb 2026; same amounts; found 2026-12-09). Not paired: the owner asked for no reconciliation of the old statements. When wanted, set them as Transfer Counterparts by hand (`contract_link.py` only checks Flex Saver and AMEX within 3 days) | Owner, then Claude |
 | 20 | Paxus net pay: the Everyday statements now go back to Dec 2023, so the 35 "PAY/SALARY FROM PAXUS AUSTRALIA" lines (22 Dec 2023 to 16 Sep 2024) could be paired as Transfers with the Paxus `Net pay - bank` lines (the pay advices of 20 Nov to 18 Dec 2023 were paid into ANZ Access Advantage Personal, imported 2026-12-09). Not done: the owner asked for no reconciliation of the old statements | Owner, then Claude |
 | 18 | Melbourne trip claim (2026-12-08): the owner lodged the rest of the 29 Apr ticket and surcharge, 273.63, expected in Savings in December 2026. When imported, link it to the two FTs ("Claims" in reconciliation.md) | Owner, then Claude |
-| 22 | Everyday 31 May 2026 "PAYMENT FROM" a friend +17.00 ("Return for Thai Food bill split"): no Thai bill near that date has a 17.00 share in its Notes (nearest: 4 Jun "Thai Dinner for whole table", Dodee Boran, Notes 148.15 - 24.50 - 40 - 19.90 - 22; 11 Jun Kinn Imm 38.57, no Notes). Owner to say which bill | Owner |
+
+Done 2026-12-25: item 22, the 31 May +17.00 "Thai Food bill split" is a friend's share of the 10 May Kinn Imm Thai dinner
+(owner): linked, the dinner's Amount 35.76 to 18.76, still Reconciled.
 
 Done 2026-12-25: item 21, the 2 Apr Uber 35.58 was an Uber voucher the owner sent to a friend for the ride home: the FT
 is now "Uber voucher for <friend> ... to Home" (35.58, AA, Taxi), Reconciled.

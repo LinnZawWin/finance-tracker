@@ -1140,3 +1140,7 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - Drying hanger with clips x2: Payee set to the person named on the bank line, owner confirmed.
 - The 31 May +17.00 "Thai Food bill split": a friend's share of the 10 May Kinn Imm Thai dinner (126.88 less an 8.12 credit;
   owner confirmed). Linked with `split_match.py`; Amount 35.76 to 18.76, Notes extended, still Reconciled.
+- 10 May split bills re-split (owner): the Strike bowling and escape room bundle was 6 people (296.14, about 49.36 each:
+  Strike's weekend Fun Bundle is $49 per adult), so a friend's 100 is two bowling places, the 67 is 50 bowling + 17 dinner,
+  and the 84 (same friend) was a dinner treat for the owner. Bowling 96.14 (was 78.14), renamed "group of 6"; Thai dinner
+  at Kinn Imm 0.76 (was 18.76). Matches edited by hand under the lock; both Reconciled, every repayment fully linked.

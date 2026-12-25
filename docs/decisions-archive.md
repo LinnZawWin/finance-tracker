@@ -1137,6 +1137,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   as The Baristro), Cold Drinks - Entry Fees 9.55 (The Baristro Asian Style, THB 210), Chiang Rai Tour x2 113.06
   (Click2GoThailand, THB 2,492, charged as 2C2P, Activities/Attractions); their 3 pending connector lines linked. THB Cash:
   Entry Fees THB 160 = 7.42 (The Baristro Asian Style, Entertainment). Wise 745.80 = available; THB Cash THB 1,494 = AUD 69.33.
+- 25 Dec second batch (owner, Thailand EDC Trip, A; 4 FTs). Wise: Taxi from Hotel to One Nimman 6.76 (Grab, THB 149); its pending
+  connector line linked. THB Cash at NGFM Night Ground Flea Market: BBQ Skewers x2 THB 200 = 9.28, Juice Orange THB 60 = 2.79,
+  Beer Chang THB 100 = 4.64 (Alcohol). Wise 739.04 = available; THB Cash THB 1,134 = AUD 52.62.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -1167,6 +1167,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   assumed, no Wise charge of that amount). THB Cash THB 685.
 - 26 Dec: Taxi from Khao Soi Maesai to Super Money Exchange 4.50 (Bolt, Wise, THB 99, A, line 2C2P), linked. Wise 521.33 =
   available.
+- 26 Dec: AUD 300 cash exchanged for THB 6,615 at Super Money Exchange (`cash_exchange.py`, no FT; THB Cash Last Rate 22.05), a
+  new first in, first out batch after the THB 685 left. THB Cash THB 7,300 = AUD 331.65, AUD Cash 201.30.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

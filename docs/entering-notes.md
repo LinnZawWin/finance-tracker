@@ -61,7 +61,8 @@ row needs checking.
   still reads inactive accounts, so its lines stay. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63
   and AUD 140.60. Its spends are valued by first in, first out like THB Cash.
 - **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC` or
-  `THBCash` is in THB, not AUD (leave Amount empty and put it in Original).
+  `THBCash` is in THB, not AUD (leave Amount empty and put it in Original). `THB` alone at the end of a note line
+  ("Water 20 THB") means THB Cash (owner, 2026-12-26); write `THBCash` in the notes file.
 - **Exchange rate of a foreign cash account: first in, first out** (owner, 2026-12-22; replaces the latest-rate rule of
   2026-12-17): each amount put into a foreign account is a batch with its own AUD. Expenses use up the oldest batch at
   its rate before the next one; an expense across two batches is part at each rate. The AUD of the expenses then adds up

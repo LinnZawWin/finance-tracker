@@ -1169,6 +1169,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   available.
 - 26 Dec: AUD 300 cash exchanged for THB 6,615 at Super Money Exchange (`cash_exchange.py`, no FT; THB Cash Last Rate 22.05), a
   new first in, first out batch after the THB 685 left. THB Cash THB 7,300 = AUD 331.65, AUD Cash 201.30.
+- 26 Dec afternoon batch (owner, Thailand EDC Trip; 3 FTs). Wise: Earrings and Necklace 48.59 (Hakan, THB 1,070, AA, Shopping
+  as the owner chose for the dress; the 17 Dec Earrings, AA, are in Gifts), connector line linked. THB Cash (A): Soft Drinks and
+  Cooling Pad THB 110 (7-Eleven, Food and Soft Drinks), Entry x2 THB 100 in total (Wat Chedi Luang). Wise 472.74 = available;
+  THB Cash THB 7,090 = AUD 321.95.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

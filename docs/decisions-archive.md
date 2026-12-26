@@ -1161,6 +1161,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 26 Dec corrections and second batch (owner): Dress moved from Gifts to Shopping, "Entry Fees x2" renamed "Entry x2". New
   (Thailand EDC Trip, A, THB Cash): Taxi from Wat Phra That Doi Suthep to Khao Soi Maesai THB 300 (no Payee given), Coffee
   THB 80 (House no 33). THB Cash THB 915 = AUD 42.28, as counted by the owner.
+- 26 Dec: the app's December interest went back from 0.90 to 0.85 (owner), so the 0.10 line, FT and match are 0.05 again.
+  Wise 525.83 = available.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

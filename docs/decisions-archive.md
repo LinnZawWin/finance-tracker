@@ -1173,6 +1173,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   as the owner chose for the dress; the 17 Dec Earrings, AA, moved from Gifts to Shopping too), connector line linked. THB Cash (A): Soft Drinks and
   Cooling Pad THB 110 (7-Eleven, Food and Soft Drinks), Entry x2 THB 100 in total (Wat Chedi Luang). Wise 472.74 = available;
   THB Cash THB 7,090 = AUD 321.95.
+- 26 Dec review of the AA rows under Gifts (owner): Food Delivery Order (1 Apr, 22.89) moved to Food and Soft Drinks, like
+  GrabFood; Bra x2 (17 Dec), Cosmetics (19 Dec) and Body Oil (26 Dec) moved to Shopping. The other 11 stay under Gifts.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

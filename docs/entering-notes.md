@@ -161,10 +161,10 @@ when a keyword and a rule below disagree, the rule below wins for Claude's entri
 | Clinic, dentist, vaccination, supplements, chemist | Health |
 | Haircut, laser hair removal, cosmetics (own) | Personal Care |
 | Grocery | Groceries |
-| Dinner, lunch, breakfast, takeaway, KFC, noodles, sushi: a meal, even with drinks ("Dinner and drinks") | Food and Soft Drinks |
+| Dinner, lunch, breakfast, takeaway, food delivery (GrabFood, also when AA; owner, 2026-12-26), KFC, noodles, sushi: a meal, even with drinks ("Dinner and drinks") | Food and Soft Drinks |
 | Beer, wine, spirits; "drinks" at a bar, pub or club; bottle shop | Alcohol |
 | Cold, isotonic or sports drinks, juice, matcha, coffee, café or dessert-bar drinks, snacks, ice cream, yoghurt, restaurant reservation | Food and Soft Drinks |
-| Keychain, T-shirt for myself; a dress or jewellery bought on a trip, also when AA (owner, 2026-12-26) | Shopping |
+| Keychain, T-shirt for myself; clothes, jewellery, cosmetics or body care bought on a trip, also when AA (owner, 2026-12-26; wins over the Gifts rule unless the note says gift or "for <someone>") | Shopping |
 | Income: refund | Refund |
 | Income: interest, savings bonus | Interest |
 | Income: a friend paying back more than my cost | Reimbursement |

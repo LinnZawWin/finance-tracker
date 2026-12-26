@@ -1165,6 +1165,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Wise 525.83 = available.
 - 26 Dec lunch (owner's order slip): Lunch Khao Soi THB 230 (Khao Soi Maesai, THB Cash, A, Thailand EDC Trip; account and share
   assumed, no Wise charge of that amount). THB Cash THB 685.
+- 26 Dec: Taxi from Khao Soi Maesai to Super Money Exchange 4.50 (Bolt, Wise, THB 99, A, line 2C2P), linked. Wise 521.33 =
+  available.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

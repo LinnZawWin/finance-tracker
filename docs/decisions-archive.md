@@ -1178,6 +1178,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Entry x2 THB 100 (Wat Phra Singh Woramahawihan, A). Wise 462.56 = available; THB Cash THB 6,990 = AUD 317.33.
 - 26 Dec: Chiang Mai Night Safari Ticket x2 56.91 (Chiang Mai Night Safari, AMEX, A, Thailand EDC Trip, Activities/Attractions), open
   until the next AMEX import. The owner confirmed THB Cash THB 6,990.
+- 26 Dec review of the AA rows under Gifts (owner): Food Delivery Order (1 Apr, 22.89) moved to Food and Soft Drinks, like
+  GrabFood; Bra x2 (17 Dec), Cosmetics (19 Dec) and Body Oil (26 Dec) moved to Shopping. The other 11 stay under Gifts.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

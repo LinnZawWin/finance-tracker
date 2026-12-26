@@ -1158,6 +1158,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Dress THB 350 (AA, Gifts as bought for Partner). THB Cash THB 1,295 = AUD 59.84. December interest 0.90 in the app (owner): the 0.05
   line of 24 Dec, its FT and match raised to 0.10. The cancelled Grab hold of 5.53 (25 Dec) was released by Wise, so its pending
   line was deleted. Tracker Wise 525.88 against 525.83 available: the 0.05 is the interest just added.
+- 26 Dec corrections and second batch (owner): Dress moved from Gifts to Shopping, "Entry Fees x2" renamed "Entry x2". New
+  (Thailand EDC Trip, A, THB Cash): Taxi from Wat Phra That Doi Suthep to Khao Soi Maesai THB 300 (no Payee given), Coffee
+  THB 80 (House no 33). THB Cash THB 915 = AUD 42.28, as counted by the owner.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -1173,6 +1173,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   as the owner chose for the dress; the 17 Dec Earrings, AA, moved from Gifts to Shopping too), connector line linked. THB Cash (A): Soft Drinks and
   Cooling Pad THB 110 (7-Eleven, Food and Soft Drinks), Entry x2 THB 100 in total (Wat Chedi Luang). Wise 472.74 = available;
   THB Cash THB 7,090 = AUD 321.95.
+- 26 Dec late afternoon batch (owner, Thailand EDC Trip; 3 FTs). Wise: Body Oil 5.86 (Herb Basics, THB 129, AA, Gifts like the
+  earlier AA cosmetics), Taxi from Wat Phra Singh Woramahawihan to Hotel 4.32 (Grab, THB 95, A); connector lines linked. THB Cash:
+  Entry x2 THB 100 (Wat Phra Singh Woramahawihan, A). Wise 462.56 = available; THB Cash THB 6,990 = AUD 317.33.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -1152,6 +1152,12 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   to Hotel 5.86 (Bolt, line 2C2P). Wise lines from the connector (dated 26 Dec, Sydney), 3 matched. A pending Grab hold of 5.53
   (THB 122, 22:26 Bangkok, minutes before the Bolt) was imported with no FT: a cancelled ride (owner), release to be checked on 26 Dec. Wise 709.09
   matches the app, THB Cash THB 1,755 = AUD 81.10.
+- 26 Dec batch (owner, Thailand EDC Trip, A; 5 FTs). Wise: Private Kanchanaburi Day Tour & Multi-Day Tour from Bangkok 176.12
+  (Golden Dragon, charged as GetYourGuide), Taxi from Hotel to Wat Phra That Doi Suthep 12.67 (Bolt, THB 279, line 2C2P); their
+  2 pending connector lines linked. THB Cash at Wat Phra That Doi Suthep: Smoothie Mango THB 50, Entry Fees x2 THB 60 (in total),
+  Dress THB 350 (AA, Gifts as bought for Partner). THB Cash THB 1,295 = AUD 59.84. December interest 0.90 in the app (owner): the 0.05
+  line of 24 Dec, its FT and match raised to 0.10. The cancelled Grab hold of 5.53 (25 Dec) was released by Wise, so its pending
+  line was deleted. Tracker Wise 525.88 against 525.83 available: the 0.05 is the interest just added.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

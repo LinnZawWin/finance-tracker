@@ -1185,6 +1185,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   to settle lower: then update the line, its match and the FT (its `CC:` note).
 - 26 Dec review of the AA rows under Gifts (owner): Food Delivery Order (1 Apr, 22.89) moved to Food and Soft Drinks, like
   GrabFood; Bra x2 (17 Dec), Cosmetics (19 Dec) and Body Oil (26 Dec) moved to Shopping. The other 11 stay under Gifts.
+- 27 Dec Chiang Rai batch (owner, Thailand EDC Trip; 4 FTs). Wise: Taxi from Hotel to Tour Pickup Point 6.32 (Bolt, THB 139, A),
+  connector line 2C2P linked. THB Cash: Coffee x2 THB 100 (Fresh Coffee, A), Bracelet x2 THB 100 (Wat Rong Suea Ten, AA,
+  Shopping), Cold Drinks x2 THB 218 (Lalitta Café, A). Wise 351.73 = available; THB Cash THB 6,537 = AUD 296.46. The 26 Dec Grab
+  4.45 is still pending at 4.45.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

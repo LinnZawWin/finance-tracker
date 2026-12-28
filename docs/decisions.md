@@ -1146,6 +1146,8 @@ no gap report when a period ends on the month's last business day and the next s
   cards (also Other) are AUD, so they are unaffected. The dry run after the change created, updated and removed nothing.
 - Owner, 2026-12-28: deactivate the account. Balance THB 0, every transaction reconciled, no open Planned or Recurring
   Transaction on it. Set Inactive like the EDC wristband.
+  The AUD was one cent out from rounding (20.00 in, 20.01 spent), so on the owner's yes "Dinner Street Noodle" (19 Dec)
+  went from 3.55 to 3.54, its first in, first out value (cumulative cents); FT, line and match changed, THB unchanged.
 
 ## 2026-12-17: Foreign cash spends at the account's last exchange rate
 

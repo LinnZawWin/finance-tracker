@@ -1198,6 +1198,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 28 Dec: Wise settled the 26 Dec Grab charge at THB 73 = 3.32 (held at THB 98 = 4.45). The line, its match and the FT "Taxi from IKA
   Yakiniku to Hotel" (now 4.23, THB 93) were changed and the `CC:` note replaced. The first dry run took a new 5.95 Grab trip as
   the posting of a pending 6.00 one, so `statement_compare.py` now never pairs rows with two different Wise IDs.
+- 28 Dec: Toilet near White Temple THB 5 (THB Cash, AA, Travel, 27 Dec between Coffee and Bracelet, no Payee given) added. THB Cash
+  THB 5,952, as counted by the owner.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

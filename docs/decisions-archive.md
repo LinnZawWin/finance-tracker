@@ -1211,6 +1211,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 28 Dec night batch (owner, Thailand EDC Trip, A; 4 FTs). THB Cash at Kadmanee Market: Beer THB 75 = 3.40 (Alcohol), Water THB 20 =
   0.91, Beer and Water THB 85 = 3.85 (Alcohol; the note said "Beer water"). Wise: Alcoholic Drinks 12.36 (7-Eleven, THB 272), its
   pending connector line (dated 29 Dec, Sydney) linked. Wise 505.30 = available; THB Cash THB 4,402 = AUD 199.64.
+- 29 Dec corrections to the 28 Dec night batch (owner): Beer and Beer and Water changed from A to Mine; new Alcoholic Drink THB 75 = 3.40
+  (Kadmanee Market, THB Cash, AA, Alcohol), timed before the 7-Eleven row. THB Cash THB 4,327 = AUD 196.24, as counted by the owner.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

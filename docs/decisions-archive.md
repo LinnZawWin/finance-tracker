@@ -1204,6 +1204,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   2C2P), Ring 26.82 (Hakan, THB 590, AA, Shopping), Cosmetics 42.04 (Watsons, THB 925, AA, Shopping); their 3 pending connector lines
   linked. THB Cash: Lunch THB 400 = 18.14 (Aung Myint Mo Kyay Oh, A), Pants Thai THB 170 = 7.71 (Mine Match, AA, Shopping), Gummies
   THB 800 = 36.28 (A, Health like the 25 Dec gummies). Wise 547.85 = available; THB Cash THB 4,582 = AUD 207.80.
+- 28 Dec evening batch (owner, Thailand EDC Trip, A; 4 FTs). Wise: Taxi from Maya Shopping Centre to Hotel 6.82 (Grab, THB 150), Vape
+  RELX DIVA Orange Splash 22.18 (Relax Studio Galaxy Diamond St, THB 487.60, Smoking). Vape Delivery was paid from two accounts, so it
+  is two FTs (no Payee given, Smoking): TAGTHAi THB 24.80 = 1.26 (the rest of the wallet) and Wise 1.19 (THB 26.14). Their 3 pending
+  connector lines linked. Wise 517.66 = available; TAGTHAi THB 0; THB Cash THB 4,582 unchanged.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

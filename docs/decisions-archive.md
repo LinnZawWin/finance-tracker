@@ -1200,6 +1200,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   the posting of a pending 6.00 one, so `statement_compare.py` now never pairs rows with two different Wise IDs.
 - 28 Dec: Toilet near White Temple THB 5 (THB Cash, AA, Travel, 27 Dec between Coffee and Bracelet, no Payee given) added. THB Cash
   THB 5,952, as counted by the owner.
+- 28 Dec batch (owner, Thailand EDC Trip; 6 FTs). Wise: Taxi from Hotel to Aung Myint Mo Kyay Oh 4.05 (Bolt, THB 89, A, line
+  2C2P), Ring 26.82 (Hakan, THB 590, AA, Shopping), Cosmetics 42.04 (Watsons, THB 925, AA, Shopping); their 3 pending connector lines
+  linked. THB Cash: Lunch THB 400 = 18.14 (Aung Myint Mo Kyay Oh, A), Pants Thai THB 170 = 7.71 (Mine Match, AA, Shopping), Gummies
+  THB 800 = 36.28 (A, Health like the 25 Dec gummies). Wise 547.85 = available; THB Cash THB 4,582 = AUD 207.80.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

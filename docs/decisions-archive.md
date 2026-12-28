@@ -1208,6 +1208,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   RELX DIVA Orange Splash 22.18 (Relax Studio Galaxy Diamond St, THB 487.60, Smoking). Vape Delivery was paid from two accounts, so it
   is two FTs (no Payee given, Smoking): TAGTHAi THB 24.80 = 1.26 (the rest of the wallet) and Wise 1.19 (THB 26.14). Their 3 pending
   connector lines linked. Wise 517.66 = available; TAGTHAi THB 0; THB Cash THB 4,582 unchanged.
+- 28 Dec night batch (owner, Thailand EDC Trip, A; 4 FTs). THB Cash at Kadmanee Market: Beer THB 75 = 3.40 (Alcohol), Water THB 20 =
+  0.91, Beer and Water THB 85 = 3.85 (Alcohol; the note said "Beer water"). Wise: Alcoholic Drinks 12.36 (7-Eleven, THB 272), its
+  pending connector line (dated 29 Dec, Sydney) linked. Wise 505.30 = available; THB Cash THB 4,402 = AUD 199.64.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

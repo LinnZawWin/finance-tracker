@@ -1213,6 +1213,11 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   pending connector line (dated 29 Dec, Sydney) linked. Wise 505.30 = available; THB Cash THB 4,402 = AUD 199.64.
 - 29 Dec corrections to the 28 Dec night batch (owner): Beer and Beer and Water changed from A to Mine; new Alcoholic Drink THB 75 = 3.40
   (Kadmanee Market, THB Cash, AA, Alcohol), timed before the 7-Eleven row. THB Cash THB 4,327 = AUD 196.24, as counted by the owner.
+- 29 Dec batch (owner, Thailand EDC Trip, A). Wise: the hotel was already in as "Hotel BKK" (7 Dec, estimated 217.59, Agoda pay
+  later), so no second FT: Amount 220.04 (THB 4,839.06), Payee 115 By Rompo Mansion, date moved to the 29 Dec charge, linked to the
+  pre-authorised Agoda line. New: Taxi from Hotel to Airport 6.04 (Bolt, THB 133, line 2C2P). The THB 500 deposit of 23 Dec came back:
+  "Hotel Deposit Refund" line (+23.21, THB 500, 29 Dec) on THB Cash, linked to "Hotel Deposit Chiang Mai", now 0. Wise 279.22 =
+  available; THB Cash THB 4,827 = AUD 219.45.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -1144,6 +1144,8 @@ no gap report when a period ends on the month's last business day and the next s
 - The wallet is treated as foreign cash (Account Type Other, currency THB, Last Rate). Rather than naming it "THB Cash",
   `cash_lines.py` now also treats any Account Type Other account in a foreign currency as cash; the Supermarket Slayer
   cards (also Other) are AUD, so they are unaffected. The dry run after the change created, updated and removed nothing.
+- Owner, 2026-12-28: deactivate the account. Balance THB 0, every transaction reconciled, no open Planned or Recurring
+  Transaction on it. Set Inactive like the EDC wristband.
 
 ## 2026-12-17: Foreign cash spends at the account's last exchange rate
 

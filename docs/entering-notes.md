@@ -49,6 +49,8 @@ row needs checking.
   Transaction) that sets its Last Rate, and a spend is an FT Paid From `TAGTHAi` with the THB as Original Amount, valued first in, first out
   (the web page estimates it at the latest rate). `cash_lines.py` generates its lines. Initial
   top-up 16 Dec 2026 19:58 Thailand time: AUD 20.00 cash = THB 394.80, fee 0 (Last Rate 19.74).
+  The wallet was spent to THB 0 on 28 Dec 2026 and the account deactivated the same day (owner), so it is out of the account
+  pickers and `create_transactions.py`; its lines stay. Reactivate it (Status) before entering another top-up or spend.
 - **EDC 2026 Wristband** (`EDC`, added 2026-12-18): the EDC Thailand festival's cashless wristband, set up like TAGTHAi
   (Account Type Other, Account Currency THB, no statements, `cash_lines.py` lines). It is topped up by Wise card at the
   festival (merchant "Rsp Future Vibes"): THB 3,000 credited for a THB 3,090 charge (THB 90 card surcharge). **A top-up

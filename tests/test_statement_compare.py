@@ -87,3 +87,15 @@ class WiseConnectorRows(unittest.TestCase):
         res = sc.compare([self.ref_line()], [self.ref_row(False)], False)
         self.assertEqual(updated(res), [])
         self.assertEqual(len(res["existing"]), 1)
+
+    def test_other_wise_id_is_another_payment(self):  # two Grab trips on one day, the first still pending
+        l = line("2026-12-14", -410.00, "Agoda")
+        l["bank_reference"] = "CARD_TRANSACTION-2"
+        res = sc.compare([l], [self.ref_row(True)], False)
+        self.assertEqual((updated(res), res["possible"], res["new"]), ([], [], [l]))
+
+    def test_same_wise_id_new_amount_posts(self):
+        l = self.ref_line()
+        l["amount"] = -410.00
+        res = sc.compare([l], [self.ref_row(True)], False)
+        self.assertEqual(updated(res), [("2026-12-15", -410.00, "w")])

@@ -349,6 +349,11 @@ statement, covering every balance:
      foreign balance (a refund in another currency, a conversion, a transfer out) is reported, not written.
      `visibleOn` can be hours ahead on a pending payment (22 Dec 2026), so `--after` may skip newer ones: check that every
      payment not yet imported (by Wise ID) is in the output, else pass only the new activities without `--after`.
+     Two different Wise IDs are always two payments, so a new trip never posts another pending one (`statement_compare.py`,
+     2026-12-28). Include the activities of lines still pending in Dataverse too: once settled, the dry run lists them as
+     `POSTS` and Is Pending goes off. When a settled amount differs, also change the line's match and the FT by hand.
+     An outgoing transfer paid from the AUD balance (28 Dec 2026, an onsen paid by transfer) is reported by the script: add
+     its line to `mcp_wise.json` by hand (Amount = the AUD with the fee) once the tally shows that no foreign balance paid.
   3. Reconcile as usual, then tally: `balance.py Wise` must equal `availableAmount` (Wise's available balance is after
      the holds, and the pending lines are counted). A difference of a few cents is interest not entered yet: report the
      month's Interest lines in Dataverse and the difference, and create the line only after the owner checks the app.

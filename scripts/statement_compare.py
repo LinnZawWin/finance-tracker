@@ -37,6 +37,7 @@ import dv
 import spec
 
 O = spec.OPT
+WISE_ID = re.compile(r"(CARD_TRANSACTION|TRANSFER)-\d+$")
 SOURCES = ["Screenshot", "CSV", "PDF", "Generated"]
 PENDING_DAYS = 7  # a pending line posts within this many days of its pending date
 
@@ -103,6 +104,10 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
         r1, r2 = line.get("bank_reference"), row.get("ref")
         return (a is None or b is None or a == b) and (not r1 or not r2 or r1 == r2)
 
+    def other_wise_id(line, row):  # a Wise ID never changes, so two different ones are two payments
+        a, b = line.get("bank_reference") or "", row.get("ref") or ""
+        return a != b and bool(WISE_ID.match(a) and WISE_ID.match(b))
+
     def same_ref(line, row):  # Bank Reference and Posted Date agree where both sides have them
         r1, r2 = line.get("bank_reference"), row.get("ref")
         p1, p2 = line.get("posted_date"), row.get("posted")
@@ -151,7 +156,7 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
         return row.get("pending") and not line.get("pending") and -1 <= days <= PENDING_DAYS
 
     def closest(line, pred):
-        rows = [r for r in existing if not r["used"] and posts(line, r) and pred(r)]
+        rows = [r for r in existing if not r["used"] and posts(line, r) and not other_wise_id(line, r) and pred(r)]
         if not rows:
             return None
         row = min(rows, key=lambda r: abs((datetime.date.fromisoformat(line["date"])
@@ -180,7 +185,7 @@ def compare(incoming, existing, is_pdf, over_screenshots=False):
                 left.append(line)
         rest = left
     for line in rest:  # 3. leftovers: new, or flagged
-        row = next((r for r in existing if not r["used"] and r["date"] == line["date"] and (
+        row = next((r for r in existing if not r["used"] and r["date"] == line["date"] and not other_wise_id(line, r) and (
             cents(r["amount"]) == cents(line["amount"]) or norm(r["description"]) == norm(line["description"]))), None)
         if row:
             out["possible"].append((line, row))

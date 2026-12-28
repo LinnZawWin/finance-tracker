@@ -1189,6 +1189,15 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   connector line 2C2P linked. THB Cash: Coffee x2 THB 100 (Fresh Coffee, A), Bracelet x2 THB 100 (Wat Rong Suea Ten, AA,
   Shopping), Cold Drinks x2 THB 218 (Lalitta Café, A). Wise 351.73 = available; THB Cash THB 6,537 = AUD 296.46. The 26 Dec Grab
   4.45 is still pending at 4.45.
+- 27 Dec second batch (owner, Thailand EDC Trip, A; 8 FTs; the owner sent the whole day again, the first four were already in). Wise:
+  Taxi from Tour Drop Off to Onsen 5.95 (Grab, THB 131), Onsen Private 116.31 (Chez Nij Ryokan Onsen Chiangmai, THB 2,500 Wise
+  transfer from the AUD balance, its line added by hand to the connector lines, Activities/Attractions), Taxi from Onsen to Izakaya
+  3.59 (Bolt, THB 79), Dinner 92.80 (Okada Izakaya, THB 2,043), Alcoholic Drinks 10.13 (7-Eleven, THB 223), Taxi from Izakaya to
+  Hotel 3.32 (Grab, THB 73); all six linked. THB Cash: Grill Chicken x3 THB 30 (no Payee given), Swimwear x2 THB 550 (Shopping).
+  The 28 Dec 500.00 top-up line is Unmatched until the Flex import. Wise 620.76 = available; THB Cash THB 5,957 = AUD 270.16.
+- 28 Dec: Wise settled the 26 Dec Grab charge at THB 73 = 3.32 (held at THB 98 = 4.45). The line, its match and the FT "Taxi from IKA
+  Yakiniku to Hotel" (now 4.23, THB 93) were changed and the `CC:` note replaced. The first dry run took a new 5.95 Grab trip as
+  the posting of a pending 6.00 one, so `statement_compare.py` now never pairs rows with two different Wise IDs.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

@@ -26,7 +26,7 @@ batch paid for adds up to exactly the AUD of that batch (equal amounts may diffe
 - Accounts: every rate account and every "Wise <CCY>" balance; not ANZ NZ Go. THB Cash and EDC 2026 Wristband are valued
   this way from their first day (FULL), the others for Finance Transactions created since SINCE (older ones keep their AUD
   but use up their batches). Wise spends charged from the AUD balance keep the AUD Wise charged.
-- Cash accounts. In: positive Conversion lines, Transfers into the account, Income Paid From it. Out: Expenses and
+- Cash accounts. In: positive Conversion and Refund lines, Transfers into the account, Income Paid From it. Out: Expenses and
   Transfers Paid From it and negative Conversion lines (a top-up of the wristband from THB Cash).
 - Wise <CCY>. In: money added or converted from AUD at its AUD; a card refund at the rate of the purchase it refunds (the
   latest Wise line from the AUD balance with that merchant and currency); anything else at the currency's exchange rate.
@@ -210,7 +210,8 @@ def fifo():
             continue
         ins, outs, line_outs, problems = [], [], [], r["problems"]
         for ln in lines[i]:
-            if ln["lzw_bankcategory"] != "Conversion":
+            # a "Refund" line is cash given back (a deposit): a batch at its AUD, but not an exchange (load())
+            if ln["lzw_bankcategory"] != "Conversion" and not (ln["lzw_bankcategory"] == "Refund" and (ln["lzw_amount"] or 0) > 0):
                 continue
             day, lid = local_day(ln["lzw_transactiondate"]), ln["lzw_bankstatementlineid"]
             if not ln["lzw_originalamount"] or not ln["lzw_amount"]:

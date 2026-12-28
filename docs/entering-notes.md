@@ -85,6 +85,11 @@ row needs checking.
     listed as "NOT changed" for the owner. Income (leftover cash) is valued at the latest exchange.
   - `fx.py [account]` lists the exchanges; `fx.py --sync --apply` sets Last Rate / Last Rate Date to the latest one (run it
     after entering a Transfer into a cash account by hand). Last Rate only gives the approximate AUD of a balance.
+- **Refundable cash deposit** (owner, 2026-12-24 and 29): paid = an Expense from the cash account. When it comes back, no Income
+  FT: type a line on the cash account's trip statement by hand ("Hotel Deposit Refund", Source Screenshot, Bank Category
+  **Refund**, Amount = the AUD of the deposit, Original Amount the notes, both positive, Bank Reference `REFUND-<date>-...`), set
+  the deposit FT's Amount to 0 with Notes "<AUD> - <AUD> refund ..." (keep its Original Amount: the paid line needs both) and link
+  the line with `split_match.py`. `fx.py --fifo` counts a Refund line as a batch at the AUD paid; it does not set Last Rate.
 - Bank Account **Last Rate** (`lzw_lastrate`, units of the account currency per 1 AUD, 6 places) and
   **Last Rate Date**: the latest exchange (above). A cash spend: Amount (AUD) by first in, first out (above); Original
   Amount = the foreign amount, Original Currency = the account currency, Paid From = the cash account. **No exchange

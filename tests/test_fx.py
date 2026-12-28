@@ -77,6 +77,13 @@ class Fifo(unittest.TestCase):
         self.assertEqual(self.changes(t)[0], {})
         self.assertEqual(self.changes(t, "kept")[0], {"bill": 40.0})
 
+    def test_returned_deposit_is_a_batch(self):
+        lines = [line("c1", "2026-12-01", 50.0, 1000, THB, cat="Conversion"), line("back", "2026-12-26", 25.0, 500, THB, cat="Refund")]
+        t = tables(lines, [ft("deposit", "2026-12-23", 500, 0, notes="25 - 25 refund"), ft("lunch", "2026-12-25", 200, 9.0)], name="THB Cash")
+        ch, r = self.changes(t)
+        self.assertEqual(ch, {"lunch": 10.0})
+        self.assertEqual(r["left"].left(), (800, 40.0))
+
     def test_wise_conversion_then_line_not_counted_twice(self):
         lines = [line("in", "2026-12-23", 1000, 50.0, AUD), line("out", "2026-12-25", -400, -400, THB)]
         ch, r = self.changes(tables(lines, [ft("lunch", "2026-12-24", 400, 18.0)]))

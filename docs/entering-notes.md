@@ -64,7 +64,18 @@ row needs checking.
   at THB 0, so the account was deactivated on 2026-12-21 (owner: keep it out of the account pickers); `cash_lines.py`
   still reads inactive accounts, so its lines stay. Spends: Payee "EDC Thailand", THB as Original. 18 Dec: AUD 140.63
   and AUD 140.60. Its spends are valued by first in, first out like THB Cash.
-- **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC` or
+- **Hotel tab paid at checkout** (owner, 2026-12-30): charges to the room are entered one by one, Paid From a Bank Account named
+  after the hotel, set up like the wristband (Account Type Other, the hotel's currency, no statements, Last Rate = the latest Wise
+  card rate, only an estimate). Nothing is put in until checkout, so its balance is negative: **what the bill should be**
+  (`balance.py <short name>`). A charge missing from the notes shows as a difference to the hotel's bill: enter or correct it first.
+  At checkout the payment has **no Finance Transaction**: type a line "Payment from <account>" on the hotel account (statement
+  "<hotel> - Conversions", Amount = the AUD charged, Original Amount = the amount paid in the hotel's currency, both positive, Bank Category
+  Conversion, Source Screenshot, Status Transfer, Bank Reference `TOPUP-<payment reference>`), paired with the card line as each
+  other's Transfer Counterpart (from THB Cash: the same pair as its wristband top-up). `fx.py --fifo --apply` then revalues the
+  charges to the AUD paid. The balance must be 0; then deactivate the account.
+  - **River Kwai Resotel** (`RiverKwaiResotel`, THB, added 2026-12-30): open, not paid yet. The room was prepaid through Agoda
+    ("Hotel Booking Kanchanaburi", 8 Dec), so only the extras are on the tab.
+- **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC`, `RiverKwaiResotel` or
   `THBCash` is in THB, not AUD (leave Amount empty and put it in Original). `THB` alone at the end of a note line
   ("Water 20 THB") means THB Cash (owner, 2026-12-26); write `THBCash` in the notes file.
 - **Exchange rate of a foreign cash account: first in, first out** (owner, 2026-12-22; replaces the latest-rate rule of

@@ -1223,8 +1223,12 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   other THB 50 = 2.27 was the driver's groceries, repaid in cash, so it is a Transfer Wise to THB Cash; the one line is split between
   them. THB Cash: Toilet THB 10 (no Payee given), Tips for Bellboy THB 50. AMEX: Lunch (Brasserie 9, THB 4,931.63) at an estimated 221.76
   (platform THB rate); its `CC:` note says to set the AUD charged and link and deduct the -200 dining credit when the AMEX lines arrive.
-  11 pending Wise lines posted. A 30 Dec Grab line (81.17, THB 1,778, pending) has no FT yet. Wise 127.42 against 128.10 available: 0.68
+  11 pending Wise lines posted. The 30 Dec Grab line (81.17, THB 1,778, pending) got its FT in the next batch. Wise 127.42 against 128.10 available: 0.68
   unexplained, probably interest, waiting for the owner to check the app. THB Cash THB 4,817 = AUD 218.99, as counted by the owner.
+- River Kwai Resotel tab (owner, 30 Dec, Thailand EDC Trip, A), on the new account `RiverKwaiResotel`: 29 Dec Dinner THB 433; 30 Dec
+  Mon Dance Ticket x2 THB 400 (Events), River Mat x2 THB 700 (Activities/Attractions), Alcoholic Drinks at Pool Bar THB 310.30. The x2
+  amounts are totals for both (owner). Tab THB 1,843.30, AUD estimated until checkout. Wise: Taxi from Kanchanaburi to Bangkok
+  Hotel 81.17 (Grab, THB 1,778), its pending line linked.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

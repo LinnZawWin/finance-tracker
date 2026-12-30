@@ -1218,6 +1218,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   pre-authorised Agoda line. New: Taxi from Hotel to Airport 6.04 (Bolt, THB 133, line 2C2P). The THB 500 deposit of 23 Dec came back:
   "Hotel Deposit Refund" line (+23.21, THB 500, 29 Dec) on THB Cash, linked to "Hotel Deposit Chiang Mai", now 0. Wise 279.22 =
   available; THB Cash THB 4,827 = AUD 219.45.
+- River Kwai Resotel tab (owner, 30 Dec, Thailand EDC Trip, A), on the new account `RiverKwaiResotel`: 29 Dec Dinner THB 433; 30 Dec
+  Mon Dance Ticket x2 THB 400 (Events), River Mat x2 THB 700 (Activities/Attractions), Alcoholic Drinks at Pool Bar THB 310.30. The x2
+  amounts are totals for both (owner). Tab THB 1,843.30, AUD estimated until checkout. Wise: Taxi from Kanchanaburi to Bangkok
+  Hotel 81.17 (Grab, THB 1,778), its pending line linked.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

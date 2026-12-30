@@ -291,7 +291,8 @@ statement, covering every balance:
   10 Dec), Nov 2026 0.03 (1 Nov), Dec 2026 0.01 (1 Dec, entered 14 Dec) and 0.18 (a second "Wise Interest December" line and FT dated 15 Dec, at the
   owner's ask on 15 Dec: "add 18 cents interest with today date"; December returns 0.19 to 15 Dec), and 0.11 (a third line and FT dated 16 Dec, at the owner's ask on 17 Dec: December returns 0.30, "add any
   missing ones with yesterday date"; Wise balance 96.19 matched the app), and 0.04, 0.17, 0.29 and 0.05
-  (read by the owner in the app on 18, 21, 22 and 24 Dec; all dated 1 Dec by the rule, the first three moved there on 24 Dec): December 0.85 to 24 Dec; the app showed 0.90 and then 0.85 again on 26 Dec, so December is still 0.85 to 26 Dec. Total returns to 10 Dec 2026: 0.06.
+  (read by the owner in the app on 18, 21, 22 and 24 Dec; all dated 1 Dec by the rule, the first three moved there on 24 Dec): December 0.85 to 24 Dec; the app showed 0.90 and then 0.85 again on 26 Dec, so December was still 0.85 to 26 Dec; 0.68 added on
+  30 Dec (dated 1 Dec, the owner read 1.53 in the app): December 1.53 to 30 Dec, Wise 128.10 matched. Total returns to 10 Dec 2026: 0.06.
 - Pending lines from an app screenshot go into "Wise <year>" the same way (kind Screenshot, `"pending": true`): two on
   10 Dec 2026 (a money added +500 and a card payment -25.58); the next export posts them. A top-up the owner reports
   before the export (17 Dec 2026: A$1,000 from Flex, "Money added from <owner>", no reference) is typed in the same way.

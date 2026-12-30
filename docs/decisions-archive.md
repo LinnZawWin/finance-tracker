@@ -1218,6 +1218,13 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   pre-authorised Agoda line. New: Taxi from Hotel to Airport 6.04 (Bolt, THB 133, line 2C2P). The THB 500 deposit of 23 Dec came back:
   "Hotel Deposit Refund" line (+23.21, THB 500, 29 Dec) on THB Cash, linked to "Hotel Deposit Chiang Mai", now 0. Wise 279.22 =
   available; THB Cash THB 4,827 = AUD 219.45.
+- 29 Dec second batch (owner, Thailand EDC Trip, A; 6 FTs and 1 Transfer, entered 30 Dec). Wise: Coffee 5.68 (Black Canyon, THB 125), Cold
+  Drinks and Snacks 13.59 (7-Eleven, THB 299), Alcoholic Drinks 49.09 (CJ MORE, THB 1,080). The CJ MORE charge was THB 1,130 = 51.36: the
+  other THB 50 = 2.27 was the driver's groceries, repaid in cash, so it is a Transfer Wise to THB Cash; the one line is split between
+  them. THB Cash: Toilet THB 10 (no Payee given), Tips for Bellboy THB 50. AMEX: Lunch (Brasserie 9, THB 4,931.63) at an estimated 221.76
+  (platform THB rate); its `CC:` note says to set the AUD charged and link and deduct the -200 dining credit when the AMEX lines arrive.
+  11 pending Wise lines posted. The 30 Dec Grab line (81.17, THB 1,778, pending) got its FT in the next batch. Wise 127.42 against 128.10 available: 0.68
+  unexplained, probably interest, waiting for the owner to check the app. THB Cash THB 4,817 = AUD 218.99, as counted by the owner.
 - River Kwai Resotel tab (owner, 30 Dec, Thailand EDC Trip, A), on the new account `RiverKwaiResotel`: 29 Dec Dinner THB 433; 30 Dec
   Mon Dance Ticket x2 THB 400 (Events), River Mat x2 THB 700 (Activities/Attractions), Alcoholic Drinks at Pool Bar THB 310.30. The x2
   amounts are totals for both (owner). Tab THB 1,843.30, AUD estimated until checkout. Wise: Taxi from Kanchanaburi to Bangkok

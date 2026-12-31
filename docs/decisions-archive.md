@@ -1242,6 +1242,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   3.63 (Public Transport), Sarong Hire THB 20 = 0.90 (AA, Activities/Attractions). The Grab FT of 30 Dec was renamed "Taxi from Kanchanaburi to
   Bubble in the Forest Cafe" and got the driver's THB 200 cash tip: 90.24 = 81.17 (Wise) + 9.07 (THB Cash), both lines linked. Lunch at Bubble
   in the Forest Cafe (1302, noted as Wise) is not entered: Wise shows no such charge, the owner was asked which account paid.
+- 31 Dec second batch (owner, Thailand EDC Trip, A; 2 FTs). Wise: Taxi from Bubble in the Forest Cafe to Hotel 15.58 (Bolt, THB 343, line 2C2P,
+  pending). THB Cash: Hotel Deposit Rompo Mansion THB 500 = 22.68 (115 By Rompo Mansion, Accommodation), refundable: when it comes back,
+  follow "Refundable cash deposit" in `entering-notes.md`. The lunch charge was still not on Wise.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

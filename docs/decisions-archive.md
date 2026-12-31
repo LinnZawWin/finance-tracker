@@ -1247,6 +1247,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   follow "Refundable cash deposit" in `entering-notes.md`.
 - 31 Dec Lunch (owner): Bubble in the Forest Cafe, THB 1,302 from THB Cash (A, Food and Soft Drinks), timed before the taxi to the hotel. THB Cash
   THB 2,705 = AUD 123.21, as counted by the owner.
+- New Year's Eve batch (owner, Thailand EDC Trip, A; 2 FTs), Wise, both Alcohol: 31 Dec Alcoholic Drinks 11.38 (7-Eleven, THB 250) and 1 Jan
+  Alcoholic Drinks and Pizza 117.00 (BYBLOS 24 - Restaurant & Bar, THB 2,566; Alcohol because the drinks were more than the pizza). Wise
+  sync: both lines pending and linked, a 200 top-up added, the 31 Dec Bolt line posted. These three lines started the statement
+  "Wise 2027". Tracker 248.28 against 248.32 available, the same open 0.04. The hotel charge of 135.87 is still pre-authorised.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

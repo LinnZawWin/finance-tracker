@@ -356,6 +356,10 @@ statement, covering every balance:
      `POSTS` and Is Pending goes off. When a settled amount differs, also change the line's match and the FT by hand.
      An outgoing transfer paid from the AUD balance (28 Dec 2026, an onsen paid by transfer) is reported by the script: add
      its line to `mcp_wise.json` by hand (Amount = the AUD with the fee) once the tally shows that no foreign balance paid.
+     **Lines over two years** (1 Jan 2027): the script reports `lines span [...]` and puts them all in the older year. Split
+     `mcp_wise.json` by hand into one folder per year, each with its own `_statements.json` (`start`, `end`, `wise_year`), and
+     import each. "Wise 2027" was created this way; "Wise 2026" still needs its Closing Balance, from the app statement that
+     covers 31 Dec (see "Running and closing balances").
   3. Reconcile as usual, then tally: `balance.py Wise` must equal `availableAmount` (Wise's available balance is after
      the holds, and the pending lines are counted). A difference of a few cents is interest not entered yet: report the
      month's Interest lines in Dataverse and the difference, and create the line only after the owner checks the app.

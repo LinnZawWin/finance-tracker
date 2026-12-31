@@ -1234,6 +1234,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - River Kwai Resotel checkout, 31 Dec (owner): new Ferry to and from Pier THB 300 = 13.71 (A, Public Transport, dated 31 Dec, no date
   given). Bill THB 2,972.90 paid by Wise card, AUD 135.87 (pre-authorised line paired with "Payment from Wise" on the hotel account). The 6 FTs
   revalued to 135.87 in total. Wise lines: top-up 200 from Flex (its Flex line is not imported yet), Grab and 7-Eleven posted.
+- 31 Dec Wise gap check (owner): tracker 192.23 against 192.28 available. All 141 payments and top-ups since the 13 Dec app statement
+  agree with the connector (Wise ID and AUD), none missing or extra; the holds (355.91) = Agoda 220.04 + hotel 135.87. Interest line raised
+  by 0.01 (December 1.54 in the app). The other 0.04 appeared after 30 Dec 11:30 UTC, when both were 128.10, and is not in any
+  transaction: left open, not entered. Recheck at the next sync and against the app's Total returns (tracker: 1.59).
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

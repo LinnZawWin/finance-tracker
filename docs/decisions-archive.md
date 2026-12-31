@@ -1241,10 +1241,12 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
 - 31 Dec batch (owner, Thailand EDC Trip, A; 3 FTs), THB Cash at Wat Tham Suea: Toilet x2 THB 10 = 0.45 (Travel), Electric Tram x2 THB 80 =
   3.63 (Public Transport), Sarong Hire THB 20 = 0.90 (AA, Activities/Attractions). The Grab FT of 30 Dec was renamed "Taxi from Kanchanaburi to
   Bubble in the Forest Cafe" and got the driver's THB 200 cash tip: 90.24 = 81.17 (Wise) + 9.07 (THB Cash), both lines linked. Lunch at Bubble
-  in the Forest Cafe (1302, noted as Wise) is not entered: Wise shows no such charge, the owner was asked which account paid.
+  in the Forest Cafe (1302, noted as Wise) was not on Wise: the owner said THB Cash (below).
 - 31 Dec second batch (owner, Thailand EDC Trip, A; 2 FTs). Wise: Taxi from Bubble in the Forest Cafe to Hotel 15.58 (Bolt, THB 343, line 2C2P,
   pending). THB Cash: Hotel Deposit Rompo Mansion THB 500 = 22.68 (115 By Rompo Mansion, Accommodation), refundable: when it comes back,
-  follow "Refundable cash deposit" in `entering-notes.md`. The lunch charge was still not on Wise.
+  follow "Refundable cash deposit" in `entering-notes.md`.
+- 31 Dec Lunch (owner): Bubble in the Forest Cafe, THB 1,302 from THB Cash (A, Food and Soft Drinks), timed before the taxi to the hotel. THB Cash
+  THB 2,705 = AUD 123.21, as counted by the owner.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

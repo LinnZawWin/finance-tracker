@@ -1238,6 +1238,10 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   agree with the connector (Wise ID and AUD), none missing or extra; the holds (355.91) = Agoda 220.04 + hotel 135.87. Interest line raised
   by 0.01 (December 1.54 in the app). The other 0.04 appeared after 30 Dec 11:30 UTC, when both were 128.10, and is not in any
   transaction: left open, not entered. Recheck at the next sync and against the app's Total returns (tracker: 1.59).
+- 31 Dec batch (owner, Thailand EDC Trip, A; 3 FTs), THB Cash at Wat Tham Suea: Toilet x2 THB 10 = 0.45 (Travel), Electric Tram x2 THB 80 =
+  3.63 (Public Transport), Sarong Hire THB 20 = 0.90 (AA, Activities/Attractions). The Grab FT of 30 Dec was renamed "Taxi from Kanchanaburi to
+  Bubble in the Forest Cafe" and got the driver's THB 200 cash tip: 90.24 = 81.17 (Wise) + 9.07 (THB Cash), both lines linked. Lunch at Bubble
+  in the Forest Cafe (1302, noted as Wise) is not entered: Wise shows no such charge, the owner was asked which account paid.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

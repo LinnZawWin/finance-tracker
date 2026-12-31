@@ -76,6 +76,10 @@ row needs checking.
   - **River Kwai Resotel** (`RiverKwaiResotel`, THB, added 2026-12-30): paid from Wise on 31 Dec 2026, THB 2,972.90 = AUD 135.87,
     balance 0, account deactivated. The bill had one charge missing from the notes (a THB 300 ferry). The room was prepaid through
     Agoda ("Hotel Booking Kanchanaburi", 8 Dec).
+- **A cash tip added to a card-paid FT** (owner, 2026-12-31, "add this to the same FT as the taxi"): the FT stays Paid From the card account;
+  Amount = the card AUD + the cash AUD (first in, first out), Original Amount = both THB parts. The cash has no generated line, so type one
+  by hand on the cash account's trip statement ("Tips for ...", Amount and Original Amount negative, Source Screenshot, Bank Category
+  **Conversion** so `fx.py` counts it as money out, Bank Reference `TIP-<date>-<account>-<amount>`) and link it with `split_match.py`.
 - **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC`, `RiverKwaiResotel` or
   `THBCash` is in THB, not AUD (leave Amount empty and put it in Original). `THB` alone at the end of a note line
   ("Water 20 THB") means THB Cash (owner, 2026-12-26); write `THBCash` in the notes file.

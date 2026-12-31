@@ -1229,6 +1229,8 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Mon Dance Ticket x2 THB 400 (Events), River Mat x2 THB 700 (Activities/Attractions), Alcoholic Drinks at Pool Bar THB 310.30. The x2
   amounts are totals for both (owner). Tab THB 1,843.30, AUD estimated until checkout. Wise: Taxi from Kanchanaburi to Bangkok
   Hotel 81.17 (Grab, THB 1,778), its pending line linked.
+- River Kwai Resotel tab, 31 Dec (owner): 29 Dec Dinner corrected from THB 433 to 433.35; new 30 Dec Dinner THB 829.25 (A). Tab THB
+  2,672.90, not paid yet.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

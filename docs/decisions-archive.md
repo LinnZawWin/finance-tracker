@@ -1231,6 +1231,9 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Hotel 81.17 (Grab, THB 1,778), its pending line linked.
 - River Kwai Resotel tab, 31 Dec (owner): 29 Dec Dinner corrected from THB 433 to 433.35; new 30 Dec Dinner THB 829.25 (A). Tab THB
   2,672.90, not paid yet.
+- River Kwai Resotel checkout, 31 Dec (owner): new Ferry to and from Pier THB 300 = 13.71 (A, Public Transport, dated 31 Dec, no date
+  given). Bill THB 2,972.90 paid by Wise card, AUD 135.87 (pre-authorised line paired with "Payment from Wise" on the hotel account). The 6 FTs
+  revalued to 135.87 in total. Wise lines: top-up 200 from Flex (its Flex line is not imported yet), Grab and 7-Eleven posted.
 
 ## 2026-12-25: follow-up to the 27 Nov sheet batch
 

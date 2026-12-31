@@ -73,8 +73,9 @@ row needs checking.
   Conversion, Source Screenshot, Status Transfer, Bank Reference `TOPUP-<payment reference>`), paired with the card line as each
   other's Transfer Counterpart (from THB Cash: the same pair as its wristband top-up). `fx.py --fifo --apply` then revalues the
   charges to the AUD paid. The balance must be 0; then deactivate the account.
-  - **River Kwai Resotel** (`RiverKwaiResotel`, THB, added 2026-12-30): open, not paid yet. The room was prepaid through Agoda
-    ("Hotel Booking Kanchanaburi", 8 Dec), so only the extras are on the tab.
+  - **River Kwai Resotel** (`RiverKwaiResotel`, THB, added 2026-12-30): paid from Wise on 31 Dec 2026, THB 2,972.90 = AUD 135.87,
+    balance 0, account deactivated. The bill had one charge missing from the notes (a THB 300 ferry). The room was prepaid through
+    Agoda ("Hotel Booking Kanchanaburi", 8 Dec).
 - **Amounts on single-currency accounts** (owner, 2026-12-19): an amount the owner gives against `TAGTHAi`, `EDC`, `RiverKwaiResotel` or
   `THBCash` is in THB, not AUD (leave Amount empty and put it in Original). `THB` alone at the end of a note line
   ("Water 20 THB") means THB Cash (owner, 2026-12-26); write `THBCash` in the notes file.

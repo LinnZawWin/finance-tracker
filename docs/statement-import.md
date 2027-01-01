@@ -129,6 +129,11 @@ remind the owner to delete the inbox originals by hand (owner, 2026-12-03).
     `create_transactions.py` (amount negative = Income). `reconcile.py` does not confirm them (the line has no word of
     the Payee), so link each to its line with the end-of-session `split_match.py --batch`.
 
+**When each statement is due** (checked 2027-01-01, for "which statement is missing?"): compare the latest statement of every
+active account with this. ANZ Plus x3 and ANZ NZ Go: month end. HSBC: the 19th, emailed as a password-protected PDF, also
+with no lines. AMEX: the 13th. Kogan: the 19th. ING Orange Everyday: quarter end, available about 19 days later; ING savings accounts: half-year
+end (30 Jun, 31 Dec). Delta Insights payslip: payday, about the 25th. Wise: app statement on demand. AustralianSuper: export on demand.
+
 Columns: **Transaction Date** is the purchase date ("Effective Date" on ANZ, "Transaction Date" on Kogan,
 "Date" on AMEX). **Posted Date** is the date the bank processed it. **Card Holder** is the card member on AMEX
 (a name other than the owner's = supplementary card; those lines are imported like the others).
@@ -142,13 +147,13 @@ Reference Number (stored as Bank Reference), amounts "$x cr|dr", and only Openin
 without "Dr"); a foreign line is followed by "Foreign Amount <currency> <amount>" and "AUD x includes International
 Transaction fee AUD y" (Original Amount and Currency, Fee Amount, Notes). `statement_parse.py` reads both; rate-change
 notices without an amount are skipped. A statement without lines (20 Aug to 19 Sep 2025) is still created.
-ANZ Plus Everyday statements imported: every one from the first (account opened 13 Dec 2023, opening 0) to 30 Nov 2026,
-36 statements, with no period or balance gap (checked 2026-12-09: opening = previous closing, periods join, every line's
+ANZ Plus Everyday statements imported: every one from the first (account opened 13 Dec 2023, opening 0) to 31 Dec 2026,
+37 statements (closing 0), with no period or balance gap (checked 2026-12-09: opening = previous closing, periods join, every line's
 running balance chains). The 2,409 lines of Dec 2023 to Mar 2026 (imported 2026-12-09) have no FTs and were left
 unreconciled (owner: old statements). The statements to Dec 2024 were downloaded as `ANZ Plus <yyyy-mm>.pdf`; they were
 renamed to the usual name by the period end printed on them (not always the month's last day, for example 2024-03-28).
 ANZ Plus Growth Saver ("ANZ Save") statements imported: every one from the first (account opened 13 Dec 2023, opening 0)
-to 30 Nov 2026, 36 statements, 250 lines, with no period or balance gap (checked 2026-12-09). The first line is 8 Oct 2024
+to 31 Dec 2026, 37 statements, 257 lines, with no period or balance gap (checked 2026-12-09). The first line is 8 Oct 2024
 (Dec 2023 to Sep 2024 have no lines and are created empty). The 151 lines of Oct 2024 to Mar 2026 (imported 2026-12-09)
 have no FTs apart from their 30 interest credits (Interest FTs created and linked 2026-12-09, owner) and were left
 unreconciled (owner: old statements). The statements to
@@ -174,13 +179,13 @@ like the bank). A foreign line is followed by "<amount> <currency>" (Original Am
 TXN FEE x AUD" row with no amount (Fee Amount, Notes), which can start the next page. Some PDFs have a blank page that
 pypdf cannot read; `pdf_text()` skips it. `ANZ Platinum Credit Card 2026 01 06.csv` was an app export of 8 Dec 2025 to
 2 Jan 2026 whose 7 rows are all on the PDFs: not imported, moved to `Processed/Mid-cycle`.
-ANZ Plus Flex Saver statements imported: every one from the first (account opened 6 Nov 2024, opening 0) to 30 Nov 2026,
-25 statements, plus the 1 to 11 Dec 2026 Interim placeholder, with no period or balance gap (checked 2026-12-09: opening =
-previous closing, periods join, every line's running balance chains; 297 lines, no Bank Reference twice). The 67 lines of
+ANZ Plus Flex Saver statements imported: every one from the first (account opened 6 Nov 2024, opening 0) to 31 Dec 2026,
+26 statements, with no period or balance gap (checked 2026-12-09: opening =
+previous closing, periods join, every line's running balance chains; 297 lines to 11 Dec 2026, no Bank Reference twice). The 67 lines of
 Nov 2024 to Mar 2026 (imported 2026-12-09) have no FTs and were left unreconciled (owner: old statements), except their 17
 "CREDIT INTEREST PAID" lines: Interest FTs created and linked 2026-12-09 (owner; rule 11 applies to old statements too). A mid-cycle Transaction List
 keeps its own line numbers and running balances (posted-date order) when the final statement finds its rows as existing:
-9 rows of the 30 Nov 2026 statement were corrected to the PDF's by hand on 2026-12-09. Check the chain after a final
+9 rows of the 30 Nov 2026 statement were corrected to the PDF's by hand on 2026-12-09, and 3 rows of 7 Dec 2026 on 2027-01-01. Check the chain after a final
 statement replaces a placeholder.
 ING statements imported (2026-12-11): `ing()` in `statement_parse.py` reads them with pdfplumber (description =
 "<type> - Receipt <n>" plus the detail rows, Bank Reference = the receipt number, a card purchase's "Date dd/mm/yy" =
@@ -418,7 +423,8 @@ Two Bank Accounts that are not banks, Account Type **Super** and **Employer** (o
   Finance Transaction (linking the Salary FT to both the payslip and the bank line would count it twice in Actual
   Amount). Gross income and tax come from the Delta Insights lines by Bank Category. The payslip date and the bank date are the same day.
   Payslips processed: Sep, Oct and Nov 2026. The Everyday "ANZ INTERNET BANKING TRANSFER <yyyymm01> DELTA INSIGHTS P" lines
-  (8 Apr to 7 Oct 2026) keep their Salary FTs matched to the bank line until their payslips arrive. The Nov payslip's
+  (8 Apr to 7 Oct 2026) keep their Salary FTs matched to the bank line until their payslips arrive. The December 2026 salary (24 Dec, 11,231.33) was paid into
+  **Growth Saver** and moved to Flex the same day: its Salary FT is Paid From Savings and matched to that line until the Dec payslip arrives. The Nov payslip's
   "Superannuation paid" line is paired with the 2 Dec contribution (2026-12-08). After each super import, rerun
   `payslip_link.py --apply` to pair the latest payslip's super line.
   In Processed the files keep their names (`DeltaInsights_<yyyy-mm>.pdf`; super CSVs as downloaded).

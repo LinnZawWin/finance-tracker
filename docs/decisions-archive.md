@@ -1266,3 +1266,12 @@ NZTA NZBAS Trip (5). 15 Oct 2026 dinner Payee changed from "Mexico" to "Brew'd H
   Strike's weekend Fun Bundle is $49 per adult), so a friend's 100 is two bowling places, the 67 is 50 bowling + 17 dinner,
   and the 84 (same friend) was a dinner treat for the owner. Bowling 96.14 (was 78.14), renamed "group of 6"; Thai dinner
   at Kinn Imm 0.76 (was 18.76). Matches edited by hand under the lock; both Reconciled, every repayment fully linked.
+
+## 2027-01-01: ANZ Plus statements of December 2026
+
+- Everyday (1 new line), Flex Saver (25 new, 6 updated, 12 found) and Growth Saver (7 new) for 1 to 31 Dec imported as PDF; they
+  replaced the Everyday and Flex Interim placeholders. Closing 0.00, 6,061.60 and 107.62; every running balance chains.
+- Interest FTs (Payee ANZ): Flex 151.50, Growth Saver 0.01 and bonus 0.49. Linked by hand with the 273.63 Melbourne claim (262.50 +
+  11.13) and the Dec Salary 11,231.33 (FT moved from Everyday to Savings, where it was paid).
+- `reconcile.py`: 9 transfer pairs and 11 matches (Rent x3, W Support x3, Health Insurance x3, Electricity, YouTube Premium).
+  Left open: item 23 in `outstanding.md`.
